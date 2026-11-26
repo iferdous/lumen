@@ -1,0 +1,85 @@
+# Lumen research and provenance
+
+Primary sources checked November 25, 2026. Source facts and Lumen decisions are recorded together
+here. Version pins, archive SHA-256 values and renderer results belong in the implementation repo once
+verified.
+
+## Related projects
+
+- **tchauffi/rust-raytracer** documents CPU, GPU offline and interactive GPU entry points and a
+  browser demo. GitHub currently resolves the older `rust-rasterizer` URL to `rust-raytracer`. Use it
+  as a scope and code-organization reference. The README's timings describe that project.
+  [Repository](https://github.com/tchauffi/rust-raytracer)
+- **Siroko/kansei** publishes a creative-coding engine and shares WGSL between Rust and TypeScript
+  variants. Its gallery is a useful reference if Lumen eventually merits multiple examples.
+  [Repository](https://github.com/Siroko/kansei) · [Gallery](https://kansei.graphics/)
+- **meshy-dev/ThreeRT** provides an example of publishing paired render comparisons and describing
+  settings. Its authors report 15.5 ms for ThreeRT in Bistro night at 1280×720 on an Apple M3 Max.
+  Their implementation uses hardware ray queries where supported. The result describes their renderer
+  and machine. [ThreeRT README](https://github.com/meshy-dev/ThreeRT#against-threejs-at-full-power) ·
+  [Comparison methodology](https://github.com/meshy-dev/ThreeRT/blob/main/docs/COMPARE.md)
+
+## Scenes
+
+| Scene | Project role | Source, provenance and terms |
+|---|---|---|
+| Cornell Box | Original procedural fixture and public demo | Cornell's physical experiment measured geometry, lighting and reflectance. Credit Cindy Goral, Kenneth Torrance, Donald Greenberg, and Bennett Battaile for the 1984 work. Lumen supplies its own variant geometry, parameters and rendered media. Use this fixture for qualitative and numerical regression checks within Lumen's scene model. [Cornell University](https://bowers.cornell.edu/cornell-box) |
+| Crytek Sponza, McGuire OBJ | Primary scale workload | McGuire's archive lists 262,267 source triangles, 184,330 vertices and CC BY 3.0, with credit to Frank Meinl and Crytek. The archive documents changes and a separate banner object. Choose the imported files explicitly and record the count after import. Credit the model and archive, link the licence, and describe Lumen's changes. [Archive](https://casual-effects.com/g3d/data10/index.html) · [Asset metadata](https://casual-effects.com/g3d/data10/common/model/crytek_sponza/info.js) · [Archive download](https://casual-effects.com/g3d/data10/common/model/crytek_sponza/sponza.zip) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Khronos Sponza glTF | Separately licensed alternative to evaluate if needed | The model and associated files are listed under the CRYENGINE Limited License Agreement. The CC BY 4.0 grant applies to metadata. Use the primary OBJ for the planned workload and check terms and content before any substitution. [Khronos licence](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/Sponza/LICENSE.md) |
+| Amazon Lumberyard Bistro | Optional larger workload | NVIDIA ORCA states CC BY 4.0 and lists 2,832,120 exterior triangles and 1,046,609 interior triangles. Its FBX/Falcor source requires additional conversion. Keep any tested variant and derived assets identifiable. [NVIDIA ORCA](https://developer.nvidia.com/orca/amazon-lumberyard-bistro) |
+| Stanford Bunny and Dragon | Optional local research fixtures | Stanford permits free redistribution of the data with acknowledgement and describes research use, publication of images and limits on commercial use. Its zippered Bunny reconstruction lists 69,451 triangles. Dragon counts depend on the chosen resolution. Verify the exact package and applicable terms before using either model or its rendered images publicly. Use a generated dense mesh for the shipped fixture. [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/#bunny) |
+
+For imports, record the archive hash, internal filename, conversion tool and version, transform,
+winding, material and texture choices, loaded counts, dropped faces, and whether redistribution is
+planned. Source counts and loaded counts can differ because of triangulation, filtering and optional
+submeshes. Publish notices with the deployed assets and processed variants.
+
+## Rendering algorithms
+
+- **Ray and camera basics.** Work through the ray, camera, material and BVH chapters as needed. Write
+  the Rust implementation and tests around Lumen's conventions.
+  [Ray Tracing in One Weekend series](https://raytracing.github.io/)
+- **Triangle test.** Möller–Trumbore solves for the ray distance and two barycentric coordinates
+  without precomputing a plane equation. Numerical handling of shared edges requires care.
+  [Möller and Trumbore, 1997](https://doi.org/10.1080/10867651.1997.10487468) ·
+  [Author's publication list](https://fileadmin.cs.lth.se/cs/Personal/Tomas_Akenine-Moller/publications.html)
+- **BVH and SAH.** For a binary split, the SAH estimate is
+  `C_trav + C_isect × (A_left/A_parent × N_left + A_right/A_parent × N_right)`. It estimates expected
+  cost using relative surface area and primitive counts. Measure real traversal and construction
+  because overlap, ray distribution and builder choices affect performance.
+  [PBRT BVH chapter](https://pbr-book.org/4ed/Primitives_and_Intersection_Acceleration/Bounding_Volume_Hierarchies)
+  ·
+  [Aila, Karras and Laine](https://research.nvidia.com/publication/2013-09_quality-metrics-bounding-volume-hierarchies)
+- **Transport.** A BSDF-only mode is useful for a constrained reference check. Explicit light sampling
+  reduces variance for small emitters. PBRT's simple integrator shows how a light-sampling estimator
+  handles directly sampled emitters and specular arrivals. The next chapter adds MIS and Russian
+  roulette.
+  [PBRT simple path tracer](https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer)
+  ·
+  [PBRT improved path tracer](https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer)
+- **Colour.** The plan uses a reproducible Reinhard curve and exact sRGB transfer. Calculate image
+  metrics in their declared domains. Test CIEDE2000 against independent pairs before using it in a
+  comparison. [W3C colour conversion](https://www.w3.org/TR/css-color-4/#color-conversion-code) ·
+  [Sharma, Wu and Dalal test data](https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/)
+
+## Stack and build references
+
+- **GPU compute.** wgpu is the host API, WGSL the shared shader language. Use the actual device
+  capabilities and the specification's layout and limit rules. WebGPU is exposed in secure contexts
+  and still requires an available adapter and suitable limits. The browser support claim comes from
+  the tested platform matrix at release. [wgpu](https://wgpu.rs/) ·
+  [WGSL layout](https://www.w3.org/TR/WGSL/#alignment-and-size) ·
+  [WebGPU specification](https://www.w3.org/TR/webgpu/)
+- **Web build.** Trunk builds the Rust WASM and loader. GitHub Pages can host a static project site
+  from a public repository on GitHub Free. Verify the project's actual base path and access.
+  [Trunk](https://trunk-rs.github.io/trunk/) ·
+  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+- **Comparison.** Pin three.js and document actual backend and shadow configuration. Its WebGPU
+  renderer can fall back to WebGL 2. Its rectangle area light has no shadow support, so the comparison
+  must describe how Cornell's area emitter is approximated.
+  [WebGPURenderer](https://threejs.org/docs/pages/WebGPURenderer.html) ·
+  [RectAreaLight](https://threejs.org/docs/pages/RectAreaLight.html)
+
+Exact toolchain pins, browser versions and adapter limits will come from the build. Asset checksums
+and counts will come from the selected downloads and loader. Timing and quality results will come from
+the Lumen harness.
