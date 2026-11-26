@@ -4,9 +4,9 @@ Lumen is a Rust and WGSL path tracer project for Apple Silicon and WebGPU-enable
 planned demo is a Cornell Box with a draggable emitter. Full Crytek Sponza is the native scale
 workload, and the browser comparison uses the same Cornell scene in Lumen and three.js.
 
-**Current milestone · Stage 1.** The CPU reference tracer renders an original, 36-triangle Cornell
-Box. It supports per-pixel path logs, geometric normals, primitive IDs, a direct-only control, and
-linear PFM export. [Architecture and rendering conventions](docs/architecture.md)
+**Current milestone · Stage 2.** The CPU tracer includes median-split and binned SAH BVHs,
+validated flat storage records, and the full McGuire Sponza scene. Cornell stays available as the
+zero-download reference. [Architecture and rendering conventions](docs/architecture.md)
 
 ![Lumen CPU Cornell Box at 800×600, 100 samples per pixel](benchmarks/results/cornell-stage-1.png)
 
@@ -25,6 +25,52 @@ Use `--threads 1` for a serial reference, `--integrator bsdf` to disable explici
 `--view normals`, `--view primitive-id` or `--view direct-only` for diagnostics. Use
 `--trace-pixel 130 570 --sample 0` with the 800×600 preset to inspect one path. The
 `--help` output lists the available scene, output and sampling options.
+
+## Stage 2 BVH and Sponza
+
+Use `--traversal median`, `--traversal sah` or `--traversal brute-force` to select the query
+path. Sponza defaults to SAH. Prepare the pinned scene and run the release harness from the repo.
+
+```sh
+python3 scripts/fetch_sponza.py
+cargo build --locked --release --bins
+target/release/bvh_bench --rays 4096 --trials 5 --output out/stage-2
+target/release/cpu --scene sponza --width 800 --height 600 --spp 100 --threads 8 --output out/stage-2/sponza.png
+```
+
+The harness also supports `--skip-sponza` for Cornell and a generated dense fixture with no
+external assets. The raw ray corpus, packed buffers, validation output and renders live in
+`out/stage-2/` on SSK.
+
+On the Apple M3, each single-threaded release trial used the same 4,096 rays for closest-hit
+queries and for bounded visibility queries. There were five trials per method. The combined rate
+uses the sum of the two median query times and excludes import, build, and packing. [Measured source
+revision `e7a0b1a`](https://github.com/iferdous/lumen/commit/e7a0b1a15a772282a78fb8aeac5e60ca13698869) · [Run manifest](benchmarks/results/stage-2-m3.json)
+
+| Method | Closest-hit queries/s | Visibility queries/s | Combined queries/s | Combined speedup |
+|---|---:|---:|---:|---:|
+| brute-force | 626 | 906 | 741 | 1.00× |
+| median-flat | 275,098 | 759,292 | 403,870 | 545.25× |
+| sah-flat | 593,935 | 1,432,857 | 839,774 | 1,133.75× |
+
+SAH produced 2.08× the median builder's combined throughput.
+Its build took 185.7 ms and its two packed buffers use 24.84 MiB.
+The median build took 72.7 ms and uses 24.02 MiB.
+SAH's packed traversal needs at most 26 stack entries on this scene.
+[Packed storage contract](docs/architecture.md#packed-storage-contract)
+
+Both builders and packed traversal agreed with brute force on 3,045 validation rays across Cornell,
+the generated 12,288-triangle mesh, and Sponza. All three Cornell paths produced identical linear
+PFMs and ray counts at 800×600 and 100 spp, and the PFM also matched Stage 1 byte for byte.
+The 36-triangle Cornell fixture keeps brute force as its default.
+
+Sponza loaded 262,266 mesh triangles after filtering one collinear face. Lumen's emitter adds two
+more triangles. The 800×600, 100-spp still rendered in 199.58 s using
+eight threads and SAH. The preview uses opaque diffuse materials and Lumen's own sky, emitter,
+and camera. [Sponza still](benchmarks/results/sponza-stage-2.png)
+
+Scene credit goes to Frank Meinl and Crytek, with OBJ preparation by Morgan McGuire.
+[Asset manifest and CC BY 3.0 terms](assets/crytek-sponza.json)
 
 ## Stage 1 benchmark
 

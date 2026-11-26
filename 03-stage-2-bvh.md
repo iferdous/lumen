@@ -56,3 +56,7 @@ Require zero unexplained mismatches, a validated packed scene layout and at leas
 diagnostic. Keep Sponza timing pending if acquisition fails, with the generated dense-scene result
 available under its own name. Record the chosen builder, measured trade-offs and follow-up before
 [Stage 3](04-stage-3-gpu-offline-renderer.md).
+
+The [Stage 2 benchmark](README.md#stage-2-bvh-and-sponza), [packed storage contract](docs/architecture.md#packed-storage-contract)
+and [asset manifest](assets/crytek-sponza.json) record the implemented scene, measured traversal,
+and layout for the next stage.

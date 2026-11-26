@@ -1,0 +1,358 @@
+{
+  "conventions": {
+    "buffer_limit_checked_bytes": 268435456,
+    "distance_abs_tolerance": 9.999999747378752e-06,
+    "distance_rel_tolerance": 9.999999974752427e-07,
+    "node_stride": 32,
+    "stack_capacity": 64,
+    "storage_binding_limit_checked_bytes": 134217728,
+    "tie_break": "lowest original primitive ID at exactly equal distance",
+    "triangle_stride": 80,
+    "validation_seed": 2026112
+  },
+  "cornell": {
+    "layouts": [
+      {
+        "build_seconds": 3.1625e-05,
+        "direct_spheres": 0,
+        "flatten_and_validate_seconds": 7.708e-06,
+        "leaves": 12,
+        "max_depth": 5,
+        "max_leaf_size": 4,
+        "max_pending_bound": 5,
+        "method": "median",
+        "node_bytes": 736,
+        "nodes": 23,
+        "triangle_bytes": 2880,
+        "triangles": 36
+      },
+      {
+        "build_seconds": 2.275e-05,
+        "direct_spheres": 0,
+        "flatten_and_validate_seconds": 1.5e-06,
+        "leaves": 12,
+        "max_depth": 6,
+        "max_leaf_size": 4,
+        "max_pending_bound": 6,
+        "method": "sah",
+        "node_bytes": 736,
+        "nodes": 23,
+        "triangle_bytes": 2880,
+        "triangles": 36
+      }
+    ],
+    "validation": {
+      "bounded_visibility_hits": 153,
+      "bounded_visibility_misses": 862,
+      "exact_closest_comparisons": 2030,
+      "hits": 692,
+      "max_abs_distance_delta": 0.0,
+      "mismatches": 0,
+      "misses": 323,
+      "scene": "cornell",
+      "seeded_rays": 1000,
+      "targeted_rays": 15
+    },
+    "world_bounds_m": [
+      [
+        -1.4000099897384644,
+        -9.999999747378752e-06,
+        -1.4000099897384644
+      ],
+      [
+        1.4000099897384644,
+        2.8000099658966064,
+        1.4000099897384644
+      ]
+    ],
+    "linear_render_evidence": {
+      "width": 800,
+      "height": 600,
+      "spp": 100,
+      "bounce_cap": 3,
+      "seed": 42,
+      "threads": 8,
+      "format": "linear PFM",
+      "instrumented": true,
+      "matches_stage_1": true,
+      "sha256": "71dfd99922ebf5716dbec8ccb7c9cc0266957ac923786fd109decfc693694cf4",
+      "renders": [
+        {
+          "method": "brute-force",
+          "render_seconds": 12.675407,
+          "rays": {
+            "primary": 48000000,
+            "continuation": 74599820,
+            "visibility": 76894521
+          }
+        },
+        {
+          "method": "median",
+          "render_seconds": 22.064137,
+          "rays": {
+            "primary": 48000000,
+            "continuation": 74599820,
+            "visibility": 76894521
+          }
+        },
+        {
+          "method": "sah",
+          "render_seconds": 15.596439,
+          "rays": {
+            "primary": 48000000,
+            "continuation": 74599820,
+            "visibility": 76894521
+          }
+        }
+      ]
+    }
+  },
+  "dense_generated": {
+    "layouts": [
+      {
+        "build_seconds": 0.002461333,
+        "direct_spheres": 0,
+        "flatten_and_validate_seconds": 0.000354417,
+        "leaves": 4096,
+        "max_depth": 13,
+        "max_leaf_size": 3,
+        "max_pending_bound": 13,
+        "method": "median",
+        "node_bytes": 262112,
+        "nodes": 8191,
+        "triangle_bytes": 983040,
+        "triangles": 12288
+      },
+      {
+        "build_seconds": 0.005359667,
+        "direct_spheres": 0,
+        "flatten_and_validate_seconds": 0.000310333,
+        "leaves": 4096,
+        "max_depth": 13,
+        "max_leaf_size": 4,
+        "max_pending_bound": 13,
+        "method": "sah",
+        "node_bytes": 262112,
+        "nodes": 8191,
+        "triangle_bytes": 983040,
+        "triangles": 12288
+      }
+    ],
+    "validation": {
+      "bounded_visibility_hits": 192,
+      "bounded_visibility_misses": 823,
+      "exact_closest_comparisons": 2030,
+      "hits": 616,
+      "max_abs_distance_delta": 0.0,
+      "mismatches": 0,
+      "misses": 399,
+      "scene": "dense-original-grid",
+      "seeded_rays": 1000,
+      "targeted_rays": 15
+    },
+    "world_bounds_m": [
+      [
+        -8.000009536743164,
+        -1.0000100135803223,
+        -6.000010013580322
+      ],
+      [
+        8.000009536743164,
+        0.0700099989771843,
+        6.000010013580322
+      ]
+    ]
+  },
+  "host": {
+    "architecture": "aarch64",
+    "cpu": "Apple M3",
+    "logical_cpus": 8,
+    "os_build": "25G83",
+    "os_version": "26.6.2",
+    "platform": "macos",
+    "power_after": "Now drawing from 'Battery Power'",
+    "power_before": "Now drawing from 'Battery Power'",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: aarch64-apple-darwin\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "unified_memory_bytes": 17179869184
+  },
+  "source_commit": "e7a0b1a15a772282a78fb8aeac5e60ca13698869",
+  "source_dirty": false,
+  "sponza": {
+    "import": {
+      "candidate_triangles": 262267,
+      "fallback_triangles": 0,
+      "loaded_triangles": 262266,
+      "mesh_groups": 393,
+      "obj": "assets/raw/crytek_sponza/sponza.obj",
+      "placed_emitter_triangles": 2,
+      "rejected_triangles": 1,
+      "seconds": 0.168279125,
+      "source_materials": 25,
+      "archive_sha256": "da005cbee0be2df2abc8513f3ceb61bcb6f69aac112babcd9c00169a27c2770c",
+      "files_sha256": {
+        "sponza.obj": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493",
+        "sponza.mtl": "7e5d765a00bf2af1c0cae1696051fdf04c5bb358cf2bc5cc2634ea8715669d9b"
+      }
+    },
+    "layouts": [
+      {
+        "build_seconds": 0.072706666,
+        "direct_spheres": 0,
+        "flatten_and_validate_seconds": 0.009068916,
+        "leaves": 65660,
+        "max_depth": 18,
+        "max_leaf_size": 4,
+        "max_pending_bound": 18,
+        "method": "median",
+        "node_bytes": 4202208,
+        "nodes": 131319,
+        "triangle_bytes": 20981440,
+        "triangles": 262268
+      },
+      {
+        "build_seconds": 0.185746917,
+        "direct_spheres": 0,
+        "flatten_and_validate_seconds": 0.010823583,
+        "leaves": 79064,
+        "max_depth": 26,
+        "max_leaf_size": 7,
+        "max_pending_bound": 26,
+        "method": "sah",
+        "node_bytes": 5060064,
+        "nodes": 158127,
+        "triangle_bytes": 20981440,
+        "triangles": 262268
+      }
+    ],
+    "timing": {
+      "bounded_visibility_hits": 1616,
+      "closest_hits": 2959,
+      "combined_rate": "2 * rays / (median closest seconds + median bounded visibility seconds)",
+      "corpus_format": "eight little-endian f32 values per record: origin.xyz, direction.xyz, t_min, shadow_t_max",
+      "profile": "release",
+      "rays_per_query_type": 4096,
+      "rows": [
+        {
+          "bounded_visibility_queries_per_second": 906.199201212838,
+          "bounded_visibility_seconds": [
+            4.679568041,
+            4.5199774999999995,
+            4.422288125,
+            4.232278417,
+            4.588720709
+          ],
+          "closest_queries_per_second": 626.3195499558487,
+          "closest_seconds": [
+            5.6765866670000005,
+            6.461277792,
+            6.640570542,
+            6.559269792,
+            6.539792667
+          ],
+          "combined_queries_per_second": 740.7025531546021,
+          "combined_speedup": 1.0,
+          "method": "brute-force"
+        },
+        {
+          "bounded_visibility_queries_per_second": 759291.8713504495,
+          "bounded_visibility_seconds": [
+            0.004807208,
+            0.004552167,
+            0.006815084,
+            0.0053945,
+            0.005634291
+          ],
+          "closest_queries_per_second": 275097.8054636735,
+          "closest_seconds": [
+            0.013473709,
+            0.01258375,
+            0.01488925,
+            0.015995042,
+            0.017569125
+          ],
+          "combined_queries_per_second": 403870.0930547852,
+          "combined_speedup": 545.2527351697788,
+          "method": "median-flat"
+        },
+        {
+          "bounded_visibility_queries_per_second": 1432856.7055839782,
+          "bounded_visibility_seconds": [
+            0.002858625,
+            0.00279825,
+            0.002548792,
+            0.003883083,
+            0.004082041
+          ],
+          "closest_queries_per_second": 593935.219590002,
+          "closest_seconds": [
+            0.006204333,
+            0.006997667,
+            0.006626458,
+            0.006896375,
+            0.009541209
+          ],
+          "combined_queries_per_second": 839774.4746283958,
+          "combined_speedup": 1133.7539894413121,
+          "method": "sah-flat"
+        }
+      ],
+      "seed": 2026113,
+      "selected_builder": "sah",
+      "threads": 1,
+      "trials": 5
+    },
+    "validation": {
+      "bounded_visibility_hits": 412,
+      "bounded_visibility_misses": 603,
+      "exact_closest_comparisons": 2030,
+      "hits": 740,
+      "max_abs_distance_delta": 0.0,
+      "mismatches": 0,
+      "misses": 275,
+      "scene": "sponza",
+      "seeded_rays": 1000,
+      "targeted_rays": 15
+    },
+    "world_bounds_m": [
+      [
+        -19.2094783782959,
+        -1.2644376754760742,
+        -11.828082084655762
+      ],
+      [
+        17.99909782409668,
+        16.000015258789062,
+        11.05427074432373
+      ]
+    ],
+    "still": {
+      "width": 800,
+      "height": 600,
+      "spp": 100,
+      "bounce_cap": 3,
+      "seed": 42,
+      "threads": 8,
+      "integrator": "NextEvent",
+      "traversal": "Sah",
+      "render_seconds": 199.575649,
+      "encode_seconds": 0.015571,
+      "sha256": "ff7339c699b213e2070f66a7d788bb78003d758f99d27b70fb2b29fcadee6e77"
+    },
+    "binary_sha256": {
+      "sponza-rays.bin": "6f5ab191c797b5b26ece72cade2bba0ac86437ed3c07abac174a0fd2fec9c128",
+      "sponza-nodes.bin": "586641f5cb0e48d35ec263a53bc39c2549b232caec817f2c656755f2e420c337",
+      "sponza-triangles.bin": "d3737863f86630607455f386509f3f5456e6cd1b3f065414677632a40f5d9f79"
+    },
+    "export_verification": {
+      "nodes": 158127,
+      "triangles": 262268,
+      "leaves": 79064,
+      "node_stride": 32,
+      "triangle_stride": 80,
+      "max_abs_unit_normal_error": 1.7881393432617188e-07,
+      "highest_material_id": 26
+    },
+    "asset_id": "crytek-sponza-mcguire-full"
+  },
+  "unix_timestamp": 1795730523
+}
