@@ -83,7 +83,7 @@ preserve.
 
 ## Performance targets
 
-All rows below are **unmeasured planning targets**. Record the exact M3 variant, OS, adapter, build,
+The rows below are **planning targets**. Measured CPU results are in the [Stage 1 benchmark](README.md#stage-1-benchmark). Record the exact M3 variant, OS, adapter, build,
 resolution, spp, bounce cap, sampling strategy, and timing method. Use the actual loaded triangle
 count and asset ID.
 

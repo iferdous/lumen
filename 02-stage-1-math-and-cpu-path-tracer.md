@@ -77,4 +77,7 @@ focused workdays. [Research and reading](docs/research.md#rendering-algorithms) 
   reporting throughput. Record which ray types the rate includes and whether counters were enabled in
   timed runs. See [planning targets](00-introduction.md#performance-targets).
 
+See the [Stage 1 benchmark and acceptance evidence](README.md#stage-1-benchmark) for the
+implemented fixture, local timings and checked floor regions.
+
 Proceed to [Stage 2](03-stage-2-bvh.md) after the CPU correctness checks pass.

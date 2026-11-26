@@ -1,0 +1,175 @@
+{
+  "source_commit": "6733d2b44563d11ca6f5eafd57698d1683f638fe",
+  "source_dirty": false,
+  "timestamp": "2026-11-26T16:31:38.831536-05:00",
+  "host": {
+    "architecture": "arm64",
+    "platform": "Darwin",
+    "version": "26.6.2",
+    "os_build": "25G83",
+    "cpu": "Apple M3",
+    "logical_cpus": 8,
+    "memory_bytes": 17179869184,
+    "power_before": {
+      "source": "Now drawing from 'Battery Power'",
+      "settings": [
+        "Battery Power:",
+        "lowpowermode         0",
+        "AC Power:",
+        "lowpowermode         0"
+      ],
+      "load_average": [
+        5.72265625,
+        8.18017578125,
+        9.12890625
+      ]
+    },
+    "power_after_timings": {
+      "source": "Now drawing from 'Battery Power'",
+      "settings": [
+        "Battery Power:",
+        "lowpowermode         0",
+        "AC Power:",
+        "lowpowermode         0"
+      ],
+      "load_average": [
+        12.50341796875,
+        10.45458984375,
+        9.92626953125
+      ]
+    },
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: aarch64-apple-darwin\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  },
+  "workload": {
+    "scene": "cornell",
+    "triangles": 36,
+    "width": 800,
+    "height": 600,
+    "spp": 100,
+    "seed": 42,
+    "bounce_cap": 3,
+    "integrator": "nee",
+    "profile": "release",
+    "timing": "render allocation through finite-image validation, excluding setup and encode",
+    "ray_counters_in_timed_runs": false
+  },
+  "preview_sha256": "4eb4c0b693bd888bb6fcbd62e23d1ff255bab04f5c439e5b302266f7fd3e152e",
+  "runs": {
+    "serial": [
+      {
+        "trial": 1,
+        "threads": 1,
+        "file": "cornell-serial-1.png",
+        "screen_sha256": "4eb4c0b693bd888bb6fcbd62e23d1ff255bab04f5c439e5b302266f7fd3e152e",
+        "render_seconds": 34.368683,
+        "encode_seconds": 0.011635
+      },
+      {
+        "trial": 2,
+        "threads": 1,
+        "file": "cornell-serial-2.png",
+        "screen_sha256": "4eb4c0b693bd888bb6fcbd62e23d1ff255bab04f5c439e5b302266f7fd3e152e",
+        "render_seconds": 35.362407,
+        "encode_seconds": 0.013358
+      },
+      {
+        "trial": 3,
+        "threads": 1,
+        "file": "cornell-serial-3.png",
+        "screen_sha256": "4eb4c0b693bd888bb6fcbd62e23d1ff255bab04f5c439e5b302266f7fd3e152e",
+        "render_seconds": 34.519185,
+        "encode_seconds": 0.01307
+      }
+    ],
+    "parallel": [
+      {
+        "trial": 1,
+        "threads": 8,
+        "file": "cornell-parallel-1.png",
+        "screen_sha256": "4eb4c0b693bd888bb6fcbd62e23d1ff255bab04f5c439e5b302266f7fd3e152e",
+        "render_seconds": 11.313264,
+        "encode_seconds": 0.013921
+      },
+      {
+        "trial": 2,
+        "threads": 8,
+        "file": "cornell-parallel-2.png",
+        "screen_sha256": "4eb4c0b693bd888bb6fcbd62e23d1ff255bab04f5c439e5b302266f7fd3e152e",
+        "render_seconds": 11.398189,
+        "encode_seconds": 0.01668
+      },
+      {
+        "trial": 3,
+        "threads": 8,
+        "file": "cornell-parallel-3.png",
+        "screen_sha256": "4eb4c0b693bd888bb6fcbd62e23d1ff255bab04f5c439e5b302266f7fd3e152e",
+        "render_seconds": 10.993687,
+        "encode_seconds": 0.015015
+      }
+    ]
+  },
+  "median_render_seconds": {
+    "serial": 34.519185,
+    "parallel": 11.313264
+  },
+  "counted_run": {
+    "threads": 8,
+    "render_seconds": 10.96326,
+    "rays": {
+      "primary": 48000000,
+      "continuation": 74599820,
+      "visibility": 76894521
+    },
+    "all_queries_per_second": 18196625.91236548
+  },
+  "linear_floor_crops": {
+    "left": {
+      "xyxy_top_left_exclusive_end": [
+        119,
+        556,
+        156,
+        580
+      ],
+      "pixel_count": 888,
+      "full_rgb": [
+        0.05773100337256921,
+        0.029349754045839078,
+        0.025723373653736333
+      ],
+      "direct_rgb": [
+        0.014822127810377325,
+        0.014619083972836568,
+        0.014009955758910609
+      ],
+      "indirect_rgb": [
+        0.04290887556219188,
+        0.01473067007300251,
+        0.011713417894825726
+      ]
+    },
+    "right": {
+      "xyxy_top_left_exclusive_end": [
+        602,
+        550,
+        647,
+        579
+      ],
+      "pixel_count": 1305,
+      "full_rgb": [
+        0.14913052940505675,
+        0.15995388758365223,
+        0.13153151589449338
+      ],
+      "direct_rgb": [
+        0.12472059151221966,
+        0.12301208244429694,
+        0.11788658195985231
+      ],
+      "indirect_rgb": [
+        0.024409937892837085,
+        0.03694180513935528,
+        0.013644933934641067
+      ]
+    }
+  }
+}
