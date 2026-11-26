@@ -147,3 +147,47 @@ fn packed_bvh_preserves_cornell_radiance_and_shadow_queries() {
         assert_eq!(accelerated.ray_counts, brute.ray_counts);
     }
 }
+
+#[test]
+fn mixed_primitive_ties_and_triangle_edges_keep_the_first_id() {
+    use lumen::bvh::Bvh;
+    use lumen::geometry::{Sphere, Triangle};
+    use lumen::math::{Ray, Vec3};
+    use lumen::scene::{Geometry, Surface};
+
+    let a = Vec3::new(-1.0, -1.0, 0.0);
+    let b = Vec3::new(1.0, -1.0, 0.0);
+    let c = Vec3::new(1.0, 1.0, 0.0);
+    let d = Vec3::new(-1.0, 1.0, 0.0);
+    let front = Surface {
+        geometry: Geometry::Triangle(Triangle::new(a, b, c).unwrap()),
+        material: 0,
+    };
+    let shared_edge = Surface {
+        geometry: Geometry::Triangle(Triangle::new(a, c, d).unwrap()),
+        material: 0,
+    };
+    let sphere = Surface {
+        geometry: Geometry::Sphere(Sphere::new(Vec3::new(0.0, 0.0, -1.0), 1.0).unwrap()),
+        material: 0,
+    };
+    let ray = Ray::new(Vec3::new(0.0, 0.0, 3.0), Vec3::new(0.0, 0.0, -1.0));
+    let surfaces = [
+        front,
+        sphere,
+        shared_edge,
+        front,
+        front,
+        shared_edge,
+        shared_edge,
+    ];
+    for method in [BuildMethod::Median, BuildMethod::Sah] {
+        let tree = Bvh::build(&surfaces, method).unwrap();
+        let flat = tree.flatten(1).unwrap();
+        assert_eq!(tree.closest_hit(ray, 0.0, 3.0).unwrap().id, 0);
+        assert_eq!(flat.closest_hit(ray, 0.0, 3.0).unwrap().id, 0);
+        assert!(flat.occluded(ray, 0.0, 3.0));
+        assert!(!flat.occluded(ray, 0.0, 3.0_f32.next_down()));
+        assert_ne!(flat.closest_hit(ray, 3.0, 10.0).unwrap().id, 0);
+    }
+}
