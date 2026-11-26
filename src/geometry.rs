@@ -174,8 +174,46 @@ impl Aabb {
         }
     }
 
+    pub fn union(self, other: Self) -> Self {
+        Self {
+            min: Vec3::new(
+                self.min.x.min(other.min.x),
+                self.min.y.min(other.min.y),
+                self.min.z.min(other.min.z),
+            ),
+            max: Vec3::new(
+                self.max.x.max(other.max.x),
+                self.max.y.max(other.max.y),
+                self.max.z.max(other.max.z),
+            ),
+        }
+    }
+
+    pub fn contains(self, inner: Self) -> bool {
+        self.min.x <= inner.min.x
+            && self.min.y <= inner.min.y
+            && self.min.z <= inner.min.z
+            && self.max.x >= inner.max.x
+            && self.max.y >= inner.max.y
+            && self.max.z >= inner.max.z
+    }
+
+    pub fn extent(self) -> Vec3 {
+        self.max - self.min
+    }
+
+    pub fn centroid(self) -> Vec3 {
+        self.min * 0.5 + self.max * 0.5
+    }
+
+    pub fn surface_area(self) -> f32 {
+        let Vec3 { x, y, z } = self.extent();
+        2.0 * (x * y + y * z + z * x)
+    }
+
     /// Bounds are closed so rays touching thin or degenerate boxes survive
     /// coarse culling. The primitive decides whether the hit itself is valid.
+    #[inline]
     pub fn intersect(self, ray: Ray, mut enter: f32, mut exit: f32) -> Option<(f32, f32)> {
         if enter.is_nan() || exit.is_nan() || enter > exit {
             return None;

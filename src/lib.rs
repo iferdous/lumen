@@ -1,3 +1,4 @@
+pub mod bvh;
 pub mod camera;
 pub mod geometry;
 pub mod integrator;
