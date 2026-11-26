@@ -5,6 +5,9 @@ edition = "2024"
 rust-version = "1.95"
 description = "Software path tracing in Rust and WGSL"
 
+[dependencies]
+bytemuck = { version = "1.25", features = ["derive"] }
+
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 clap = { version = "4.6", features = ["derive"] }
 image = { version = "0.25", default-features = false, features = ["png"] }

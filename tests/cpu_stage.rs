@@ -132,3 +132,15 @@ fn cli_exports_readable_png_ppm_and_linear_pfm() {
         }
     }
 }
+
+#[test]
+fn packed_bvh_preserves_cornell_radiance_and_shadow_queries() {
+    let settings = settings();
+    let (mut scene, camera) = cornell(settings.aspect()).unwrap();
+    let renderer = CpuRenderer::new(1).unwrap();
+    let brute = renderer.render(&scene, &camera, settings).unwrap();
+    scene.enable_bvh().unwrap();
+    let accelerated = renderer.render(&scene, &camera, settings).unwrap();
+    assert_eq!(accelerated.pixels(), brute.pixels());
+    assert_eq!(accelerated.ray_counts, brute.ray_counts);
+}

@@ -3,20 +3,29 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use clap::{Parser, ValueEnum};
+use lumen::assets::{SPONZA_OBJ, load_sponza};
 use lumen::integrator::Technique;
 use lumen::render::{CpuRenderer, ImageFormat, RenderSettings, View, trace_pixel};
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
 enum SceneId {
     Cornell,
+    Sponza,
 }
 
 impl SceneId {
     fn name(self) -> &'static str {
         match self {
             Self::Cornell => "cornell",
+            Self::Sponza => "sponza",
         }
     }
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum Traversal {
+    BruteForce,
+    Median,
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
@@ -39,6 +48,12 @@ impl Integrator {
 struct Args {
     #[arg(long, value_enum, default_value = "cornell")]
     scene: SceneId,
+    /// OBJ path for the Sponza scene. Defaults to the prepared McGuire asset.
+    #[arg(long, requires = "scene")]
+    obj: Option<PathBuf>,
+    /// Defaults to brute force for Cornell and median BVH for Sponza.
+    #[arg(long, value_enum)]
+    traversal: Option<Traversal>,
     #[arg(long, default_value_t = 400, value_parser = clap::value_parser!(u32).range(1..))]
     width: u32,
     #[arg(long, default_value_t = 300, value_parser = clap::value_parser!(u32).range(1..))]
@@ -91,9 +106,45 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
         view: args.view,
         count_rays: args.count_rays,
     };
-    let (scene, camera) = match args.scene {
+    if args.obj.is_some() && !matches!(args.scene, SceneId::Sponza) {
+        return Err("--obj requires --scene sponza".into());
+    }
+    let (mut scene, camera) = match args.scene {
         SceneId::Cornell => lumen::scene::cornell(settings.aspect())?,
+        SceneId::Sponza => {
+            let source = args.obj.unwrap_or_else(|| PathBuf::from(SPONZA_OBJ));
+            let start = Instant::now();
+            let (scene, camera, report) = load_sponza(&source, settings.aspect())?;
+            eprintln!(
+                "import_seconds={:.6} mesh_groups={} source_materials={} candidate_triangles={} loaded_triangles={} rejected_triangles={} fallback_triangles={}",
+                start.elapsed().as_secs_f64(),
+                report.mesh_groups,
+                report.source_materials,
+                report.candidate_triangles,
+                report.loaded_triangles,
+                report.rejected_triangles,
+                report.fallback_triangles
+            );
+            (scene, camera)
+        }
     };
+    let traversal = args.traversal.unwrap_or(match args.scene {
+        SceneId::Cornell => Traversal::BruteForce,
+        SceneId::Sponza => Traversal::Median,
+    });
+    if matches!(traversal, Traversal::Median) {
+        let start = Instant::now();
+        let flat = scene.enable_bvh()?;
+        let stats = flat.stats();
+        eprintln!(
+            "bvh_seconds={:.6} bvh_nodes={} bvh_leaves={} bvh_depth={} bvh_triangles={}",
+            start.elapsed().as_secs_f64(),
+            stats.nodes,
+            stats.leaves,
+            stats.max_depth,
+            stats.triangles,
+        );
+    }
     if let Some(coordinates) = args.trace_pixel {
         let (x, y) = (coordinates[0], coordinates[1]);
         let sample = args.sample.unwrap_or(0);
@@ -129,7 +180,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     frame.write(&output, format)?;
     let encode_seconds = encode_start.elapsed().as_secs_f64();
     eprintln!(
-        "scene={} width={} height={} spp={} seed={} bounces={} threads={} technique={:?} view={:?} counted={}",
+        "scene={} width={} height={} spp={} seed={} bounces={} threads={} technique={:?} view={:?} counted={} traversal={traversal:?}",
         args.scene.name(),
         settings.width,
         settings.height,

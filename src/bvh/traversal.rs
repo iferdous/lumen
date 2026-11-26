@@ -24,7 +24,7 @@ pub(super) fn walk<const ANY: bool>(
     mut upper: f32,
 ) -> Option<PrimitiveHit> {
     let mut best = None;
-    for IndexedSphere { id, sphere } in tree.direct_spheres().iter().copied() {
+    for IndexedSphere { id, sphere, .. } in tree.direct_spheres().iter().copied() {
         if let Some(geometry) = sphere.intersect(ray, t_min, upper) {
             let hit = PrimitiveHit { id, geometry };
             if ANY {
@@ -52,7 +52,7 @@ pub(super) fn walk<const ANY: bool>(
         match tree.node(node).kind {
             NodeKind::Leaf { start, count } => {
                 for slot in start..start + count {
-                    let IndexedTriangle { id, triangle } = tree.triangle(slot);
+                    let IndexedTriangle { id, triangle, .. } = tree.triangle(slot);
                     if let Some(geometry) = triangle.intersect(ray, t_min, upper) {
                         let hit = PrimitiveHit { id, geometry };
                         if ANY {
@@ -88,7 +88,9 @@ pub(super) fn walk<const ANY: bool>(
 
 #[inline]
 fn update_best(best: &mut Option<PrimitiveHit>, upper: &mut f32, hit: PrimitiveHit) {
-    if best.is_none_or(|previous| hit.geometry.t < *upper || hit.id < previous.id) {
+    if best.is_none_or(|previous| {
+        hit.geometry.t < *upper || (hit.geometry.t == *upper && hit.id < previous.id)
+    }) {
         *upper = hit.geometry.t;
         *best = Some(hit);
     }

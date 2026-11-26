@@ -9,12 +9,12 @@ pub struct SurfaceHit {
 
 #[derive(Clone, Copy, Debug)]
 pub struct Triangle {
-    origin: Vec3,
-    edge_u: Vec3,
-    edge_v: Vec3,
-    area_normal: Vec3,
-    normal: Vec3,
-    parallel_epsilon: f32,
+    pub(crate) origin: Vec3,
+    pub(crate) edge_u: Vec3,
+    pub(crate) edge_v: Vec3,
+    pub(crate) area_normal: Vec3,
+    pub(crate) normal: Vec3,
+    pub(crate) parallel_epsilon: f32,
 }
 
 impl Triangle {

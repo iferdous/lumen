@@ -1,4 +1,7 @@
+mod packed;
 mod traversal;
+
+pub use packed::{FlatBvh, PackedNode, PackedTriangle};
 
 use crate::geometry::{Aabb, Sphere, SurfaceHit, Triangle};
 use crate::math::{Ray, Vec3};
@@ -27,12 +30,14 @@ pub struct PrimitiveHit {
 #[derive(Clone, Copy, Debug)]
 struct IndexedTriangle {
     id: u32,
+    material: u32,
     triangle: Triangle,
 }
 
 #[derive(Clone, Copy, Debug)]
 struct IndexedSphere {
     id: u32,
+    material: u32,
     sphere: Sphere,
 }
 
@@ -48,6 +53,7 @@ enum NodeKind {
     Leaf { start: u32, count: u32 },
 }
 
+#[derive(Debug)]
 pub struct Bvh {
     nodes: Vec<Node>,
     triangles: Vec<IndexedTriangle>,
@@ -64,16 +70,26 @@ impl Bvh {
         let mut direct = Vec::new();
         for (index, surface) in surfaces.iter().enumerate() {
             let id = index as u32;
+            let material =
+                u32::try_from(surface.material).map_err(|_| "material ID exceeds u32")?;
             match surface.geometry {
                 Geometry::Triangle(triangle) => {
                     let bounds = triangle_bounds(triangle)?;
                     primitives.push(BuildPrimitive {
-                        triangle: IndexedTriangle { id, triangle },
+                        triangle: IndexedTriangle {
+                            id,
+                            material,
+                            triangle,
+                        },
                         bounds,
                         centroid: bounds.centroid(),
                     });
                 }
-                Geometry::Sphere(sphere) => direct.push(IndexedSphere { id, sphere }),
+                Geometry::Sphere(sphere) => direct.push(IndexedSphere {
+                    id,
+                    material,
+                    sphere,
+                }),
             }
         }
         let mut builder = Builder {

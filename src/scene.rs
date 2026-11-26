@@ -1,3 +1,4 @@
+use crate::bvh::{Bvh, FlatBvh};
 use crate::camera::Camera;
 use crate::geometry::{Sphere, SurfaceHit, Triangle};
 use crate::math::{Ray, Vec3};
@@ -164,6 +165,7 @@ pub struct Scene {
     first_light_id: usize,
     has_unsampled_radiance: bool,
     environment: Environment,
+    acceleration: Option<FlatBvh>,
 }
 
 impl Scene {
@@ -226,7 +228,18 @@ impl Scene {
             first_light_id,
             has_unsampled_radiance,
             environment,
+            acceleration: None,
         })
+    }
+
+    pub fn materials(&self) -> &[Material] {
+        &self.materials
+    }
+
+    pub fn enable_bvh(&mut self) -> Result<&FlatBvh, &'static str> {
+        let tree = Bvh::build(&self.surfaces)?;
+        let flat = tree.flatten(self.materials.len())?;
+        Ok(self.acceleration.insert(flat))
     }
 
     pub fn surfaces(&self) -> &[Surface] {
@@ -244,6 +257,15 @@ impl Scene {
     }
 
     pub fn closest_hit(&self, ray: Ray, t_min: f32, t_max: f32) -> Option<Hit> {
+        if let Some(flat) = &self.acceleration {
+            return flat
+                .closest_hit(ray, t_min, t_max)
+                .map(|hit| self.resolve_hit(hit.id as usize, hit.geometry, ray));
+        }
+        self.closest_hit_brute(ray, t_min, t_max)
+    }
+
+    pub fn closest_hit_brute(&self, ray: Ray, t_min: f32, t_max: f32) -> Option<Hit> {
         let mut best = None;
         let mut upper = t_max;
         for (primitive_id, surface) in self.surfaces.iter().enumerate() {
@@ -251,19 +273,30 @@ impl Scene {
                 && (best.is_none() || hit.t < upper)
             {
                 upper = hit.t;
-                best = Some((primitive_id, surface.material, hit));
+                best = Some((primitive_id, hit));
             }
         }
-        best.map(|(primitive_id, material, geometry)| Hit {
+        best.map(|(id, geometry)| self.resolve_hit(id, geometry, ray))
+    }
+
+    fn resolve_hit(&self, primitive_id: usize, geometry: SurfaceHit, ray: Ray) -> Hit {
+        Hit {
             primitive_id,
-            material: self.materials[material],
+            material: self.materials[self.surfaces[primitive_id].material],
             front_face: ray.direction.dot(geometry.geometric_normal) < 0.0,
             registered_light: primitive_id >= self.first_light_id,
             geometry,
-        })
+        }
     }
 
     pub fn occluded(&self, ray: Ray, t_min: f32, t_max: f32) -> bool {
+        self.acceleration.as_ref().map_or_else(
+            || self.occluded_brute(ray, t_min, t_max),
+            |flat| flat.occluded(ray, t_min, t_max),
+        )
+    }
+
+    pub fn occluded_brute(&self, ray: Ray, t_min: f32, t_max: f32) -> bool {
         self.surfaces
             .iter()
             .any(|surface| surface.geometry.intersect(ray, t_min, t_max).is_some())
