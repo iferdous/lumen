@@ -53,7 +53,7 @@ struct Args {
     /// OBJ path for the Sponza scene. Defaults to the prepared McGuire asset.
     #[arg(long, requires = "scene")]
     obj: Option<PathBuf>,
-    /// Defaults to brute force for Cornell and median BVH for Sponza.
+    /// Defaults to brute force for Cornell and SAH BVH for Sponza.
     #[arg(long, value_enum)]
     traversal: Option<Traversal>,
     #[arg(long, default_value_t = 400, value_parser = clap::value_parser!(u32).range(1..))]
@@ -132,7 +132,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     };
     let traversal = args.traversal.unwrap_or(match args.scene {
         SceneId::Cornell => Traversal::BruteForce,
-        SceneId::Sponza => Traversal::Median,
+        SceneId::Sponza => Traversal::Sah,
     });
     let method = match traversal {
         Traversal::BruteForce => None,

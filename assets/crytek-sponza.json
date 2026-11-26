@@ -15,6 +15,30 @@
     "triangulation": "tobj face fan, source winding preserved",
     "transform": "source XYZ multiplied by 0.01 to renderer metres, with no rotation or translation",
     "materials": "opaque Lambertian, finite Kd treated as linear and clamped to [0,1]; missing Kd uses (0.65, 0.62, 0.57)",
-    "ignored": ["texture and alpha maps", "imported normals", "specular channels"]
+    "ignored": [
+      "texture and alpha maps",
+      "imported normals",
+      "specular channels"
+    ]
+  },
+  "verified_import": {
+    "obj_vertex_records": 153635,
+    "source_triangle_faces": 8521,
+    "source_quad_faces": 126873,
+    "candidate_triangles_after_fanning": 262267,
+    "loaded_triangles": 262266,
+    "dropped_triangles": [
+      {
+        "obj_line": 120020,
+        "source_vertex_indices_1_based": [
+          33529,
+          33547,
+          33548
+        ],
+        "reason": "collinear vertices with zero area"
+      }
+    ],
+    "source_materials": 25,
+    "fallback_triangles": 0
   }
 }
