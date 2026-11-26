@@ -122,6 +122,40 @@ impl Hit {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+pub enum Environment {
+    Constant(Vec3),
+    Sky { horizon: Vec3, zenith: Vec3 },
+}
+
+impl Environment {
+    fn is_valid(self) -> bool {
+        match self {
+            Self::Constant(value) => nonnegative_finite(value),
+            Self::Sky { horizon, zenith } => {
+                nonnegative_finite(horizon) && nonnegative_finite(zenith)
+            }
+        }
+    }
+
+    fn has_radiance(self) -> bool {
+        match self {
+            Self::Constant(value) => value != Vec3::ZERO,
+            Self::Sky { horizon, zenith } => horizon != Vec3::ZERO || zenith != Vec3::ZERO,
+        }
+    }
+
+    pub fn radiance(self, direction: Vec3) -> Vec3 {
+        match self {
+            Self::Constant(value) => value,
+            Self::Sky { horizon, zenith } => {
+                let up = direction.y.clamp(0.0, 1.0);
+                horizon * (1.0 - up) + zenith * up
+            }
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct Scene {
     materials: Vec<Material>,
@@ -129,20 +163,33 @@ pub struct Scene {
     light: Option<QuadLight>,
     first_light_id: usize,
     has_unsampled_radiance: bool,
-    background: Vec3,
+    environment: Environment,
 }
 
 impl Scene {
     /// The registered emitter is appended as two triangles. Additional emissive
     /// surfaces can present to BSDF paths without being part of the light sampler.
     pub fn new(
-        mut materials: Vec<Material>,
-        mut surfaces: Vec<Surface>,
+        materials: Vec<Material>,
+        surfaces: Vec<Surface>,
         light: Option<QuadLight>,
         background: Vec3,
     ) -> Result<Self, &'static str> {
-        if !nonnegative_finite(background) || materials.iter().any(|material| !material.is_valid())
-        {
+        Self::with_environment(
+            materials,
+            surfaces,
+            light,
+            Environment::Constant(background),
+        )
+    }
+
+    pub fn with_environment(
+        mut materials: Vec<Material>,
+        mut surfaces: Vec<Surface>,
+        light: Option<QuadLight>,
+        environment: Environment,
+    ) -> Result<Self, &'static str> {
+        if !environment.is_valid() || materials.iter().any(|material| !material.is_valid()) {
             return Err("invalid linear scene colour or material");
         }
         if surfaces
@@ -152,7 +199,7 @@ impl Scene {
             return Err("invalid surface material index");
         }
         let first_light_id = surfaces.len();
-        let has_unsampled_radiance = background != Vec3::ZERO
+        let has_unsampled_radiance = environment.has_radiance()
             || surfaces.iter().any(|surface| {
                 matches!(materials[surface.material], Material::Emissive { radiance } if radiance != Vec3::ZERO)
             });
@@ -178,7 +225,7 @@ impl Scene {
             light,
             first_light_id,
             has_unsampled_radiance,
-            background,
+            environment,
         })
     }
 
@@ -192,8 +239,8 @@ impl Scene {
         self.has_unsampled_radiance
     }
 
-    pub fn background(&self) -> Vec3 {
-        self.background
+    pub fn background(&self, direction: Vec3) -> Vec3 {
+        self.environment.radiance(direction)
     }
 
     pub fn closest_hit(&self, ray: Ray, t_min: f32, t_max: f32) -> Option<Hit> {

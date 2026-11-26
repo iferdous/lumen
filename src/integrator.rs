@@ -80,7 +80,7 @@ pub fn trace(
             t_max: f32::INFINITY,
         });
         let Some(hit) = scene.closest_hit(ray, 0.0, f32::INFINITY) else {
-            let contribution = throughput * scene.background();
+            let contribution = throughput * scene.background(ray.direction);
             radiance += contribution;
             observe(PathEvent::Miss {
                 bounce,

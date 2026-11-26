@@ -9,6 +9,7 @@ description = "Software path tracing in Rust and WGSL"
 clap = { version = "4.6", features = ["derive"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 rayon = "1.12"
+tobj = { version = "4.0", default-features = false }
 
 [profile.release]
 lto = "thin"

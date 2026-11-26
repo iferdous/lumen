@@ -1,0 +1,11 @@
+mtllib mixed.mtl
+v 0 0 0
+v 100 0 0
+v 100 0 100
+v 0 0 100
+v 50 0 0
+usemtl painted
+f 1 2 3 4
+f 1 5 2
+usemtl missing_diffuse
+f 1 3 4

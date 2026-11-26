@@ -6,4 +6,6 @@ pub mod sampling;
 pub mod scene;
 
 #[cfg(not(target_arch = "wasm32"))]
+pub mod assets;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod render;
