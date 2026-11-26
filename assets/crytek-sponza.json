@@ -1,0 +1,20 @@
+{
+  "asset_id": "crytek-sponza-mcguire-full",
+  "source": "https://casual-effects.com/g3d/data10/common/model/crytek_sponza/info.js",
+  "archive_url": "https://casual-effects.com/g3d/data10/common/model/crytek_sponza/sponza.zip",
+  "archive_sha256": "da005cbee0be2df2abc8513f3ceb61bcb6f69aac112babcd9c00169a27c2770c",
+  "credit": "Crytek Sponza © 2010 Frank Meinl, Crytek. OBJ preparation by Morgan McGuire, Computer Graphics Archive.",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/",
+  "archive_reported_triangles": 262267,
+  "files": {
+    "sponza.obj": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493",
+    "sponza.mtl": "7e5d765a00bf2af1c0cae1696051fdf04c5bb358cf2bc5cc2634ea8715669d9b"
+  },
+  "preparation": {
+    "triangulation": "tobj face fan, source winding preserved",
+    "transform": "source XYZ multiplied by 0.01 to renderer metres, with no rotation or translation",
+    "materials": "opaque Lambertian, finite Kd treated as linear and clamped to [0,1]; missing Kd uses (0.65, 0.62, 0.57)",
+    "ignored": ["texture and alpha maps", "imported normals", "specular channels"]
+  }
+}
