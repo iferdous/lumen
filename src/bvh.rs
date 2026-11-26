@@ -1,4 +1,5 @@
 mod packed;
+mod sah;
 mod traversal;
 
 pub use packed::{FlatBvh, PackedNode, PackedTriangle};
@@ -10,6 +11,12 @@ use crate::scene::{Geometry, Surface};
 pub const TARGET_LEAF_SIZE: usize = 4;
 pub const STACK_CAPACITY: usize = 64;
 const MAX_PRIMITIVES: usize = (1 << 30) - 1;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BuildMethod {
+    Median,
+    Sah,
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct BuildStats {
@@ -62,7 +69,7 @@ pub struct Bvh {
 }
 
 impl Bvh {
-    pub fn build(surfaces: &[Surface]) -> Result<Self, &'static str> {
+    pub fn build(surfaces: &[Surface], method: BuildMethod) -> Result<Self, &'static str> {
         if surfaces.len() > MAX_PRIMITIVES {
             return Err("too many primitives for 31-bit packed BVH node indices");
         }
@@ -93,6 +100,7 @@ impl Bvh {
             }
         }
         let mut builder = Builder {
+            method,
             nodes: Vec::new(),
             stats: BuildStats {
                 triangles: primitives.len(),
@@ -157,6 +165,7 @@ struct BuildPrimitive {
 }
 
 struct Builder {
+    method: BuildMethod,
     nodes: Vec<Node>,
     stats: BuildStats,
 }
@@ -177,17 +186,40 @@ impl Builder {
             },
         });
         self.stats.max_depth = self.stats.max_depth.max(depth);
-        if primitives.len() <= TARGET_LEAF_SIZE || depth == STACK_CAPACITY {
+        let midpoint = if depth < STACK_CAPACITY && primitives.len() > TARGET_LEAF_SIZE {
+            self.partition(primitives, bounds)
+        } else {
+            None
+        };
+        let Some(midpoint) = midpoint else {
             self.stats.leaves += 1;
             self.stats.max_leaf_size = self.stats.max_leaf_size.max(primitives.len());
             return index;
-        }
-        let midpoint = median_partition(primitives);
+        };
         let (left, right) = primitives.split_at_mut(midpoint);
         let left = self.build_node(left, start, depth + 1);
         let right = self.build_node(right, start + midpoint, depth + 1);
         self.nodes[index as usize].kind = NodeKind::Branch { left, right };
         index
+    }
+
+    fn partition(&self, primitives: &mut [BuildPrimitive], bounds: Aabb) -> Option<usize> {
+        if self.method == BuildMethod::Sah {
+            let count = primitives.len();
+            let split = sah::best_split(primitives, bounds);
+            if count <= sah::MAX_SAH_LEAF_SIZE && split.is_none_or(|s| s.cost >= count as f32) {
+                return None;
+            }
+            if let Some(split) = split {
+                let midpoint = split.partition(primitives);
+                // A median fallback keeps pathological SAH splits away from the stack cap.
+                let min_side = (count / 16).max(1);
+                if midpoint >= min_side && count - midpoint >= min_side {
+                    return Some(midpoint);
+                }
+            }
+        }
+        Some(median_partition(primitives))
     }
 }
 
@@ -249,7 +281,7 @@ mod tests {
     #[test]
     fn empty_and_sphere_only_scenes_have_no_triangle_root() {
         let ray = Ray::new(Vec3::new(0.0, 0.0, 2.0), Vec3::new(0.0, 0.0, -1.0));
-        let empty = Bvh::build(&[]).unwrap();
+        let empty = Bvh::build(&[], BuildMethod::Median).unwrap();
         assert_eq!(empty.stats(), BuildStats::default());
         assert!(empty.closest_hit(ray, 0.0, 10.0).is_none());
         assert!(!empty.occluded(ray, 0.0, 10.0));
@@ -257,7 +289,7 @@ mod tests {
             geometry: Geometry::Sphere(Sphere::new(Vec3::ZERO, 1.0).unwrap()),
             material: 0,
         };
-        let bvh = Bvh::build(&[sphere]).unwrap();
+        let bvh = Bvh::build(&[sphere], BuildMethod::Median).unwrap();
         assert!(bvh.triangle_bounds().is_none());
         assert_eq!(bvh.stats().direct_spheres, 1);
         assert_eq!(bvh.closest_hit(ray, 0.0, 1.0).unwrap().id, 0);
@@ -277,7 +309,7 @@ mod tests {
             geometry: Geometry::Triangle(triangle),
             material: 0,
         };
-        let bvh = Bvh::build(&[surface; 100]).unwrap();
+        let bvh = Bvh::build(&[surface; 100], BuildMethod::Median).unwrap();
         assert_eq!(bvh.stats().triangles, 100);
         assert!(bvh.stats().max_leaf_size <= TARGET_LEAF_SIZE);
         assert!(bvh.stats().max_depth <= STACK_CAPACITY);
@@ -289,7 +321,7 @@ mod tests {
     #[test]
     fn median_agrees_with_cornell_camera_queries_and_bounded_shadows() {
         let (scene, camera) = cornell(4.0 / 3.0).unwrap();
-        let bvh = Bvh::build(scene.surfaces()).unwrap();
+        let bvh = Bvh::build(scene.surfaces(), BuildMethod::Median).unwrap();
         assert!(bvh.stats().nodes > 1);
         for y in 0..32 {
             for x in 0..32 {

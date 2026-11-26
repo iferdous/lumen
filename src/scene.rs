@@ -1,4 +1,4 @@
-use crate::bvh::{Bvh, FlatBvh};
+use crate::bvh::{BuildMethod, Bvh, FlatBvh};
 use crate::camera::Camera;
 use crate::geometry::{Sphere, SurfaceHit, Triangle};
 use crate::math::{Ray, Vec3};
@@ -236,8 +236,8 @@ impl Scene {
         &self.materials
     }
 
-    pub fn enable_bvh(&mut self) -> Result<&FlatBvh, &'static str> {
-        let tree = Bvh::build(&self.surfaces)?;
+    pub fn enable_bvh(&mut self, method: BuildMethod) -> Result<&FlatBvh, &'static str> {
+        let tree = Bvh::build(&self.surfaces, method)?;
         let flat = tree.flatten(self.materials.len())?;
         Ok(self.acceleration.insert(flat))
     }

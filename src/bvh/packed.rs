@@ -312,6 +312,7 @@ impl traversal::Hierarchy for FlatBvh {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::bvh::BuildMethod;
     use crate::scene::cornell;
     use std::mem::{align_of, offset_of, size_of};
 
@@ -354,7 +355,7 @@ mod tests {
     #[test]
     fn flattened_walk_preserves_hits_and_validates_buffer_limits() {
         let (scene, camera) = cornell(4.0 / 3.0).unwrap();
-        let tree = Bvh::build(scene.surfaces()).unwrap();
+        let tree = Bvh::build(scene.surfaces(), BuildMethod::Median).unwrap();
         let flat = tree.flatten(scene.materials().len()).unwrap();
         let bytes = size_of_val(flat.triangles()) as u64;
         assert!(flat.validate_buffer_limits(bytes, bytes).is_ok());
@@ -375,7 +376,7 @@ mod tests {
     #[test]
     fn rejects_corrupt_indices_and_ranges() {
         let (scene, _) = cornell(4.0 / 3.0).unwrap();
-        let tree = Bvh::build(scene.surfaces()).unwrap();
+        let tree = Bvh::build(scene.surfaces(), BuildMethod::Median).unwrap();
         let mut flat = tree.flatten(scene.materials().len()).unwrap();
         flat.nodes[0].first = flat.nodes.len() as u32;
         assert_eq!(

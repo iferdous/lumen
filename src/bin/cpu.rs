@@ -4,6 +4,7 @@ use std::time::Instant;
 
 use clap::{Parser, ValueEnum};
 use lumen::assets::{SPONZA_OBJ, load_sponza};
+use lumen::bvh::BuildMethod;
 use lumen::integrator::Technique;
 use lumen::render::{CpuRenderer, ImageFormat, RenderSettings, View, trace_pixel};
 
@@ -26,6 +27,7 @@ impl SceneId {
 enum Traversal {
     BruteForce,
     Median,
+    Sah,
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
@@ -132,9 +134,14 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
         SceneId::Cornell => Traversal::BruteForce,
         SceneId::Sponza => Traversal::Median,
     });
-    if matches!(traversal, Traversal::Median) {
+    let method = match traversal {
+        Traversal::BruteForce => None,
+        Traversal::Median => Some(BuildMethod::Median),
+        Traversal::Sah => Some(BuildMethod::Sah),
+    };
+    if let Some(method) = method {
         let start = Instant::now();
-        let flat = scene.enable_bvh()?;
+        let flat = scene.enable_bvh(method)?;
         let stats = flat.stats();
         eprintln!(
             "bvh_seconds={:.6} bvh_nodes={} bvh_leaves={} bvh_depth={} bvh_triangles={}",
@@ -149,7 +156,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
         let (x, y) = (coordinates[0], coordinates[1]);
         let sample = args.sample.unwrap_or(0);
         println!(
-            "scene={} pixel=({x},{y}) sample={sample} seed={} technique={:?} view={:?} bounces={}",
+            "scene={} pixel=({x},{y}) sample={sample} seed={} technique={:?} view={:?} bounces={} traversal={traversal:?}",
             args.scene.name(),
             settings.seed,
             settings.technique,

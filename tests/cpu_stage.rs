@@ -1,5 +1,6 @@
 use std::process::Command;
 
+use lumen::bvh::BuildMethod;
 use lumen::integrator::{PathEvent, RayKind, Technique};
 use lumen::render::{CpuRenderer, RenderSettings, View, trace_pixel};
 use lumen::scene::cornell;
@@ -139,8 +140,10 @@ fn packed_bvh_preserves_cornell_radiance_and_shadow_queries() {
     let (mut scene, camera) = cornell(settings.aspect()).unwrap();
     let renderer = CpuRenderer::new(1).unwrap();
     let brute = renderer.render(&scene, &camera, settings).unwrap();
-    scene.enable_bvh().unwrap();
-    let accelerated = renderer.render(&scene, &camera, settings).unwrap();
-    assert_eq!(accelerated.pixels(), brute.pixels());
-    assert_eq!(accelerated.ray_counts, brute.ray_counts);
+    for method in [BuildMethod::Median, BuildMethod::Sah] {
+        scene.enable_bvh(method).unwrap();
+        let accelerated = renderer.render(&scene, &camera, settings).unwrap();
+        assert_eq!(accelerated.pixels(), brute.pixels());
+        assert_eq!(accelerated.ray_counts, brute.ray_counts);
+    }
 }
