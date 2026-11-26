@@ -1,0 +1,15 @@
+[package]
+name = "lumen"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Software path tracing in Rust and WGSL"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+clap = { version = "4.6", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+rayon = "1.12"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

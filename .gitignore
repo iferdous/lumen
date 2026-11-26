@@ -1,0 +1,6 @@
+/target/
+/out/
+/assets/raw/
+/.cache/
+/.local/
+.DS_Store
