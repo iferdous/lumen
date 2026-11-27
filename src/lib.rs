@@ -10,3 +10,6 @@ pub mod scene;
 pub mod assets;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod render;
+
+#[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+pub mod gpu;

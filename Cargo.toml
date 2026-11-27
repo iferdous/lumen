@@ -5,6 +5,14 @@ edition = "2024"
 rust-version = "1.95"
 description = "Software path tracing in Rust and WGSL"
 
+[features]
+gpu = ["dep:pollster", "dep:wgpu"]
+
+[[bin]]
+name = "gpu-offline"
+path = "src/bin/gpu_offline.rs"
+required-features = ["gpu"]
+
 [dependencies]
 bytemuck = { version = "1.25", features = ["derive"] }
 
@@ -14,6 +22,8 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 rayon = "1.12"
 serde_json = "1.0"
 tobj = { version = "4.0", default-features = false }
+pollster = { version = "0.4.0", optional = true }
+wgpu = { version = "=30.0.2", default-features = false, features = ["std", "wgsl", "metal", "vulkan", "dx12"], optional = true }
 
 [profile.release]
 lto = "thin"
