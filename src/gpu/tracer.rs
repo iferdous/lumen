@@ -1,0 +1,427 @@
+use std::time::{Duration, Instant};
+
+use bytemuck::Pod;
+use wgpu::util::DeviceExt;
+
+use crate::bvh::{BuildMethod, Bvh, STACK_CAPACITY};
+use crate::camera::Camera;
+use crate::math::Vec3;
+use crate::render::{Frame, RenderSettings};
+use crate::scene::Scene;
+
+use super::abi::{PackedMaterial, Params, pack_spheres};
+use super::{GpuContext, GpuResult};
+
+pub(super) const TRACE_WGSL: &str = concat!(
+    include_str!("../../shaders/scene.wgsl"),
+    "\n",
+    include_str!("../../shaders/trace.wgsl"),
+);
+const ACCUMULATE_WGSL: &str = include_str!("../../shaders/accumulate.wgsl");
+const PIXEL_STRIDE: u64 = 16;
+const DIAGNOSTIC_BYTES: u64 = 4;
+const MAX_EXACT_COUNT: u32 = 1 << 24;
+const PASSES_PER_SUBMISSION: u32 = 4;
+
+#[derive(Clone, Copy, Debug)]
+pub struct GpuConfig {
+    pub workgroup_size: u32,
+    pub samples_per_dispatch: u32,
+    pub builder: BuildMethod,
+}
+
+impl Default for GpuConfig {
+    fn default() -> Self {
+        Self {
+            workgroup_size: 8,
+            samples_per_dispatch: 4,
+            builder: BuildMethod::Sah,
+        }
+    }
+}
+
+pub struct OfflineResult {
+    pub frame: Frame,
+    /// First batch encoding through mapped readback, including the host copy.
+    pub render_time: Duration,
+    pub dispatches: u32,
+}
+
+pub struct GpuTracer {
+    pipeline: wgpu::ComputePipeline,
+    group: wgpu::BindGroup,
+    accumulation: wgpu::Buffer,
+    diagnostics: wgpu::Buffer,
+    settings: RenderSettings,
+    config: GpuConfig,
+    groups: [u32; 2],
+    target_spp: u32,
+    stack_capacity: usize,
+    buffer_bytes: [(&'static str, u64); 7],
+}
+
+impl GpuTracer {
+    pub fn prepare(
+        context: &GpuContext,
+        scene: &Scene,
+        camera: &Camera,
+        settings: RenderSettings,
+        config: GpuConfig,
+    ) -> GpuResult<Self> {
+        let pixel_count = settings.pixels()?;
+        let groups = validate_dispatch(context.device.limits(), settings, config)?;
+        let target_spp = if settings.view.traces_lighting() {
+            settings.spp
+        } else {
+            1
+        };
+        if target_spp > MAX_EXACT_COUNT || settings.bounce_cap == u32::MAX || settings.count_rays {
+            return Err(
+                "unsupported GPU sample count, bounce cap or CPU ray instrumentation".into(),
+            );
+        }
+        let limits = context.device.limits();
+        if size_of::<Params>() as u64 > limits.max_uniform_buffer_binding_size
+            || limits.max_uniform_buffers_per_shader_stage < 1
+            || limits.max_storage_buffers_per_shader_stage < 6
+        {
+            return Err("adapter limits are too small for Lumen's shader bindings".into());
+        }
+        let image_bytes = pixel_count as u64 * PIXEL_STRIDE;
+        context.storage_limit("linear accumulation", image_bytes)?;
+        let tree = Bvh::build(scene.surfaces(), config.builder)?;
+        let flat = tree.flatten(scene.materials().len())?;
+        flat.validate_buffer_limits(
+            limits.max_storage_buffer_binding_size,
+            limits.max_buffer_size,
+        )?;
+        let stack_capacity = stack_capacity(flat.stack_bound())?;
+
+        let materials: Vec<_> = scene
+            .materials()
+            .iter()
+            .copied()
+            .map(PackedMaterial::from)
+            .collect();
+        let spheres = pack_spheres(scene, &flat)?;
+        let counts = [
+            flat.nodes().len(),
+            flat.triangles().len(),
+            materials.len(),
+            spheres.len(),
+        ];
+        let counts = counts.map(|count| count as u32);
+        let params = Params::new(
+            scene,
+            camera,
+            settings,
+            [target_spp, config.samples_per_dispatch],
+            counts,
+        );
+        let uniforms = context
+            .device
+            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("tracer parameters"),
+                contents: bytemuck::bytes_of(&params),
+                usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            });
+        let nodes = storage(context, "BVH nodes", flat.nodes())?;
+        let triangles = storage(context, "packed triangles", flat.triangles())?;
+        let materials = storage(context, "materials", &materials)?;
+        let spheres = storage(context, "direct spheres", &spheres)?;
+        let create_output = |label, size| {
+            context.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some(label),
+                size,
+                usage: wgpu::BufferUsages::STORAGE
+                    | wgpu::BufferUsages::COPY_DST
+                    | wgpu::BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            })
+        };
+        let accumulation = create_output("linear accumulation", image_bytes);
+        let diagnostics = create_output("shader diagnostics", DIAGNOSTIC_BYTES);
+        let buffers = [
+            &uniforms,
+            &nodes,
+            &triangles,
+            &materials,
+            &spheres,
+            &accumulation,
+            &diagnostics,
+        ];
+        let labels = [
+            "uniform",
+            "nodes",
+            "triangles",
+            "materials",
+            "spheres",
+            "accumulation",
+            "diagnostics",
+        ];
+        let buffer_bytes = std::array::from_fn(|i| (labels[i], buffers[i].size()));
+        let layout = scene_layout(context);
+        let group = context
+            .device
+            .create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("tracing buffers"),
+                layout: &layout,
+                entries: &buffers
+                    .iter()
+                    .enumerate()
+                    .map(|(index, buffer)| wgpu::BindGroupEntry {
+                        binding: index as u32,
+                        resource: buffer.as_entire_binding(),
+                    })
+                    .collect::<Vec<_>>(),
+            });
+        let source = format!("{TRACE_WGSL}\n{ACCUMULATE_WGSL}")
+            .replace("__STACK_CAPACITY__", &stack_capacity.to_string());
+        let pipeline = compute_pipeline(
+            context,
+            &source,
+            "accumulate",
+            &[Some(&layout)],
+            &[("GROUP_SIZE", f64::from(config.workgroup_size))],
+        )?;
+        Ok(Self {
+            pipeline,
+            group,
+            accumulation,
+            diagnostics,
+            settings,
+            config,
+            groups,
+            target_spp,
+            stack_capacity,
+            buffer_bytes,
+        })
+    }
+
+    pub fn buffer_bytes(&self) -> &[(&'static str, u64)] {
+        &self.buffer_bytes
+    }
+
+    pub fn stack_capacity(&self) -> usize {
+        self.stack_capacity
+    }
+
+    pub fn accumulation(&self) -> &wgpu::Buffer {
+        &self.accumulation
+    }
+
+    pub fn record_sample_pass(&self, encoder: &mut wgpu::CommandEncoder) {
+        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+            label: Some("Lumen sample dispatch"),
+            timestamp_writes: None,
+        });
+        pass.set_pipeline(&self.pipeline);
+        pass.set_bind_group(0, &self.group, &[]);
+        pass.dispatch_workgroups(self.groups[0], self.groups[1], 1);
+    }
+
+    pub fn record_reset(&self, encoder: &mut wgpu::CommandEncoder) {
+        encoder.clear_buffer(&self.accumulation, 0, None);
+        encoder.clear_buffer(&self.diagnostics, 0, None);
+    }
+
+    pub fn render_offline(&self, context: &GpuContext) -> GpuResult<OfflineResult> {
+        let image_bytes = self.accumulation.size();
+        let staging = context.staging("offline staging", image_bytes + DIAGNOSTIC_BYTES)?;
+        let dispatches = self.target_spp.div_ceil(self.config.samples_per_dispatch);
+        let start = Instant::now();
+        // One pass per update makes storage hazards explicit on each backend.
+        // Submit several passes together, then map only the final copy.
+        let mut completed = 0;
+        let latest = loop {
+            let count = (dispatches - completed).min(PASSES_PER_SUBMISSION);
+            let mut encoder = context.device.create_command_encoder(&Default::default());
+            if completed == 0 {
+                self.record_reset(&mut encoder);
+            }
+            for _ in 0..count {
+                self.record_sample_pass(&mut encoder);
+            }
+            completed += count;
+            if completed == dispatches {
+                encoder.copy_buffer_to_buffer(&self.accumulation, 0, &staging, 0, image_bytes);
+                encoder.copy_buffer_to_buffer(
+                    &self.diagnostics,
+                    0,
+                    &staging,
+                    image_bytes,
+                    DIAGNOSTIC_BYTES,
+                );
+                break context.queue.submit([encoder.finish()]);
+            }
+            context.queue.submit([encoder.finish()]);
+        };
+        let mut words = context.read::<u32>(&staging, latest)?;
+        let render_time = start.elapsed();
+        check_diagnostics(words.pop().ok_or("empty GPU readback")?)?;
+        let pixels = words
+            .chunks_exact(4)
+            .enumerate()
+            .map(|(index, raw)| {
+                let [x, y, z, count] = [raw[0], raw[1], raw[2], raw[3]].map(f32::from_bits);
+                if count != self.target_spp as f32 {
+                    return Err(format!(
+                        "GPU pixel {index}: expected {} samples, read {count}",
+                        self.target_spp
+                    ));
+                }
+                Ok(Vec3::new(x, y, z) * count.recip())
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let frame = Frame::from_linear(self.settings, pixels)?;
+        Ok(OfflineResult {
+            frame,
+            render_time,
+            dispatches,
+        })
+    }
+}
+
+fn validate_dispatch(
+    limits: wgpu::Limits,
+    settings: RenderSettings,
+    config: GpuConfig,
+) -> GpuResult<[u32; 2]> {
+    let size = config.workgroup_size;
+    if !matches!(size, 8 | 16)
+        || config.samples_per_dispatch == 0
+        || config.samples_per_dispatch > 64
+    {
+        return Err(
+            "GPU workgroup must be 8 or 16 and dispatch samples must be between 1 and 64".into(),
+        );
+    }
+    if size > limits.max_compute_workgroup_size_x
+        || size > limits.max_compute_workgroup_size_y
+        || size * size > limits.max_compute_invocations_per_workgroup
+    {
+        return Err(format!("device does not support {size}×{size} compute workgroups").into());
+    }
+    let groups = [
+        settings.width.div_ceil(size),
+        settings.height.div_ceil(size),
+    ];
+    if groups
+        .into_iter()
+        .any(|count| count > limits.max_compute_workgroups_per_dimension)
+    {
+        return Err("render extent exceeds device compute dispatch limits".into());
+    }
+    Ok(groups)
+}
+
+fn stack_capacity(bound: usize) -> GpuResult<usize> {
+    if bound > STACK_CAPACITY {
+        return Err(format!("packed BVH requires {bound} stack entries").into());
+    }
+    // Specializing small scenes reduces per-invocation scratch storage.
+    Ok(bound.max(8).next_power_of_two())
+}
+
+pub(super) fn check_diagnostics(flags: u32) -> GpuResult<()> {
+    if flags != 0 {
+        return Err(
+            format!("GPU diagnostic flags 0x{flags:02x} (1=index, 2=stack, 4=non-finite)").into(),
+        );
+    }
+    Ok(())
+}
+
+pub(super) fn storage<T: Pod>(
+    context: &GpuContext,
+    label: &str,
+    records: &[T],
+) -> GpuResult<wgpu::Buffer> {
+    // Runtime arrays still need a bindable allocation when the logical count is zero.
+    let dummy = T::zeroed();
+    let bytes = if records.is_empty() {
+        bytemuck::bytes_of(&dummy)
+    } else {
+        bytemuck::cast_slice(records)
+    };
+    context.storage_limit(label, bytes.len() as u64)?;
+    Ok(context
+        .device
+        .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some(label),
+            contents: bytes,
+            usage: wgpu::BufferUsages::STORAGE,
+        }))
+}
+
+pub(super) fn buffer_layout(
+    binding: u32,
+    ty: wgpu::BufferBindingType,
+    visibility: wgpu::ShaderStages,
+) -> wgpu::BindGroupLayoutEntry {
+    wgpu::BindGroupLayoutEntry {
+        binding,
+        visibility,
+        ty: wgpu::BindingType::Buffer {
+            ty,
+            has_dynamic_offset: false,
+            min_binding_size: None,
+        },
+        count: None,
+    }
+}
+
+fn scene_layout(context: &GpuContext) -> wgpu::BindGroupLayout {
+    let entries = std::array::from_fn::<_, 7, _>(|i| {
+        let ty = if i == 0 {
+            wgpu::BufferBindingType::Uniform
+        } else {
+            wgpu::BufferBindingType::Storage { read_only: i < 5 }
+        };
+        buffer_layout(i as u32, ty, wgpu::ShaderStages::COMPUTE)
+    });
+    context
+        .device
+        .create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("shared tracer layout"),
+            entries: &entries,
+        })
+}
+
+pub(super) fn compute_pipeline(
+    context: &GpuContext,
+    source: &str,
+    entry: &str,
+    groups: &[Option<&wgpu::BindGroupLayout>],
+    constants: &[(&str, f64)],
+) -> GpuResult<wgpu::ComputePipeline> {
+    let module = context
+        .device
+        .create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some(entry),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
+        });
+    context.check_failure()?;
+    let layout = context
+        .device
+        .create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some(entry),
+            bind_group_layouts: groups,
+            immediate_size: 0,
+        });
+    let pipeline = context
+        .device
+        .create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some(entry),
+            layout: Some(&layout),
+            module: &module,
+            entry_point: Some(entry),
+            compilation_options: wgpu::PipelineCompilationOptions {
+                constants,
+                ..Default::default()
+            },
+            cache: None,
+        });
+    context.check_failure()?;
+    Ok(pipeline)
+}

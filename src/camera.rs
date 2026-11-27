@@ -2,10 +2,10 @@ use crate::math::{Ray, Vec3};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Camera {
-    origin: Vec3,
-    forward: Vec3,
-    horizontal: Vec3,
-    vertical: Vec3,
+    pub(crate) origin: Vec3,
+    pub(crate) forward: Vec3,
+    pub(crate) horizontal: Vec3,
+    pub(crate) vertical: Vec3,
 }
 
 impl Camera {

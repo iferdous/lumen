@@ -102,8 +102,8 @@ impl Triangle {
 
 #[derive(Clone, Copy, Debug)]
 pub struct Sphere {
-    center: Vec3,
-    radius: f32,
+    pub(crate) center: Vec3,
+    pub(crate) radius: f32,
     radius_squared: f32,
 }
 

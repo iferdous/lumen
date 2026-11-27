@@ -56,9 +56,9 @@ pub struct Surface {
 
 #[derive(Clone, Copy, Debug)]
 pub struct QuadLight {
-    origin: Vec3,
-    edge_u: Vec3,
-    edge_v: Vec3,
+    pub(crate) origin: Vec3,
+    pub(crate) edge_u: Vec3,
+    pub(crate) edge_v: Vec3,
     normal: Vec3,
     area: f32,
     radiance: Vec3,
@@ -162,9 +162,9 @@ pub struct Scene {
     materials: Vec<Material>,
     surfaces: Vec<Surface>,
     light: Option<QuadLight>,
-    first_light_id: usize,
+    pub(crate) first_light_id: usize,
     has_unsampled_radiance: bool,
-    environment: Environment,
+    pub(crate) environment: Environment,
     acceleration: Option<FlatBvh>,
 }
 

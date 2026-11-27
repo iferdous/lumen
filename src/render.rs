@@ -24,7 +24,7 @@ pub enum View {
 }
 
 impl View {
-    fn traces_lighting(self) -> bool {
+    pub(crate) fn traces_lighting(self) -> bool {
         matches!(self, Self::Beauty | Self::DirectOnly)
     }
 }
@@ -72,7 +72,7 @@ impl RenderSettings {
         self.width as f32 / self.height as f32
     }
 
-    fn pixels(self) -> RenderResult<usize> {
+    pub(crate) fn pixels(self) -> RenderResult<usize> {
         if self.width == 0 || self.height == 0 || self.spp == 0 {
             return Err("width, height and spp must all be positive".into());
         }
@@ -147,14 +147,9 @@ impl CpuRenderer {
         } else {
             self.fill::<false>(scene, camera, settings, &mut pixels)
         };
-        if pixels.iter().any(|pixel| !pixel.is_finite()) {
-            return Err("render produced non-finite radiance".into());
-        }
-        Ok(Frame {
-            settings,
-            pixels,
-            ray_counts: settings.count_rays.then_some(counts),
-        })
+        let mut frame = Frame::from_linear(settings, pixels)?;
+        frame.ray_counts = settings.count_rays.then_some(counts);
+        Ok(frame)
     }
 
     fn fill<const COUNT: bool>(
@@ -296,6 +291,20 @@ pub struct Frame {
 }
 
 impl Frame {
+    pub fn from_linear(settings: RenderSettings, pixels: Vec<Vec3>) -> RenderResult<Self> {
+        if pixels.len() != settings.pixels()? {
+            return Err("pixel buffer length does not match the render extent".into());
+        }
+        if pixels.iter().any(|pixel| !pixel.is_finite()) {
+            return Err("render produced non-finite radiance".into());
+        }
+        Ok(Self {
+            settings,
+            pixels,
+            ray_counts: None,
+        })
+    }
+
     pub fn pixels(&self) -> &[Vec3] {
         &self.pixels
     }
