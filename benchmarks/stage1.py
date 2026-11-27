@@ -60,16 +60,16 @@ def render(binary, output, label, args, *extra):
     return records
 
 
-def load_linear(path):
+def load_linear(path, width=WIDTH, height=HEIGHT):
     with path.open("rb") as image:
         assert image.readline() == b"PF\n"
-        assert image.readline().split() == [str(WIDTH).encode(), str(HEIGHT).encode()]
+        assert image.readline().split() == [str(width).encode(), str(height).encode()]
         assert image.readline() == b"-1.0\n"
         data = array("f")
         data.frombytes(image.read())
     if sys.byteorder == "big":
         data.byteswap()
-    assert len(data) == WIDTH * HEIGHT * 3, path
+    assert len(data) == width * height * 3, path
     return data
 
 
