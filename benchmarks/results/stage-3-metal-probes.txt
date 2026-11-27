@@ -1,0 +1,13 @@
+Stage 3 hardware probes, Apple M3 / Metal, macOS 26.6.2 (25G83)
+Source revision f5e8204194c3358af556223e3d9ab27348e6a3f5
+$ cargo test --locked --features gpu --lib gpu -- --ignored --nocapture
+
+running 3 tests
+6 patches, two views, manual and attachment sRGB within one byte of decoded PNG
+test gpu::display::tests::display_patches_match_cpu_png_with_both_srgb_paths ... ok
+Apple M3: gradient 13×9/16×16, 24 packed and RNG vectors, 6 camera rays, 12 hit/miss probes
+test gpu::tracer::probes::metal_dispatch_rng_camera_hits_and_packed_records ... ok
+visible contribution 0.63661975, occluded contribution 0, two sphere records, exact batch/reset parity
+test gpu::tracer::probes::bounded_light_visibility_and_partial_batches ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.18s

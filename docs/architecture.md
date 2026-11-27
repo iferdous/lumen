@@ -105,9 +105,8 @@ the original CPU intersection coefficients, which avoids differences from recons
 vertex positions.
 
 Flattening validates root and child indices, leaf coverage, bounds containment, primitive and
-material IDs, and stack depth. The byte-limit helper checks each buffer against the smaller of
-the requested storage-binding and buffer limits. Stage 3 can pass the chosen adapter's actual
-limits and use the records for its WGSL readback checks.
+material IDs, and stack depth. GPU upload checks each packed array against the smaller of
+the enabled storage-binding and buffer limits.
 
 ## Sponza preparation
 
@@ -119,10 +118,59 @@ and a downward 28×11 m area emitter at y=16 m with radiance `(6.0, 5.7, 5.4)`. 
 is at `(-10.0, 2.2, -0.35)` and looks at `(9.0, 4.5, 0.4)` with a 50° vertical FOV.
 The importer uses flat diffuse shading with geometric normals.
 
+## Stage 3 GPU renderer
+
+```text
+Rust scene and settings -> validated flat BVH and tracing bindings
+                                  |
+     scene.wgsl + trace.wgsl + accumulate.wgsl
+                                  |
+                     linear RGB sums + counts
+                          /                  \
+     mapped offline staging buffer          fullscreen display.wgsl
+                  |                          offscreen attachment
+     Frame -> linear PFM / encoded PNG or PPM
+```
+
+`GpuContext` requests a headless wgpu device asynchronously. Lumen enables core WebGPU limits,
+checks the required bindings and dispatch geometry, and logs the enabled device limits alongside
+hardware maxima. `GpuTracer` reuses the CPU camera, scene and flat BVH. CPU-only builds keep wgpu
+optional. `scene.wgsl` implements near-first BVH traversal and direct sphere tests. The traversal
+stack uses a power of two at least as large as the validated tree bound, with a hard ceiling of 64.
+The full Sponza SAH tree gets 32 slots from its 26-entry bound. A storage diagnostic word reports
+invalid indices, stack overflow and non-finite output.
+
+The tracing group binds one uniform and six storage buffers. All offsets are in bytes.
+
+| Binding | Record and size | Byte offsets |
+|---:|---|---|
+| 0 | Tracing uniform, 240 | 0, 16, 32, 48 camera vectors. 64 extent, 72 target spp, 76 batch spp. 80 seed, 84 cap, 88 technique, 92 view. 96 buffer counts, 112 scene flags. 128 horizon, 144 zenith. 160 emitter origin and area, 176 and 192 edges, 208 normal, 224 radiance |
+| 1–2 | BVH node, 32 and triangle, 80 | See the [packed storage contract](#packed-storage-contract) |
+| 3 | Material, 16 | 0 RGB, 12 material kind |
+| 4 | Direct sphere, 32 | 0 center, 12 radius, 16 primitive ID, 20 material ID, 24 and 28 reserved |
+| 5 | Pixel accumulation, 16 | 0 RGB sum, 12 sample count as an exactly representable f32 |
+| 6 | Diagnostics, 4 | 0 atomic bitmask |
+
+The uniform, material and sphere records have 16-byte alignment. An empty scene array uses a
+zero-filled fallback record to keep its binding valid, and the uniform retains the logical count
+of zero. Rust offset tests and GPU probes check both layout and array stride.
+
+Each invocation owns a single pixel. It uses the stored count as the next sample index,
+preserving the sequence across dispatches. The default is 8×8 invocations, four samples per
+dispatch and up to four passes in each offline submission. The final dispatch clamps its batch at
+the target spp. After readback, Rust verifies each count and checks the diagnostic word and finite
+values before encoding. The optional GPU time spans the start of the first compute pass through the
+end of the last. CPU wall time starts before first-batch encoding and includes the copy and
+completed staging readback. The CLI times import, setup, decode and encoding separately.
+
+The display shader reads the same linear storage and applies the CPU display curve. The public GPU
+module exposes sample-pass, reset and display recording so the Stage 4 viewer can keep accumulation
+on the device. The viewer will manage camera updates, resize, surface lifetime and input.
+
 ## Build and next boundaries
 
 The project pins Rust 1.95.0 and locks dependencies in `Cargo.lock`. Native tools use
 Clap, Image with PNG-only features, Rayon, tobj and serde_json. Packed storage uses bytemuck.
+The optional GPU build pins wgpu 30.0.2 and uses pollster for the native CLI entry point.
 The Rust toolchain, cargo cache, raw assets, packed arrays and full render evidence are stored
-locally on SSK in ignored directories. Stage 3 will port the validated scene and traversal
-conventions to WGSL, beginning with the two packed storage records.
+locally on SSK in ignored directories.

@@ -1,0 +1,1518 @@
+{
+  "source_commit": "f5e8204194c3358af556223e3d9ab27348e6a3f5",
+  "source_dirty": false,
+  "timestamp": "2026-11-27T14:18:46.496945-05:00",
+  "host": {
+    "architecture": "arm64",
+    "platform": "Darwin",
+    "version": "26.6.2",
+    "logical_cpus": 8,
+    "power_at_start": {
+      "source": "Now drawing from 'Battery Power'",
+      "settings": [
+        "Battery Power:",
+        "lowpowermode         0",
+        "AC Power:",
+        "lowpowermode         0"
+      ],
+      "load_average": [
+        4.650390625,
+        5.41162109375,
+        9.68408203125
+      ]
+    },
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: aarch64-apple-darwin\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "model": "Mac15,12",
+    "os_build": "25G83",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "workload": {
+    "profile": "release",
+    "cpu_threads": 8,
+    "bounce_cap": 3,
+    "integrator": "nee",
+    "dispatch_spp": 4,
+    "sponza_seed": 42,
+    "sponza_asset_id": "crytek-sponza-mcguire-full",
+    "sponza_asset_sha256": {
+      "sponza.obj": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493",
+      "sponza.mtl": "7e5d765a00bf2af1c0cae1696051fdf04c5bb358cf2bc5cc2634ea8715669d9b"
+    }
+  },
+  "sentinel": "gradient sentinel passed on Apple M3 (Metal)",
+  "cornell": {
+    "width_height_spp": [
+      400,
+      300,
+      64
+    ],
+    "regions_xyxy_top_left_exclusive_end": {
+      "image": [
+        0,
+        0,
+        400,
+        300
+      ],
+      "floor_left": [
+        60,
+        278,
+        78,
+        290
+      ],
+      "floor_right": [
+        301,
+        275,
+        323,
+        289
+      ],
+      "wall": [
+        26,
+        70,
+        78,
+        130
+      ],
+      "shadow": [
+        55,
+        284,
+        70,
+        295
+      ]
+    },
+    "numerical_tolerance": 2e-05,
+    "normal_delta_threshold": 0.001,
+    "normal_mismatch_pixels": 0,
+    "independent_cpu_pairs": [
+      {
+        "seeds": [
+          42,
+          43
+        ],
+        "regions": {
+          "image": {
+            "pixels": 120000,
+            "reference_mean_rgb": [
+              0.23136578657837625,
+              0.2192025956585665,
+              0.1896563259693901
+            ],
+            "candidate_mean_rgb": [
+              0.23136380975319867,
+              0.2191883249578781,
+              0.18963045422663496
+            ],
+            "signed_mean_delta_rgb": [
+              -1.976825177583426e-06,
+              -1.4270700688393844e-05,
+              -2.587174275513462e-05
+            ],
+            "mae": 0.007701745371037052,
+            "rmse": 0.03459195464625369,
+            "max_abs_delta": 3.046875,
+            "channels_abs_delta_above_0_001": 250780
+          },
+          "floor_left": {
+            "pixels": 216,
+            "reference_mean_rgb": [
+              0.056117952490846314,
+              0.028400618703690945,
+              0.024831670854904654
+            ],
+            "candidate_mean_rgb": [
+              0.05670335903522317,
+              0.02838165822969232,
+              0.024836146781496978
+            ],
+            "signed_mean_delta_rgb": [
+              0.0005854065443768546,
+              -1.896047399862221e-05,
+              4.4759265923251706e-06
+            ],
+            "mae": 0.007541044066188696,
+            "rmse": 0.009780106766279198,
+            "max_abs_delta": 0.034188322722911835,
+            "channels_abs_delta_above_0_001": 598
+          },
+          "floor_right": {
+            "pixels": 308,
+            "reference_mean_rgb": [
+              0.14991233289822356,
+              0.16055002281224573,
+              0.13219096775275546
+            ],
+            "candidate_mean_rgb": [
+              0.1490570945399148,
+              0.16070951511720558,
+              0.13183938728814776
+            ],
+            "signed_mean_delta_rgb": [
+              -0.0008552383583087426,
+              0.00015949230495985453,
+              -0.0003515804646077094
+            ],
+            "mae": 0.006348128249118855,
+            "rmse": 0.007950722847453576,
+            "max_abs_delta": 0.027479887008666992,
+            "channels_abs_delta_above_0_001": 833
+          },
+          "wall": {
+            "pixels": 3120,
+            "reference_mean_rgb": [
+              0.19511392084308543,
+              0.01971924749101536,
+              0.012511607143544377
+            ],
+            "candidate_mean_rgb": [
+              0.19492793537867376,
+              0.01970904763901415,
+              0.012502267766290176
+            ],
+            "signed_mean_delta_rgb": [
+              -0.00018598546441166828,
+              -1.0199852001208525e-05,
+              -9.339377254199905e-06
+            ],
+            "mae": 0.004450379900632299,
+            "rmse": 0.008555005402380496,
+            "max_abs_delta": 0.06259165704250336,
+            "channels_abs_delta_above_0_001": 5167
+          },
+          "shadow": {
+            "pixels": 165,
+            "reference_mean_rgb": [
+              0.04650124259518854,
+              0.022774890392567172,
+              0.01909159694403184
+            ],
+            "candidate_mean_rgb": [
+              0.047208276131387915,
+              0.023241934101238395,
+              0.019544351237797828
+            ],
+            "signed_mean_delta_rgb": [
+              0.0007070335361993674,
+              0.00046704370867122304,
+              0.0004527542937659856
+            ],
+            "mae": 0.0070991984540314385,
+            "rmse": 0.009532093919797806,
+            "max_abs_delta": 0.034188322722911835,
+            "channels_abs_delta_above_0_001": 445
+          }
+        }
+      },
+      {
+        "seeds": [
+          103,
+          104
+        ],
+        "regions": {
+          "image": {
+            "pixels": 120000,
+            "reference_mean_rgb": [
+              0.23135269757627416,
+              0.2192020792331236,
+              0.18964166020416098
+            ],
+            "candidate_mean_rgb": [
+              0.23119832587230146,
+              0.2190153034568796,
+              0.18945951978287626
+            ],
+            "signed_mean_delta_rgb": [
+              -0.00015437170397271984,
+              -0.0001867757762439851,
+              -0.00018214042128473693
+            ],
+            "mae": 0.007586742319539698,
+            "rmse": 0.030059090970845286,
+            "max_abs_delta": 3.0409440994262695,
+            "channels_abs_delta_above_0_001": 250793
+          },
+          "floor_left": {
+            "pixels": 216,
+            "reference_mean_rgb": [
+              0.0571937370803897,
+              0.028101646922382147,
+              0.024664631444870286
+            ],
+            "candidate_mean_rgb": [
+              0.056639714985740955,
+              0.028548890877842764,
+              0.024969799092677596
+            ],
+            "signed_mean_delta_rgb": [
+              -0.0005540220946487454,
+              0.0004472439554606185,
+              0.000305167647807307
+            ],
+            "mae": 0.007408367549493208,
+            "rmse": 0.009412380955002658,
+            "max_abs_delta": 0.03181504085659981,
+            "channels_abs_delta_above_0_001": 590
+          },
+          "floor_right": {
+            "pixels": 308,
+            "reference_mean_rgb": [
+              0.1494623686295825,
+              0.1599110472318414,
+              0.1319255294254074
+            ],
+            "candidate_mean_rgb": [
+              0.14885365822679036,
+              0.15988343257408638,
+              0.13154899065273923
+            ],
+            "signed_mean_delta_rgb": [
+              -0.0006087104027921504,
+              -2.7614657755021924e-05,
+              -0.0003765387726681573
+            ],
+            "mae": 0.00617411346436837,
+            "rmse": 0.007860161997849282,
+            "max_abs_delta": 0.0317886620759964,
+            "channels_abs_delta_above_0_001": 832
+          },
+          "wall": {
+            "pixels": 3120,
+            "reference_mean_rgb": [
+              0.19472885554513106,
+              0.01969252241214212,
+              0.012493385320815903
+            ],
+            "candidate_mean_rgb": [
+              0.1948859188825083,
+              0.019691548119478215,
+              0.012500757829268247
+            ],
+            "signed_mean_delta_rgb": [
+              0.00015706333737724865,
+              -9.74292663905101e-07,
+              7.372508452345545e-06
+            ],
+            "mae": 0.004570980651481237,
+            "rmse": 0.008779289190647233,
+            "max_abs_delta": 0.06550571322441101,
+            "channels_abs_delta_above_0_001": 5209
+          },
+          "shadow": {
+            "pixels": 165,
+            "reference_mean_rgb": [
+              0.047064959461038766,
+              0.02290533198551698,
+              0.01925913103094155
+            ],
+            "candidate_mean_rgb": [
+              0.04688384509222074,
+              0.022864408125028466,
+              0.019141784375251242
+            ],
+            "signed_mean_delta_rgb": [
+              -0.00018111436881802298,
+              -4.092386048851591e-05,
+              -0.00011734665569030877
+            ],
+            "mae": 0.00658982310331229,
+            "rmse": 0.00861102568255804,
+            "max_abs_delta": 0.029812419787049294,
+            "channels_abs_delta_above_0_001": 446
+          }
+        }
+      },
+      {
+        "seeds": [
+          207,
+          208
+        ],
+        "regions": {
+          "image": {
+            "pixels": 120000,
+            "reference_mean_rgb": [
+              0.23133059488488095,
+              0.21915880966550844,
+              0.1896222853105578
+            ],
+            "candidate_mean_rgb": [
+              0.23130657221410578,
+              0.21914004148958358,
+              0.1896025985803105
+            ],
+            "signed_mean_delta_rgb": [
+              -2.4022670775154135e-05,
+              -1.8768175924863802e-05,
+              -1.9686730247318944e-05
+            ],
+            "mae": 0.007673539477397217,
+            "rmse": 0.034674728349738664,
+            "max_abs_delta": 3.046875,
+            "channels_abs_delta_above_0_001": 250926
+          },
+          "floor_left": {
+            "pixels": 216,
+            "reference_mean_rgb": [
+              0.05621327612445586,
+              0.028688370972371625,
+              0.02507511043761581
+            ],
+            "candidate_mean_rgb": [
+              0.05627542779849911,
+              0.028030389208450086,
+              0.02453221361847008
+            ],
+            "signed_mean_delta_rgb": [
+              6.21516740432492e-05,
+              -0.00065798176392154,
+              -0.0005428968191457292
+            ],
+            "mae": 0.006711757184943345,
+            "rmse": 0.0086782265321937,
+            "max_abs_delta": 0.035185806453228,
+            "channels_abs_delta_above_0_001": 581
+          },
+          "floor_right": {
+            "pixels": 308,
+            "reference_mean_rgb": [
+              0.14891432201513996,
+              0.16040830880209997,
+              0.13167115310569863
+            ],
+            "candidate_mean_rgb": [
+              0.14960826875327468,
+              0.1601330674700923,
+              0.13156689217241554
+            ],
+            "signed_mean_delta_rgb": [
+              0.0006939467381347309,
+              -0.000275241332007693,
+              -0.0001042609332830875
+            ],
+            "mae": 0.00580826983081572,
+            "rmse": 0.007445682495958291,
+            "max_abs_delta": 0.026188865303993225,
+            "channels_abs_delta_above_0_001": 813
+          },
+          "wall": {
+            "pixels": 3120,
+            "reference_mean_rgb": [
+              0.19501694737193295,
+              0.01973316041657176,
+              0.012513155767467254
+            ],
+            "candidate_mean_rgb": [
+              0.1947000768322211,
+              0.0196795252047312,
+              0.012492116156350583
+            ],
+            "signed_mean_delta_rgb": [
+              -0.00031687053971183606,
+              -5.363521184055851e-05,
+              -2.1039611116672555e-05
+            ],
+            "mae": 0.004383262540621715,
+            "rmse": 0.008427675067612952,
+            "max_abs_delta": 0.0600210577249527,
+            "channels_abs_delta_above_0_001": 5117
+          },
+          "shadow": {
+            "pixels": 165,
+            "reference_mean_rgb": [
+              0.04613598473370075,
+              0.022898426327402844,
+              0.019178581136194143
+            ],
+            "candidate_mean_rgb": [
+              0.04565704756162383,
+              0.02217059007874041,
+              0.018447114716312198
+            ],
+            "signed_mean_delta_rgb": [
+              -0.0004789371720769189,
+              -0.0007278362486624356,
+              -0.0007314664198819435
+            ],
+            "mae": 0.006603625890883533,
+            "rmse": 0.00851916181944758,
+            "max_abs_delta": 0.031218919903039932,
+            "channels_abs_delta_above_0_001": 443
+          }
+        }
+      }
+    ],
+    "matched_cpu_gpu": [
+      {
+        "seed": 42,
+        "regions": {
+          "image": {
+            "pixels": 120000,
+            "reference_mean_rgb": [
+              0.23136578657837625,
+              0.2192025956585665,
+              0.1896563259693901
+            ],
+            "candidate_mean_rgb": [
+              0.23136578960568507,
+              0.2192025821044821,
+              0.1896563228431052
+            ],
+            "signed_mean_delta_rgb": [
+              3.0273088062434302e-09,
+              -1.3554084398492705e-08,
+              -3.1262848703287696e-09
+            ],
+            "mae": 4.741328223947979e-08,
+            "rmse": 5.895451258904434e-06,
+            "max_abs_delta": 0.0015009939670562744,
+            "channels_abs_delta_above_0_001": 5
+          },
+          "floor_left": {
+            "pixels": 216,
+            "reference_mean_rgb": [
+              0.056117952490846314,
+              0.028400618703690945,
+              0.024831670854904654
+            ],
+            "candidate_mean_rgb": [
+              0.05611795152503031,
+              0.02840061981610402,
+              0.024831670611294814
+            ],
+            "signed_mean_delta_rgb": [
+              -9.658160033049406e-10,
+              1.1124130752351549e-09,
+              -2.4360984011932655e-10
+            ],
+            "mae": 4.403661062688003e-09,
+            "rmse": 7.203189146106359e-09,
+            "max_abs_delta": 4.6566128730773926e-08,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "floor_right": {
+            "pixels": 308,
+            "reference_mean_rgb": [
+              0.14991233289822356,
+              0.16055002281224573,
+              0.13219096775275546
+            ],
+            "candidate_mean_rgb": [
+              0.14991233014054112,
+              0.16055003021444594,
+              0.1321909668577182
+            ],
+            "signed_mean_delta_rgb": [
+              -2.757682428731547e-09,
+              7.40220020343731e-09,
+              -8.950372795005897e-10
+            ],
+            "mae": 1.123231468778668e-08,
+            "rmse": 1.5723131666124527e-08,
+            "max_abs_delta": 7.450580596923828e-08,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "wall": {
+            "pixels": 3120,
+            "reference_mean_rgb": [
+              0.19511392084308543,
+              0.01971924749101536,
+              0.012511607143544377
+            ],
+            "candidate_mean_rgb": [
+              0.19511392178157203,
+              0.019719247625340733,
+              0.012511607335629659
+            ],
+            "signed_mean_delta_rgb": [
+              9.38486594420213e-10,
+              1.3432537133877093e-10,
+              1.9208528101444243e-10
+            ],
+            "mae": 5.8851925194518176e-09,
+            "rmse": 1.2726026468610917e-08,
+            "max_abs_delta": 1.1920928955078125e-07,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "shadow": {
+            "pixels": 165,
+            "reference_mean_rgb": [
+              0.04650124259518854,
+              0.022774890392567172,
+              0.01909159694403184
+            ],
+            "candidate_mean_rgb": [
+              0.04650124232425834,
+              0.02277489091749444,
+              0.019091596982131403
+            ],
+            "signed_mean_delta_rgb": [
+              -2.7093020352450283e-10,
+              5.249272693287242e-10,
+              3.809955987063321e-11
+            ],
+            "mae": 3.5733624239160556e-09,
+            "rmse": 5.432805731070745e-09,
+            "max_abs_delta": 2.60770320892334e-08,
+            "channels_abs_delta_above_0_001": 0
+          }
+        },
+        "geometry_boundary": {
+          "pixels": 10071,
+          "reference_mean_rgb": [
+            0.08353909529155629,
+            0.07384715635285438,
+            0.054152012083976325
+          ],
+          "candidate_mean_rgb": [
+            0.08353917355317783,
+            0.07384725428354484,
+            0.05415203153112961
+          ],
+          "signed_mean_delta_rgb": [
+            7.826162155050584e-08,
+            9.79306904597036e-08,
+            1.944715328566455e-08
+          ],
+          "mae": 8.743088421627065e-08,
+          "rmse": 6.835019664773395e-06,
+          "max_abs_delta": 0.0009351074695587158,
+          "channels_abs_delta_above_0_001": 0
+        },
+        "interior": {
+          "pixels": 109929,
+          "reference_mean_rgb": [
+            0.24490873346181524,
+            0.23251914205895063,
+            0.20207037453837556
+          ],
+          "candidate_mean_rgb": [
+            0.24490872959663196,
+            0.23251911829133598,
+            0.20207036934405498
+          ],
+          "signed_mean_delta_rgb": [
+            -3.865183289995658e-09,
+            -2.3767614655266578e-08,
+            -5.194320563085082e-09
+          ],
+          "mae": 4.3747122540871956e-08,
+          "rmse": 5.801770485016313e-06,
+          "max_abs_delta": 0.0015009939670562744,
+          "channels_abs_delta_above_0_001": 5
+        }
+      },
+      {
+        "seed": 103,
+        "regions": {
+          "image": {
+            "pixels": 120000,
+            "reference_mean_rgb": [
+              0.23135269757627416,
+              0.2192020792331236,
+              0.18964166020416098
+            ],
+            "candidate_mean_rgb": [
+              0.23135267689328742,
+              0.2192020907888922,
+              0.18964163589128255
+            ],
+            "signed_mean_delta_rgb": [
+              -2.0682986754157657e-08,
+              1.1555768613410085e-08,
+              -2.4312878451837604e-08
+            ],
+            "mae": 1.0841032719655333e-07,
+            "rmse": 1.5717650012362592e-05,
+            "max_abs_delta": 0.004286035895347595,
+            "channels_abs_delta_above_0_001": 11
+          },
+          "floor_left": {
+            "pixels": 216,
+            "reference_mean_rgb": [
+              0.0571937370803897,
+              0.028101646922382147,
+              0.024664631444870286
+            ],
+            "candidate_mean_rgb": [
+              0.05719373645088463,
+              0.028101648032639384,
+              0.024664631240065554
+            ],
+            "signed_mean_delta_rgb": [
+              -6.295050735826846e-10,
+              1.1102572359420634e-09,
+              -2.0480473284368162e-10
+            ],
+            "mae": 4.398630771004123e-09,
+            "rmse": 8.009649466048955e-09,
+            "max_abs_delta": 6.332993507385254e-08,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "floor_right": {
+            "pixels": 308,
+            "reference_mean_rgb": [
+              0.1494623686295825,
+              0.1599110472318414,
+              0.1319255294254074
+            ],
+            "candidate_mean_rgb": [
+              0.14946236679112757,
+              0.15991105332777097,
+              0.13192552860294068
+            ],
+            "signed_mean_delta_rgb": [
+              -1.8384549524876978e-09,
+              6.095929579301314e-09,
+              -8.224666892708122e-10
+            ],
+            "mae": 1.0256643419141893e-08,
+            "rmse": 1.5101400771939485e-08,
+            "max_abs_delta": 5.960464477539063e-08,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "wall": {
+            "pixels": 3120,
+            "reference_mean_rgb": [
+              0.19472885554513106,
+              0.01969252241214212,
+              0.012493385320815903
+            ],
+            "candidate_mean_rgb": [
+              0.19472885641914148,
+              0.01969252253124395,
+              0.01249338556275082
+            ],
+            "signed_mean_delta_rgb": [
+              8.740104161776029e-10,
+              1.1910182925371022e-10,
+              2.4193491882238635e-10
+            ],
+            "mae": 5.670570426134982e-09,
+            "rmse": 1.2324942483173963e-08,
+            "max_abs_delta": 1.043081283569336e-07,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "shadow": {
+            "pixels": 165,
+            "reference_mean_rgb": [
+              0.047064959461038766,
+              0.02290533198551698,
+              0.01925913103094155
+            ],
+            "candidate_mean_rgb": [
+              0.04706495912237601,
+              0.022905332699530954,
+              0.019259130870076743
+            ],
+            "signed_mean_delta_rgb": [
+              -3.3866275440562856e-10,
+              7.140139738718669e-10,
+              -1.6086480834267356e-10
+            ],
+            "mae": 4.142974362228856e-09,
+            "rmse": 7.472596425883858e-09,
+            "max_abs_delta": 6.332993507385254e-08,
+            "channels_abs_delta_above_0_001": 0
+          }
+        },
+        "geometry_boundary": {
+          "pixels": 10071,
+          "reference_mean_rgb": [
+            0.08375299655694467,
+            0.07402965391295073,
+            0.054331024576694725
+          ],
+          "candidate_mean_rgb": [
+            0.08375269229468828,
+            0.0740297931447032,
+            0.05433077137979537
+          ],
+          "signed_mean_delta_rgb": [
+            -3.0426225638584027e-07,
+            1.3923175246544014e-07,
+            -2.531968993587465e-07
+          ],
+          "mae": 5.470317423052622e-07,
+          "rmse": 3.875300571027927e-05,
+          "max_abs_delta": 0.0036806687712669373,
+          "channels_abs_delta_above_0_001": 5
+        },
+        "interior": {
+          "pixels": 109929,
+          "reference_mean_rgb": [
+            0.24487484904645646,
+            0.2325018590491818,
+            0.20203796519560283
+          ],
+          "candidate_mean_rgb": [
+            0.24487485434320957,
+            0.23250185890808392,
+            0.20203796185163134
+          ],
+          "signed_mean_delta_rgb": [
+            5.296753118493558e-09,
+            -1.4109784925031114e-10,
+            -3.3439714795784236e-09
+          ],
+          "mae": 6.82266061442395e-08,
+          "rmse": 1.1493135967668028e-05,
+          "max_abs_delta": 0.004286035895347595,
+          "channels_abs_delta_above_0_001": 6
+        }
+      },
+      {
+        "seed": 207,
+        "regions": {
+          "image": {
+            "pixels": 120000,
+            "reference_mean_rgb": [
+              0.23133059488488095,
+              0.21915880966550844,
+              0.1896222853105578
+            ],
+            "candidate_mean_rgb": [
+              0.23133055002039113,
+              0.21915877112495985,
+              0.1896222536584442
+            ],
+            "signed_mean_delta_rgb": [
+              -4.4864489821823855e-08,
+              -3.854054857583833e-08,
+              -3.1652113617989624e-08
+            ],
+            "mae": 4.663296685976093e-08,
+            "rmse": 7.635208086599801e-06,
+            "max_abs_delta": 0.002607375383377075,
+            "channels_abs_delta_above_0_001": 7
+          },
+          "floor_left": {
+            "pixels": 216,
+            "reference_mean_rgb": [
+              0.05621327612445586,
+              0.028688370972371625,
+              0.02507511043761581
+            ],
+            "candidate_mean_rgb": [
+              0.05621327627967629,
+              0.028688372069693827,
+              0.025075110127174952
+            ],
+            "signed_mean_delta_rgb": [
+              1.5522042910257974e-10,
+              1.0973222001835152e-09,
+              -3.104408582051595e-10
+            ],
+            "mae": 4.303055229010405e-09,
+            "rmse": 7.47914684631869e-09,
+            "max_abs_delta": 8.195638656616211e-08,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "floor_right": {
+            "pixels": 308,
+            "reference_mean_rgb": [
+              0.14891432201513996,
+              0.16040830880209997,
+              0.13167115310569863
+            ],
+            "candidate_mean_rgb": [
+              0.14891431959612028,
+              0.16040831547859427,
+              0.1316711517752378
+            ],
+            "signed_mean_delta_rgb": [
+              -2.419019674325918e-09,
+              6.676494301139534e-09,
+              -1.330460820879255e-09
+            ],
+            "mae": 1.0554989178975424e-08,
+            "rmse": 1.5461125344382002e-08,
+            "max_abs_delta": 5.960464477539063e-08,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "wall": {
+            "pixels": 3120,
+            "reference_mean_rgb": [
+              0.19501694737193295,
+              0.01973316041657176,
+              0.012513155767467254
+            ],
+            "candidate_mean_rgb": [
+              0.1950169482889275,
+              0.019733160527614063,
+              0.01251315596835831
+            ],
+            "signed_mean_delta_rgb": [
+              9.169945350060097e-10,
+              1.1104230697338398e-10,
+              2.0089105535776188e-10
+            ],
+            "mae": 5.6812667057045505e-09,
+            "rmse": 1.2343374752931662e-08,
+            "max_abs_delta": 1.1920928955078125e-07,
+            "channels_abs_delta_above_0_001": 0
+          },
+          "shadow": {
+            "pixels": 165,
+            "reference_mean_rgb": [
+              0.04613598473370075,
+              0.022898426327402844,
+              0.019178581136194143
+            ],
+            "candidate_mean_rgb": [
+              0.04613598332260594,
+              0.02289842679024194,
+              0.019178580607033587
+            ],
+            "signed_mean_delta_rgb": [
+              -1.4110948100234523e-09,
+              4.6283909768769234e-10,
+              -5.291605537587947e-10
+            ],
+            "mae": 3.4247271039269187e-09,
+            "rmse": 5.597618535543497e-09,
+            "max_abs_delta": 4.0978193283081055e-08,
+            "channels_abs_delta_above_0_001": 0
+          }
+        },
+        "geometry_boundary": {
+          "pixels": 10071,
+          "reference_mean_rgb": [
+            0.08358425103369616,
+            0.07382250300272293,
+            0.054150430384659956
+          ],
+          "candidate_mean_rgb": [
+            0.08358381315755706,
+            0.07382220276113825,
+            0.054150145658303526
+          ],
+          "signed_mean_delta_rgb": [
+            -4.378761390981752e-07,
+            -3.0024158467694293e-07,
+            -2.8472635642959785e-07
+          ],
+          "mae": 3.5929292132890405e-07,
+          "rmse": 2.512386481695382e-05,
+          "max_abs_delta": 0.002607375383377075,
+          "channels_abs_delta_above_0_001": 6
+        },
+        "interior": {
+          "pixels": 109929,
+          "reference_mean_rgb": [
+            0.24486618084423,
+            0.23247360325410574,
+            0.2020333601948806
+          ],
+          "candidate_mean_rgb": [
+            0.24486617198498284,
+            0.2324735886889516,
+            0.20203335172782916
+          ],
+          "signed_mean_delta_rgb": [
+            -8.859247166454166e-09,
+            -1.4565154143302562e-08,
+            -8.467051447354883e-09
+          ],
+          "mae": 1.798903849273548e-08,
+          "rmse": 2.410354852798965e-06,
+          "max_abs_delta": 0.0013533830642700195,
+          "channels_abs_delta_above_0_001": 1
+        }
+      }
+    ],
+    "ceilings": {
+      "image": {
+        "mae": 0.007721745371037052,
+        "abs_signed_mean_delta_rgb": [
+          0.00017437170397271984,
+          0.0002067757762439851,
+          0.00020214042128473693
+        ]
+      },
+      "floor_left": {
+        "mae": 0.007561044066188696,
+        "abs_signed_mean_delta_rgb": [
+          0.0006054065443768546,
+          0.0006779817639215401,
+          0.0005628968191457292
+        ]
+      },
+      "floor_right": {
+        "mae": 0.006368128249118855,
+        "abs_signed_mean_delta_rgb": [
+          0.0008752383583087427,
+          0.000295241332007693,
+          0.0003965387726681573
+        ]
+      },
+      "wall": {
+        "mae": 0.004590980651481237,
+        "abs_signed_mean_delta_rgb": [
+          0.00033687053971183606,
+          7.363521184055852e-05,
+          4.103961111667256e-05
+        ]
+      },
+      "shadow": {
+        "mae": 0.0071191984540314385,
+        "abs_signed_mean_delta_rgb": [
+          0.0007270335361993674,
+          0.0007478362486624357,
+          0.0007514664198819436
+        ]
+      }
+    },
+    "passed": true,
+    "violations": [],
+    "renders": [
+      {
+        "label": "cornell-cpu-normals",
+        "timings": {
+          "render_seconds": 0.00464,
+          "encode_seconds": 0.001187
+        },
+        "sha256": {
+          "cornell-cpu-normals.pfm": "865dfb171123f8bb2781e439bc05e8d6fc616481c7adec4bc92ab9105d00d3a2"
+        },
+        "configuration_log": [
+          "scene=cornell width=400 height=300 spp=64 seed=42 bounces=3 threads=8 technique=NextEvent view=Normals counted=false traversal=BruteForce"
+        ]
+      },
+      {
+        "label": "cornell-gpu-offline-normals",
+        "timings": {
+          "import_seconds": 7e-06,
+          "setup_seconds": 0.01247,
+          "render_seconds": 0.003862,
+          "gpu_seconds": 0.000678,
+          "decode_seconds": 0.000714,
+          "encode_seconds": 0.00207,
+          "linear_encode_seconds": 0.001139
+        },
+        "sha256": {
+          "cornell-gpu-offline-normals.png": "316a98bd84095b81a6a0cc0b07a72d162881c86340490e5e31a141cea04e98f2",
+          "cornell-gpu-offline-normals.pfm": "865dfb171123f8bb2781e439bc05e8d6fc616481c7adec4bc92ab9105d00d3a2"
+        },
+        "configuration_log": [
+          "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 736), (\"triangles\", 2880), (\"materials\", 64), (\"spheres\", 32), (\"accumulation\", 1920000), (\"diagnostics\", 4)] stack_capacity=8",
+          "scene=cornell width=400 height=300 spp=1 seed=42 bounces=3 view=Normals technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=1"
+        ]
+      },
+      {
+        "label": "cornell-cpu-42",
+        "timings": {
+          "render_seconds": 1.237594,
+          "encode_seconds": 0.001321
+        },
+        "sha256": {
+          "cornell-cpu-42.pfm": "0ca7efe44982306bfc9728898c07c293c285b8726dcc04ebfe483513a8ffcb52"
+        },
+        "configuration_log": [
+          "scene=cornell width=400 height=300 spp=64 seed=42 bounces=3 threads=8 technique=NextEvent view=Beauty counted=false traversal=BruteForce"
+        ]
+      },
+      {
+        "label": "cornell-cpu-43",
+        "timings": {
+          "render_seconds": 1.292457,
+          "encode_seconds": 0.001294
+        },
+        "sha256": {
+          "cornell-cpu-43.pfm": "984d090792d085150b26e42e5edf04bc28d6ec2834411750018c8706d6a1b3d3"
+        },
+        "configuration_log": [
+          "scene=cornell width=400 height=300 spp=64 seed=43 bounces=3 threads=8 technique=NextEvent view=Beauty counted=false traversal=BruteForce"
+        ]
+      },
+      {
+        "label": "cornell-gpu-offline-42",
+        "timings": {
+          "import_seconds": 7e-06,
+          "setup_seconds": 0.012834,
+          "render_seconds": 0.13337,
+          "gpu_seconds": 0.130358,
+          "decode_seconds": 0.000656,
+          "encode_seconds": 0.002923,
+          "linear_encode_seconds": 0.001034
+        },
+        "sha256": {
+          "cornell-gpu-offline-42.png": "de62a12c3ef70bc48d9eaaa1501b050d3e0a1dec7311f9e8c7aa5592c0583338",
+          "cornell-gpu-offline-42.pfm": "b1be10b23e3bd50e09fc640de338366872d457f9943ec9c37c00700b0fb4d9f5"
+        },
+        "configuration_log": [
+          "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 736), (\"triangles\", 2880), (\"materials\", 64), (\"spheres\", 32), (\"accumulation\", 1920000), (\"diagnostics\", 4)] stack_capacity=8",
+          "scene=cornell width=400 height=300 spp=64 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=16"
+        ]
+      },
+      {
+        "label": "cornell-cpu-103",
+        "timings": {
+          "render_seconds": 1.293311,
+          "encode_seconds": 0.001267
+        },
+        "sha256": {
+          "cornell-cpu-103.pfm": "a97a6e198e77a7b73ceebdbec14f18eb292b81bfef1c502b6aea5f21803d4812"
+        },
+        "configuration_log": [
+          "scene=cornell width=400 height=300 spp=64 seed=103 bounces=3 threads=8 technique=NextEvent view=Beauty counted=false traversal=BruteForce"
+        ]
+      },
+      {
+        "label": "cornell-cpu-104",
+        "timings": {
+          "render_seconds": 1.290249,
+          "encode_seconds": 0.001433
+        },
+        "sha256": {
+          "cornell-cpu-104.pfm": "eddd231357441a9a812784049c41f520e6145a035916790d3d84e19244c1fa9f"
+        },
+        "configuration_log": [
+          "scene=cornell width=400 height=300 spp=64 seed=104 bounces=3 threads=8 technique=NextEvent view=Beauty counted=false traversal=BruteForce"
+        ]
+      },
+      {
+        "label": "cornell-gpu-offline-103",
+        "timings": {
+          "import_seconds": 7e-06,
+          "setup_seconds": 0.013149,
+          "render_seconds": 0.134108,
+          "gpu_seconds": 0.13109,
+          "decode_seconds": 0.000724,
+          "encode_seconds": 0.003293,
+          "linear_encode_seconds": 0.001185
+        },
+        "sha256": {
+          "cornell-gpu-offline-103.png": "840a4ea9bb29ea2b75ffd108041cf2289e9c6b8b21682a180c38fbacdc520cb0",
+          "cornell-gpu-offline-103.pfm": "eda56dc569b3a93a8ec45af8b710b9ee3862aab53a69c9ec212228351ec5a7c9"
+        },
+        "configuration_log": [
+          "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 736), (\"triangles\", 2880), (\"materials\", 64), (\"spheres\", 32), (\"accumulation\", 1920000), (\"diagnostics\", 4)] stack_capacity=8",
+          "scene=cornell width=400 height=300 spp=64 seed=103 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=16"
+        ]
+      },
+      {
+        "label": "cornell-cpu-207",
+        "timings": {
+          "render_seconds": 1.260001,
+          "encode_seconds": 0.001374
+        },
+        "sha256": {
+          "cornell-cpu-207.pfm": "a4c78e36a686ff451de7eac3f9b3897dc9b35c387a5901c2bf6bb56b8021a7c0"
+        },
+        "configuration_log": [
+          "scene=cornell width=400 height=300 spp=64 seed=207 bounces=3 threads=8 technique=NextEvent view=Beauty counted=false traversal=BruteForce"
+        ]
+      },
+      {
+        "label": "cornell-cpu-208",
+        "timings": {
+          "render_seconds": 1.406229,
+          "encode_seconds": 0.001314
+        },
+        "sha256": {
+          "cornell-cpu-208.pfm": "8de5aedbb98930bc560118ee4a6a04e0ff73ae79d7347e7f95aeb06b6e5f1cb0"
+        },
+        "configuration_log": [
+          "scene=cornell width=400 height=300 spp=64 seed=208 bounces=3 threads=8 technique=NextEvent view=Beauty counted=false traversal=BruteForce"
+        ]
+      },
+      {
+        "label": "cornell-gpu-offline-207",
+        "timings": {
+          "import_seconds": 9e-06,
+          "setup_seconds": 0.01377,
+          "render_seconds": 0.125545,
+          "gpu_seconds": 0.122389,
+          "decode_seconds": 0.00077,
+          "encode_seconds": 0.003305,
+          "linear_encode_seconds": 0.00112
+        },
+        "sha256": {
+          "cornell-gpu-offline-207.png": "a5f4cbaa301e5d6f3a75857978fbd9b3d23c1a12cc69d6499463bb362c88e097",
+          "cornell-gpu-offline-207.pfm": "a85a3c8e4efc49d225957953ae697a3edf30099732da60bbb8d11f66f9365893"
+        },
+        "configuration_log": [
+          "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 736), (\"triangles\", 2880), (\"materials\", 64), (\"spheres\", 32), (\"accumulation\", 1920000), (\"diagnostics\", 4)] stack_capacity=8",
+          "scene=cornell width=400 height=300 spp=64 seed=207 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=16"
+        ]
+      }
+    ]
+  },
+  "adapter": {
+    "adapter": "\"Apple M3\" backend=Metal device_type=IntegratedGpu features=Features { features_wgpu: FeaturesWGPU(0x0), features_webgpu: FeaturesWebGPU(TIMESTAMP_QUERY) }",
+    "adapter_limits": "Limits { max_texture_dimension_1d: 16384, max_texture_dimension_2d: 16384, max_texture_dimension_3d: 2048, max_texture_array_layers: 2048, max_bind_groups: 8, max_bind_groups_plus_vertex_buffers: 24, max_bindings_per_bind_group: 4294967295, max_dynamic_uniform_buffers_per_pipeline_layout: 29, max_dynamic_storage_buffers_per_pipeline_layout: 29, max_sampled_textures_per_shader_stage: 96, max_samplers_per_shader_stage: 16, max_storage_buffers_per_shader_stage: 29, max_storage_textures_per_shader_stage: 32, max_uniform_buffers_per_shader_stage: 29, max_binding_array_elements_per_shader_stage: 1000000, max_binding_array_acceleration_structure_elements_per_shader_stage: 0, max_binding_array_sampler_elements_per_shader_stage: 500000, max_uniform_buffer_binding_size: 4294967295, max_storage_buffer_binding_size: 4294967292, max_vertex_buffers: 16, max_buffer_size: 4294967295, max_vertex_attributes: 31, max_vertex_buffer_array_stride: 2048, max_inter_stage_shader_variables: 31, min_uniform_buffer_offset_alignment: 256, min_storage_buffer_offset_alignment: 32, max_color_attachments: 8, max_color_attachment_bytes_per_sample: 64, max_compute_workgroup_storage_size: 32768, max_compute_invocations_per_workgroup: 1024, max_compute_workgroup_size_x: 1024, max_compute_workgroup_size_y: 1024, max_compute_workgroup_size_z: 1024, max_compute_workgroups_per_dimension: 65535, max_immediate_size: 256, max_non_sampler_bindings: 4294967295, max_task_workgroup_total_count: 4294967295, max_task_workgroups_per_dimension: 4294967295, max_mesh_workgroup_total_count: 1048576, max_mesh_workgroups_per_dimension: 1048576, max_task_invocations_per_workgroup: 1024, max_task_invocations_per_dimension: 1024, max_mesh_invocations_per_workgroup: 1024, max_mesh_invocations_per_dimension: 1024, max_task_payload_size: 16352, max_mesh_output_vertices: 256, max_mesh_output_primitives: 256, max_mesh_output_layers: 2048, max_mesh_multiview_view_count: 0, max_blas_primitive_count: 268435456, max_blas_geometry_count: 16777216, max_tlas_instance_count: 16777216, max_acceleration_structures_per_shader_stage: 29, max_buffers_and_acceleration_structures_per_shader_stage: 29, max_multiview_view_count: 8, max_ray_dispatch_count: 0, max_ray_recursion_depth: 0 }",
+    "device_limits": "Limits { max_texture_dimension_1d: 8192, max_texture_dimension_2d: 8192, max_texture_dimension_3d: 2048, max_texture_array_layers: 256, max_bind_groups: 4, max_bind_groups_plus_vertex_buffers: 24, max_bindings_per_bind_group: 1000, max_dynamic_uniform_buffers_per_pipeline_layout: 8, max_dynamic_storage_buffers_per_pipeline_layout: 4, max_sampled_textures_per_shader_stage: 16, max_samplers_per_shader_stage: 16, max_storage_buffers_per_shader_stage: 8, max_storage_textures_per_shader_stage: 4, max_uniform_buffers_per_shader_stage: 12, max_binding_array_elements_per_shader_stage: 0, max_binding_array_acceleration_structure_elements_per_shader_stage: 0, max_binding_array_sampler_elements_per_shader_stage: 0, max_uniform_buffer_binding_size: 65536, max_storage_buffer_binding_size: 134217728, max_vertex_buffers: 8, max_buffer_size: 268435456, max_vertex_attributes: 16, max_vertex_buffer_array_stride: 2048, max_inter_stage_shader_variables: 16, min_uniform_buffer_offset_alignment: 256, min_storage_buffer_offset_alignment: 256, max_color_attachments: 8, max_color_attachment_bytes_per_sample: 32, max_compute_workgroup_storage_size: 16384, max_compute_invocations_per_workgroup: 256, max_compute_workgroup_size_x: 256, max_compute_workgroup_size_y: 256, max_compute_workgroup_size_z: 64, max_compute_workgroups_per_dimension: 65535, max_immediate_size: 0, max_non_sampler_bindings: 1000000, max_task_workgroup_total_count: 0, max_task_workgroups_per_dimension: 0, max_mesh_workgroup_total_count: 0, max_mesh_workgroups_per_dimension: 0, max_task_invocations_per_workgroup: 0, max_task_invocations_per_dimension: 0, max_mesh_invocations_per_workgroup: 0, max_mesh_invocations_per_dimension: 0, max_task_payload_size: 0, max_mesh_output_vertices: 0, max_mesh_output_primitives: 0, max_mesh_output_layers: 0, max_mesh_multiview_view_count: 0, max_blas_primitive_count: 0, max_blas_geometry_count: 0, max_tlas_instance_count: 0, max_acceleration_structures_per_shader_stage: 0, max_buffers_and_acceleration_structures_per_shader_stage: 28, max_multiview_view_count: 0, max_ray_dispatch_count: 0, max_ray_recursion_depth: 0 }"
+  },
+  "sponza": {
+    "power_before_timings": {
+      "source": "Now drawing from 'Battery Power'",
+      "settings": [
+        "Battery Power:",
+        "lowpowermode         0",
+        "AC Power:",
+        "lowpowermode         0"
+      ],
+      "load_average": [
+        8.8515625,
+        6.296875,
+        9.89990234375
+      ]
+    },
+    "power_after_timings": {
+      "source": "Now drawing from 'Battery Power'",
+      "settings": [
+        "Battery Power:",
+        "lowpowermode         0",
+        "AC Power:",
+        "lowpowermode         0"
+      ],
+      "load_average": [
+        4.021484375,
+        5.17138671875,
+        8.662109375
+      ]
+    },
+    "diagnostic": {
+      "width_height_spp": [
+        400,
+        300,
+        32
+      ],
+      "stats": {
+        "beauty": {
+          "pixels": 120000,
+          "reference_mean_rgb": [
+            0.5736920240520896,
+            0.5454606244831305,
+            0.5174424830837344
+          ],
+          "candidate_mean_rgb": [
+            0.5736922199465633,
+            0.5454608105023628,
+            0.5174426595018903
+          ],
+          "signed_mean_delta_rgb": [
+            1.9589447372065176e-07,
+            1.8601923239695377e-07,
+            1.7641815582578602e-07
+          ],
+          "mae": 1.0338154845168724e-05,
+          "rmse": 0.000787770734576017,
+          "max_abs_delta": 0.1503746509552002,
+          "channels_abs_delta_above_0_001": 108
+        },
+        "normals": {
+          "pixels": 120000,
+          "reference_mean_rgb": [
+            0.31164469268123307,
+            0.4910670994500319,
+            0.4830003182331721
+          ],
+          "candidate_mean_rgb": [
+            0.31164563167318704,
+            0.4910297546836237,
+            0.48300449964304765
+          ],
+          "signed_mean_delta_rgb": [
+            9.389919539292653e-07,
+            -3.7344766408205034e-05,
+            4.1814098755518596e-06
+          ],
+          "mae": 1.703632291820314e-05,
+          "rmse": 0.003910256099886573,
+          "max_abs_delta": 1.0,
+          "channels_abs_delta_above_0_001": 11
+        }
+      },
+      "renders": [
+        {
+          "label": "sponza-check-cpu-beauty",
+          "timings": {
+            "import_seconds": 0.145274,
+            "bvh_seconds": 0.168677,
+            "render_seconds": 9.592573,
+            "encode_seconds": 0.001396
+          },
+          "sha256": {
+            "sponza-check-cpu-beauty.pfm": "a0b9d5c9a401fdde283122fad42e8a2ec5e1da7891722aecafcef8caaad8fde4"
+          },
+          "configuration_log": [
+            "scene=sponza width=400 height=300 spp=32 seed=42 bounces=3 threads=8 technique=NextEvent view=Beauty counted=false traversal=Sah"
+          ]
+        },
+        {
+          "label": "sponza-check-gpu-offline-beauty",
+          "timings": {
+            "import_seconds": 0.152753,
+            "setup_seconds": 0.196212,
+            "render_seconds": 0.686892,
+            "gpu_seconds": 0.68068,
+            "decode_seconds": 0.00076,
+            "encode_seconds": 0.003869,
+            "linear_encode_seconds": 0.001323
+          },
+          "sha256": {
+            "sponza-check-gpu-offline-beauty.png": "0521a01fb5718d42309a994a01e664fe46059c052a040a6532d56966f8d58f6d",
+            "sponza-check-gpu-offline-beauty.pfm": "0e648a6e9bd201ca957ea2a635dd4f709887235bdd659a314876323d571e6a3a"
+          },
+          "configuration_log": [
+            "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+            "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 1920000), (\"diagnostics\", 4)] stack_capacity=32",
+            "scene=sponza width=400 height=300 spp=32 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=8"
+          ]
+        },
+        {
+          "label": "sponza-check-cpu-normals",
+          "timings": {
+            "import_seconds": 0.158897,
+            "bvh_seconds": 0.177052,
+            "render_seconds": 0.040585,
+            "encode_seconds": 0.00136
+          },
+          "sha256": {
+            "sponza-check-cpu-normals.pfm": "5e028081acf94605ecc3a72cf559fee701c6e713ec19ddb6c0a916bea8021c2b"
+          },
+          "configuration_log": [
+            "scene=sponza width=400 height=300 spp=32 seed=42 bounces=3 threads=8 technique=NextEvent view=Normals counted=false traversal=Sah"
+          ]
+        },
+        {
+          "label": "sponza-check-gpu-offline-normals",
+          "timings": {
+            "import_seconds": 0.146019,
+            "setup_seconds": 0.188336,
+            "render_seconds": 0.006561,
+            "gpu_seconds": null,
+            "decode_seconds": 0.000663,
+            "encode_seconds": 0.003327,
+            "linear_encode_seconds": 0.00118
+          },
+          "sha256": {
+            "sponza-check-gpu-offline-normals.png": "1506cdf9d0d0270687d1b8ae761639b638f1ebb0b9fa8372d30b252d9224ccda",
+            "sponza-check-gpu-offline-normals.pfm": "73e5f37fa40759a85e1ddba6e8962159269be7dddc4e1f9768e714520098e24e"
+          },
+          "configuration_log": [
+            "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+            "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 1920000), (\"diagnostics\", 4)] stack_capacity=32",
+            "scene=sponza width=400 height=300 spp=1 seed=42 bounces=3 view=Normals technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=1"
+          ]
+        }
+      ]
+    },
+    "workgroup_sweep": {
+      "width_height_spp": [
+        800,
+        600,
+        24
+      ],
+      "trials": {
+        "8": [
+          {
+            "label": "sponza-8x8-trial-1",
+            "timings": {
+              "import_seconds": 0.138713,
+              "setup_seconds": 0.174546,
+              "render_seconds": 1.920106,
+              "gpu_seconds": 1.914202,
+              "decode_seconds": 0.003229,
+              "encode_seconds": 0.014521,
+              "linear_encode_seconds": 0.0
+            },
+            "sha256": {
+              "sponza-8x8-trial-1.png": "fc2534899d6e648f2ca54307faebce643a72dbd1b1ec7c24fd00ca0b7ea1afdb"
+            },
+            "configuration_log": [
+              "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+              "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 7680000), (\"diagnostics\", 4)] stack_capacity=32",
+              "scene=sponza width=800 height=600 spp=24 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=6"
+            ]
+          },
+          {
+            "label": "sponza-8x8-trial-2",
+            "timings": {
+              "import_seconds": 0.16668,
+              "setup_seconds": 0.190482,
+              "render_seconds": 2.001842,
+              "gpu_seconds": 1.995102,
+              "decode_seconds": 0.002701,
+              "encode_seconds": 0.012584,
+              "linear_encode_seconds": 0.0
+            },
+            "sha256": {
+              "sponza-8x8-trial-2.png": "fc2534899d6e648f2ca54307faebce643a72dbd1b1ec7c24fd00ca0b7ea1afdb"
+            },
+            "configuration_log": [
+              "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+              "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 7680000), (\"diagnostics\", 4)] stack_capacity=32",
+              "scene=sponza width=800 height=600 spp=24 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=6"
+            ]
+          },
+          {
+            "label": "sponza-8x8-trial-3",
+            "timings": {
+              "import_seconds": 0.15917,
+              "setup_seconds": 0.196105,
+              "render_seconds": 2.149025,
+              "gpu_seconds": 2.141964,
+              "decode_seconds": 0.003568,
+              "encode_seconds": 0.014648,
+              "linear_encode_seconds": 0.0
+            },
+            "sha256": {
+              "sponza-8x8-trial-3.png": "fc2534899d6e648f2ca54307faebce643a72dbd1b1ec7c24fd00ca0b7ea1afdb"
+            },
+            "configuration_log": [
+              "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+              "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 7680000), (\"diagnostics\", 4)] stack_capacity=32",
+              "scene=sponza width=800 height=600 spp=24 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=8 dispatch_spp=4 dispatches=6"
+            ]
+          }
+        ],
+        "16": [
+          {
+            "label": "sponza-16x16-trial-1",
+            "timings": {
+              "import_seconds": 0.146823,
+              "setup_seconds": 0.183141,
+              "render_seconds": 1.923695,
+              "gpu_seconds": 1.916649,
+              "decode_seconds": 0.005324,
+              "encode_seconds": 0.020173,
+              "linear_encode_seconds": 0.0
+            },
+            "sha256": {
+              "sponza-16x16-trial-1.png": "fc2534899d6e648f2ca54307faebce643a72dbd1b1ec7c24fd00ca0b7ea1afdb"
+            },
+            "configuration_log": [
+              "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+              "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 7680000), (\"diagnostics\", 4)] stack_capacity=32",
+              "scene=sponza width=800 height=600 spp=24 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=16 dispatch_spp=4 dispatches=6"
+            ]
+          },
+          {
+            "label": "sponza-16x16-trial-2",
+            "timings": {
+              "import_seconds": 0.167953,
+              "setup_seconds": 0.205532,
+              "render_seconds": 1.924684,
+              "gpu_seconds": 1.916949,
+              "decode_seconds": 0.005824,
+              "encode_seconds": 0.021202,
+              "linear_encode_seconds": 0.0
+            },
+            "sha256": {
+              "sponza-16x16-trial-2.png": "fc2534899d6e648f2ca54307faebce643a72dbd1b1ec7c24fd00ca0b7ea1afdb"
+            },
+            "configuration_log": [
+              "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+              "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 7680000), (\"diagnostics\", 4)] stack_capacity=32",
+              "scene=sponza width=800 height=600 spp=24 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=16 dispatch_spp=4 dispatches=6"
+            ]
+          },
+          {
+            "label": "sponza-16x16-trial-3",
+            "timings": {
+              "import_seconds": 0.164933,
+              "setup_seconds": 0.209259,
+              "render_seconds": 2.474943,
+              "gpu_seconds": 2.467193,
+              "decode_seconds": 0.00329,
+              "encode_seconds": 0.015241,
+              "linear_encode_seconds": 0.0
+            },
+            "sha256": {
+              "sponza-16x16-trial-3.png": "fc2534899d6e648f2ca54307faebce643a72dbd1b1ec7c24fd00ca0b7ea1afdb"
+            },
+            "configuration_log": [
+              "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+              "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 7680000), (\"diagnostics\", 4)] stack_capacity=32",
+              "scene=sponza width=800 height=600 spp=24 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=16 dispatch_spp=4 dispatches=6"
+            ]
+          }
+        ]
+      },
+      "median_render_seconds": {
+        "8": 2.001842,
+        "16": 1.924684
+      },
+      "selected": 16
+    },
+    "full": {
+      "width_height_spp": [
+        1920,
+        1080,
+        100
+      ],
+      "trials": [
+        {
+          "label": "sponza-full-1",
+          "timings": {
+            "import_seconds": 0.16367,
+            "setup_seconds": 0.195588,
+            "render_seconds": 58.923812,
+            "gpu_seconds": 58.909592,
+            "decode_seconds": 0.019116,
+            "encode_seconds": 0.087131,
+            "linear_encode_seconds": 0.035926
+          },
+          "sha256": {
+            "sponza-full-1.png": "24b49b070e880876f21c3a0ad072ae763900541136e660850d1ba8de6c6dff7d",
+            "sponza-full-1.pfm": "dc90ce95fb3964f321548775320e61fcc3c87557e5caeb66e80b978116a73509"
+          },
+          "configuration_log": [
+            "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+            "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 33177600), (\"diagnostics\", 4)] stack_capacity=32",
+            "scene=sponza width=1920 height=1080 spp=100 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=16 dispatch_spp=4 dispatches=25"
+          ]
+        },
+        {
+          "label": "sponza-full-2",
+          "timings": {
+            "import_seconds": 0.223334,
+            "setup_seconds": 0.267755,
+            "render_seconds": 63.958628,
+            "gpu_seconds": 63.939127,
+            "decode_seconds": 0.020946,
+            "encode_seconds": 0.074226,
+            "linear_encode_seconds": 0.0
+          },
+          "sha256": {
+            "sponza-full-2.png": "24b49b070e880876f21c3a0ad072ae763900541136e660850d1ba8de6c6dff7d"
+          },
+          "configuration_log": [
+            "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+            "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 33177600), (\"diagnostics\", 4)] stack_capacity=32",
+            "scene=sponza width=1920 height=1080 spp=100 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=16 dispatch_spp=4 dispatches=25"
+          ]
+        },
+        {
+          "label": "sponza-full-3",
+          "timings": {
+            "import_seconds": 0.197248,
+            "setup_seconds": 0.245367,
+            "render_seconds": 60.220495,
+            "gpu_seconds": 60.198295,
+            "decode_seconds": 0.017635,
+            "encode_seconds": 0.074875,
+            "linear_encode_seconds": 0.0
+          },
+          "sha256": {
+            "sponza-full-3.png": "24b49b070e880876f21c3a0ad072ae763900541136e660850d1ba8de6c6dff7d"
+          },
+          "configuration_log": [
+            "import=ImportReport { mesh_groups: 393, source_materials: 25, candidate_triangles: 262267, loaded_triangles: 262266, rejected_triangles: 1, fallback_triangles: 0 }",
+            "buffer_bytes=[(\"uniform\", 240), (\"nodes\", 5060064), (\"triangles\", 20981440), (\"materials\", 432), (\"spheres\", 32), (\"accumulation\", 33177600), (\"diagnostics\", 4)] stack_capacity=32",
+            "scene=sponza width=1920 height=1080 spp=100 seed=42 bounces=3 view=Beauty technique=NextEvent builder=Sah workgroup=16 dispatch_spp=4 dispatches=25"
+          ]
+        }
+      ],
+      "median_seconds": {
+        "import_seconds": 0.197248,
+        "setup_seconds": 0.245367,
+        "render_seconds": 60.220495,
+        "gpu_seconds": 60.198295,
+        "decode_seconds": 0.019116,
+        "encode_seconds": 0.074875
+      },
+      "target_seconds": 10,
+      "target_met": false
+    }
+  }
+}

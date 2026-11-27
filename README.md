@@ -4,11 +4,69 @@ Lumen is a Rust and WGSL path tracer project for Apple Silicon and WebGPU-enable
 planned demo is a Cornell Box with a draggable emitter. Full Crytek Sponza is the native scale
 workload, and the browser comparison uses the same Cornell scene in Lumen and three.js.
 
-**Current milestone · Stage 2.** The CPU tracer includes median-split and binned SAH BVHs,
-validated flat storage records, and the full McGuire Sponza scene. Cornell stays available as the
-zero-download reference. [Architecture and rendering conventions](docs/architecture.md)
+**Current milestone · Stage 3.** The headless wgpu renderer runs the WGSL path tracer on
+Apple M3 Metal. Its linear Cornell renders passed comparison with the Rust CPU reference, and
+it renders the full McGuire Sponza scene. Cornell is available without external assets.
+[Architecture and rendering conventions](docs/architecture.md)
 
-![Lumen CPU Cornell Box at 800×600, 100 samples per pixel](benchmarks/results/cornell-stage-1.png)
+![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
+
+## Run the GPU offline renderer
+
+Run from the SSK checkout. Set the cache environment shown in the CPU instructions below to
+keep toolchain files and outputs on the drive.
+
+```sh
+cargo build --locked --release --features gpu --bins
+target/release/gpu-offline --sentinel
+target/release/gpu-offline --scene cornell --width 400 --height 300 --spp 64 \
+  --output out/stage-3/cornell.png --linear-output out/stage-3/cornell.pfm
+```
+
+`--view normals`, `--view primitive-id` and `--view direct-only` select diagnostic views.
+The CLI logs native adapter capabilities, enabled device limits, buffer sizes, and separate
+timings for import, setup, sampling and readback, decode and encoding.
+
+To reproduce the stage benchmark, fetch the pinned OBJ and run the harness with the release
+binaries built above. It leaves the PFMs, PNGs, logs and JSON in `out/stage-3/measured/`.
+
+```sh
+python3 scripts/fetch_sponza.py
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/stage3.py
+cargo test --locked --features gpu --lib gpu -- --ignored --nocapture
+```
+
+## Stage 3 Metal benchmark
+
+Measured on a 16 GB Apple M3 MacBook Air using Metal, macOS 26.6.2, Rust 1.95.0 and wgpu
+30.0.2. The release runs used a three-bounce cap and next-event estimation. The Mac was on
+battery with Low Power Mode off. The [run manifest](benchmarks/results/stage-3-m3.json)
+records the source revision, each trial and the image hashes.
+
+Cornell at 400×300 and 64 spp took a median of 0.133 s on the GPU through mapped readback, and
+1.260 s on the eight-thread CPU reference through render validation. Across three matched seeds,
+the maximum whole-image linear RGB MAE was 1.08×10⁻⁷. Independent CPU pairs varied by
+0.00759–0.00770 MAE at the same sample count. All fixed regions passed the linear checks.
+[Parity protocol and diagnostics](04-stage-3-gpu-offline-renderer.md#implemented-and-verified)
+
+Full Sponza at 1920×1080 and 100 spp took **60.22 s median through mapped readback** across
+three release-build trials (58.92–63.96 s). The under-10-second target remains open.
+
+| Phase | Median |
+|---|---:|
+| Load and prepare scene | 0.197 s |
+| Request device, build and upload BVH, create pipeline and staging | 0.245 s |
+| Dispatch through mapped readback | 60.220 s |
+| First-to-last GPU pass interval, included in the row above | 60.198 s |
+| Decode and validate mapped samples | 0.019 s |
+| Write PNG | 0.075 s |
+
+The 800×600, 24-spp workgroup sweep measured 2.002 s for 8×8 and 1.925 s for 16×16,
+with three trials per group and identical PNGs. The 1080p runs used 16×16, selected by the
+sweep median. The CLI keeps 8×8 as its default. At 1080p the accumulation alone occupies
+31.64 MiB. The staging copy uses another 31.64 MiB plus timestamp and diagnostic words.
+The timing points to the GPU pass interval as the first place to profile.
+[Research and profiling notes](docs/research.md#stage-3--gpu-decisions-and-validation)
 
 ## Run the CPU reference
 

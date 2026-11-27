@@ -1,8 +1,6 @@
 # Lumen research and provenance
 
-Primary sources checked November 25, 2026. Source facts and Lumen decisions are recorded together
-here. Version pins, archive SHA-256 values and renderer results belong in the implementation repo once
-verified.
+Initial sources checked November 25, 2026. Stage 3 sources checked November 27, 2026.
 
 ## Related projects
 
@@ -80,6 +78,13 @@ submeshes. Publish notices with the deployed assets and processed variants.
   [WebGPURenderer](https://threejs.org/docs/pages/WebGPURenderer.html) ·
   [RectAreaLight](https://threejs.org/docs/pages/RectAreaLight.html)
 
-Exact toolchain pins, browser versions and adapter limits will come from the build. Asset checksums
-and counts will come from the selected downloads and loader. Timing and quality results will come from
-the Lumen harness.
+## Stage 3 · GPU decisions and validation
+
+| Question | Source and project decision |
+|---|---|
+| How should native GPU support be enabled? | wgpu 30.0.2 declares Rust 1.87 as its minimum. Lumen pins 30.0.2 under the optional `gpu` feature and builds with the project's Rust 1.95.0. It requests core WebGPU device limits and logs those separately from the adapter maxima. GPU timestamp queries are enabled only when exposed by the adapter. [wgpu crate release](https://docs.rs/crate/wgpu/30.0.2) · [wgpu 30.0.2 limits](https://docs.rs/wgpu/30.0.2/wgpu/struct.Limits.html) |
+| Can Rust upload the existing records directly? | In WGSL, `vec3<f32>` aligns to 16 bytes and occupies 12, so a following scalar can occupy byte 12. Lumen checks host alignment and the stride of whole records as well as individual offsets. Uniform members also get explicit offsets. A GPU probe reads the second and later records and samples the emitter fields to catch discrepancies that host-only tests can miss. [WGSL alignment and size](https://www.w3.org/TR/WGSL/#alignment-and-size) · [Address-space layout constraints](https://www.w3.org/TR/WGSL/#address-space-layout-constraints) |
+| When is a rendered image safe to read? | Queue order and pass resource rules govern access to storage and copies. Lumen groups several bounded compute passes into a submission, copies accumulation to a dedicated `MAP_READ | COPY_DST` buffer, and polls the final submission before reading the mapped range. The display pass reads the same accumulation after compute. [WebGPU synchronization](https://www.w3.org/TR/webgpu/#synchronization) · [wgpu device polling](https://docs.rs/wgpu/30.0.2/wgpu/struct.Device.html#method.poll) |
+| What makes the two tracers comparable? | Use exact integer PCG vectors and the same sample indices at each pixel. WGSL permits variation in floating-point results, so check analytic cases first and compare matched linear images against the variation between independent CPU renders. Record differences around primary geometry edges separately. That mask cannot identify changes to secondary hits or light visibility. For transport, the PBRT simple estimator is the closest reference for explicitly sampled emitters. Lumen's pure NEE and BSDF modes follow its existing Stage 1 conventions. [GPU hash paper](https://jcgt.org/published/0009/03/02/) · [WGSL floating-point accuracy](https://www.w3.org/TR/WGSL/#floating-point-accuracy) · [PBRT simple path tracer](https://pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Simple_Path_Tracer) |
+| Which threadgroup size should be used? | Apple recommends choosing group dimensions with the pipeline's execution width and per-group maximum in mind. Aila and Laine demonstrate that divergence and work distribution can strongly affect traversal throughput in their GPU experiments. Their results motivate tests on Lumen's actual rays and GPU. Lumen compares 64 and 256 invocations on the same Sponza image and separates the first-to-last GPU pass interval from mapped wall time. Hardware counters would be needed to distinguish occupancy, memory stalls and other causes. [Apple threadgroup guidance](https://developer.apple.com/documentation/metal/calculating-threadgroup-and-grid-sizes) · [Aila and Laine, 2009](https://research.nvidia.com/publication/2009-08_understanding-efficiency-ray-traversal-gpus) |
+| Where does display encoding happen? | Path throughput and the running sum are linear. The fullscreen pass divides by the count and applies Reinhard for beauty and direct lighting. With an sRGB attachment the pass returns linear display values. For a plain 8-bit surface expecting sRGB values, it applies the piecewise transfer formula in WGSL. A hardware readback test compares both attachment types against the CPU PNG. [WebGPU texture formats](https://www.w3.org/TR/webgpu/#texture-formats) · [W3C sRGB transfer](https://www.w3.org/TR/css-color-4/#color-conversion-code) |
