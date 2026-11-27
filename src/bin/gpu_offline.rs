@@ -132,7 +132,7 @@ fn main() -> GpuResult<()> {
         },
     };
     let tracer = GpuTracer::prepare(&context, &scene, &camera, settings, config)?;
-    let setup_seconds = setup.elapsed().as_secs_f64();
+    let setup_time = setup.elapsed();
     eprintln!(
         "adapter={:?} backend={:?} device_type={:?} features={:?}",
         context.adapter.name,
@@ -148,6 +148,12 @@ fn main() -> GpuResult<()> {
         tracer.stack_capacity()
     );
     let rendered = tracer.render_offline(&context)?;
+    let setup_seconds = (setup_time + rendered.staging_setup_time).as_secs_f64();
+    let decode_seconds = rendered.decode_time.as_secs_f64();
+    let gpu_seconds = rendered.gpu_time.map_or_else(
+        || "unavailable".to_owned(),
+        |d| format!("{:.6}", d.as_secs_f64()),
+    );
     let encode = Instant::now();
     rendered.frame.write(&output, format)?;
     let encode_seconds = encode.elapsed().as_secs_f64();
@@ -177,7 +183,7 @@ fn main() -> GpuResult<()> {
         rendered.dispatches,
     );
     eprintln!(
-        "import_seconds={import_seconds:.6} setup_seconds={setup_seconds:.6} render_seconds={:.6} encode_seconds={encode_seconds:.6} linear_encode_seconds={linear_encode_seconds:.6}",
+        "import_seconds={import_seconds:.6} setup_seconds={setup_seconds:.6} render_seconds={:.6} gpu_seconds={gpu_seconds} decode_seconds={decode_seconds:.6} encode_seconds={encode_seconds:.6} linear_encode_seconds={linear_encode_seconds:.6}",
         rendered.render_time.as_secs_f64(),
     );
     eprintln!("output={}", output.display());

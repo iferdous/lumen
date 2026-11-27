@@ -20,6 +20,7 @@ pub(super) const TRACE_WGSL: &str = concat!(
 const ACCUMULATE_WGSL: &str = include_str!("../../shaders/accumulate.wgsl");
 const PIXEL_STRIDE: u64 = 16;
 const DIAGNOSTIC_BYTES: u64 = 4;
+const TIMESTAMP_BYTES: u64 = 16;
 const MAX_EXACT_COUNT: u32 = 1 << 24;
 const PASSES_PER_SUBMISSION: u32 = 4;
 
@@ -44,6 +45,9 @@ pub struct OfflineResult {
     pub frame: Frame,
     /// First batch encoding through mapped readback, including the host copy.
     pub render_time: Duration,
+    pub gpu_time: Option<Duration>,
+    pub staging_setup_time: Duration,
+    pub decode_time: Duration,
     pub dispatches: u32,
 }
 
@@ -211,9 +215,17 @@ impl GpuTracer {
     }
 
     pub fn record_sample_pass(&self, encoder: &mut wgpu::CommandEncoder) {
+        self.record_pass(encoder, None);
+    }
+
+    fn record_pass(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        timestamp_writes: Option<wgpu::ComputePassTimestampWrites<'_>>,
+    ) {
         let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
             label: Some("Lumen sample dispatch"),
-            timestamp_writes: None,
+            timestamp_writes,
         });
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, &self.group, &[]);
@@ -226,9 +238,33 @@ impl GpuTracer {
     }
 
     pub fn render_offline(&self, context: &GpuContext) -> GpuResult<OfflineResult> {
+        let setup = Instant::now();
         let image_bytes = self.accumulation.size();
-        let staging = context.staging("offline staging", image_bytes + DIAGNOSTIC_BYTES)?;
+        let timing = if context
+            .device
+            .features()
+            .contains(wgpu::Features::TIMESTAMP_QUERY)
+        {
+            let query = context.device.create_query_set(&wgpu::QuerySetDescriptor {
+                label: Some("sample pass endpoints"),
+                ty: wgpu::QueryType::Timestamp,
+                count: 2,
+            });
+            let resolve = context.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("timestamp resolve"),
+                size: TIMESTAMP_BYTES,
+                usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            });
+            Some((query, resolve))
+        } else {
+            None
+        };
+        let timestamp_bytes = if timing.is_some() { TIMESTAMP_BYTES } else { 0 };
+        let diagnostics_offset = image_bytes + timestamp_bytes;
+        let staging = context.staging("offline staging", diagnostics_offset + DIAGNOSTIC_BYTES)?;
         let dispatches = self.target_spp.div_ceil(self.config.samples_per_dispatch);
+        let staging_setup_time = setup.elapsed();
         let start = Instant::now();
         // One pass per update makes storage hazards explicit on each backend.
         // Submit several passes together, then map only the final copy.
@@ -239,17 +275,36 @@ impl GpuTracer {
             if completed == 0 {
                 self.record_reset(&mut encoder);
             }
-            for _ in 0..count {
-                self.record_sample_pass(&mut encoder);
+            for index in completed..completed + count {
+                let timestamps = timing.as_ref().and_then(|(query, _)| {
+                    (index == 0 || index + 1 == dispatches).then_some(
+                        wgpu::ComputePassTimestampWrites {
+                            query_set: query,
+                            beginning_of_pass_write_index: (index == 0).then_some(0),
+                            end_of_pass_write_index: (index + 1 == dispatches).then_some(1),
+                        },
+                    )
+                });
+                self.record_pass(&mut encoder, timestamps);
             }
             completed += count;
             if completed == dispatches {
                 encoder.copy_buffer_to_buffer(&self.accumulation, 0, &staging, 0, image_bytes);
+                if let Some((query, resolve)) = &timing {
+                    encoder.resolve_query_set(query, 0..2, resolve, 0);
+                    encoder.copy_buffer_to_buffer(
+                        resolve,
+                        0,
+                        &staging,
+                        image_bytes,
+                        timestamp_bytes,
+                    );
+                }
                 encoder.copy_buffer_to_buffer(
                     &self.diagnostics,
                     0,
                     &staging,
-                    image_bytes,
+                    diagnostics_offset,
                     DIAGNOSTIC_BYTES,
                 );
                 break context.queue.submit([encoder.finish()]);
@@ -258,7 +313,22 @@ impl GpuTracer {
         };
         let mut words = context.read::<u32>(&staging, latest)?;
         let render_time = start.elapsed();
+        let decode = Instant::now();
         check_diagnostics(words.pop().ok_or("empty GPU readback")?)?;
+        let gpu_time = if timing.is_some() {
+            let values = words.split_off(words.len() - 4);
+            let first = u64::from(values[0]) | (u64::from(values[1]) << 32);
+            let last = u64::from(values[2]) | (u64::from(values[3]) << 32);
+            last.checked_sub(first)
+                .filter(|&ticks| ticks != 0)
+                .map(|ticks| {
+                    Duration::from_secs_f64(
+                        ticks as f64 * f64::from(context.queue.get_timestamp_period()) * 1.0e-9,
+                    )
+                })
+        } else {
+            None
+        };
         let pixels = words
             .chunks_exact(4)
             .enumerate()
@@ -277,6 +347,9 @@ impl GpuTracer {
         Ok(OfflineResult {
             frame,
             render_time,
+            gpu_time,
+            staging_setup_time,
+            decode_time: decode.elapsed(),
             dispatches,
         })
     }

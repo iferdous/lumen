@@ -26,6 +26,7 @@ impl GpuContext {
             })
             .await?;
         let limits = wgpu::Limits::default();
+        let features = adapter.features() & wgpu::Features::TIMESTAMP_QUERY;
         let adapter_limits = adapter.limits();
         // Core WebGPU limits keep the shared compute pipeline portable. Report
         // adapter maxima separately from the limits enabled on this device.
@@ -33,6 +34,7 @@ impl GpuContext {
             .request_device(&wgpu::DeviceDescriptor {
                 label: Some("Lumen offline device"),
                 required_limits: limits,
+                required_features: features,
                 ..Default::default()
             })
             .await?;
