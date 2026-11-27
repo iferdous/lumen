@@ -425,3 +425,7 @@ pub(super) fn compute_pipeline(
     context.check_failure()?;
     Ok(pipeline)
 }
+
+#[cfg(test)]
+#[path = "probes.rs"]
+mod probes;
