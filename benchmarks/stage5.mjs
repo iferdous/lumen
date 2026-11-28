@@ -226,14 +226,20 @@ async function measure(browser) {
     delivery: "localhost HTTP, cold browser context, cache disabled by CDP, no network throttling",
     viewport, deviceScaleFactor: 2, runs,
   };
+  const power = () => process.platform === "darwin"
+    ? execFileSync("pmset", ["-g", "batt"], { encoding: "utf8" }).split("\n")[0]
+    : undefined;
   if (process.platform === "darwin") {
     manifest.host = [
       execFileSync("sw_vers", [], { encoding: "utf8" }).trim(),
       execFileSync("sysctl", ["-n", "hw.model", "machdep.cpu.brand_string", "hw.memsize"], { encoding: "utf8" }).trim(),
     ];
+    manifest.lowPowerMode = execFileSync("pmset", ["-g", "custom"], { encoding: "utf8" })
+      .split("\n").filter(line => /^(Battery Power:|AC Power:)|lowpowermode/.test(line)).map(line => line.trim());
   }
   for (let i = 0; i < trials; i++) {
     console.log(`Trial ${i + 1}/${trials}, 10 s warm-up and 60 s visible motion`);
+    const powerBefore = power();
     const raw = await inPage(browser, async (page, context, url) => {
       const protocol = await context.newCDPSession(page);
       await protocol.send("Network.enable");
@@ -256,6 +262,7 @@ async function measure(browser) {
     const { frames, ...summary } = raw;
     runs.push({
       ...summary, frameCount: frames.length, rawFile,
+      powerBefore, powerAfter: power(),
       rawSha256: hash(readFileSync(resolve(output, rawFile))),
       staticTransferBytes: raw.staticAssets.reduce((sum, entry) => sum + entry.transferBytes, 0),
       totalTransferBytes: raw.loadAssets.reduce((sum, entry) => sum + entry.transferBytes, 0),
