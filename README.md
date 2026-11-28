@@ -4,9 +4,9 @@ Lumen is a Rust and WGSL path tracer project for Apple Silicon and WebGPU-enable
 planned demo is a Cornell Box with a draggable emitter. Full Crytek Sponza is the native scale
 workload, and the browser comparison uses the same Cornell scene in Lumen and three.js.
 
-**Current milestone · Stage 3.** The headless wgpu renderer runs the WGSL path tracer on
-Apple M3 Metal. Its linear Cornell renders passed comparison with the Rust CPU reference, and
-it renders the full McGuire Sponza scene. Cornell is available without external assets.
+**Current milestone · Stage 4.** The native viewer runs the validated WGSL tracer on
+Apple M3 Metal. Motion renders one sample at a time and holding the view still progressively
+cleans up the image. Cornell is available without external assets.
 [Architecture and rendering conventions](docs/architecture.md)
 
 ![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
@@ -14,6 +14,35 @@ it renders the full McGuire Sponza scene. Cornell is available without external 
 Lumen rendered this image from its procedural interpretation of the Cornell Box. The benchmark
 scene originated with Cornell University’s Program of Computer Graphics.
 [Cornell Box history](https://bowers.cornell.edu/cornell-box)
+
+## Run the native viewer
+
+Open the project checkout on SSK and set the cache environment under [Run the CPU reference](#run-the-cpu-reference).
+Run `python3 scripts/fetch_sponza.py` once to use Sponza.
+
+```sh
+cargo build --locked --release --features live --bin gpu-live
+target/release/gpu-live
+target/release/gpu-live --scene sponza
+```
+
+| Control | Action |
+|---|---|
+| Left mouse drag | Look around |
+| W/A/S/D | Move across the horizontal plane |
+| Q/E | Move down or up |
+| Space | Toggle normals |
+| R | Return to the scene's starting camera |
+| 1 / 2 | Cornell / Sponza |
+| [ / ] | Narrow or widen the vertical FOV |
+| I | Toggle next-event estimation and BSDF-only rendering |
+| T | Toggle full and half internal resolution |
+| − / = | Lower or raise display exposure |
+| Esc | Close |
+
+The title shows the actual internal resolution, spp and recent frame interval. The default film
+is 800×600 and the idle cap is 256 spp. Resizing the window scales the film to fit. Use
+`--width`, `--height` and `--cap` to set a different starting workload.
 
 ## Run the GPU offline renderer
 

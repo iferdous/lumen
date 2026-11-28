@@ -47,3 +47,38 @@ evidence includes a fixed-resolution Cornell run. Run the full Sponza workload w
 report any target miss with the first measured bottleneck or a bounded profiling plan. A Sponza target
 miss leaves the Cornell [web demo](06-stage-5-web-demo.md) viable. Claims about Sponza depend on its
 own measured run.
+
+## Implementation and verification
+
+- `gpu-live` calls the same WGSL integrator, packed geometry and display transfer used in Stage 3.
+  Regular interactive rendering presents directly from the GPU. Film resize replaces the
+  accumulation buffer while retaining the geometry, materials and pipeline.
+- The title reports the current internal resolution, view, spp and recent frame interval.
+  The film starts at 800×600 and is fixed through window and monitor changes. The user can
+  explicitly halve both film dimensions with T. The benchmark locks its film extent.
+- A real Retina window was exercised at 2× scale. A 400×300 film first presented to an 800×600
+  surface. Physical resize preserved history. Minimize suspended rendering. Restore and
+  surface recreation resumed submissions. The zero-size test exercised the viewer's guarded
+  resize path, and the recreation test called the recovery path directly.
+- Hardware readback verified sample counts and finite pixels after camera translation, rotation,
+  FOV changes, normals, integrator changes, film resize, scene changes and emitter replacement.
+  Exposure kept history, the cap held, and a reset advanced the seed. The moved emitter's
+  first frame agreed exactly with a fresh renderer at that light position and seed.
+
+### Reproduce
+
+```sh
+cargo build --locked --release --features live --bin gpu-live
+cargo test --locked --features live --lib gpu -- --ignored --nocapture
+target/release/gpu-live --width 400 --height 300 --verify-window out/stage-4/window.json
+python3 scripts/fetch_sponza.py
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/stage4.py
+target/release/gpu-live --record out/stage-4/cornell-motion
+python3 benchmarks/stage4_clip.py out/stage-4/cornell-motion out/stage-4/cornell-motion.mp4
+```
+
+The native timing harness needs the visible window for its runs. It records intervals between
+consecutive `Queue::present` returns and asynchronous GPU compute-pass timestamps. Each run
+warms up for 10 seconds before a 60-second replay. The capture command writes actual surface
+frames and sample-count metadata. The overlay script uses Pillow and FFmpeg to label them and
+encode a 24 FPS clip, independently of the timing measurements.

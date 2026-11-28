@@ -163,14 +163,54 @@ values before encoding. The optional GPU time spans the start of the first compu
 end of the last. CPU wall time starts before first-batch encoding and includes the copy and
 completed staging readback. The CLI times import, setup, decode and encoding separately.
 
-The display shader reads the same linear storage and applies the CPU display curve. The public GPU
-module exposes sample-pass, reset and display recording so the Stage 4 viewer can keep accumulation
-on the device. The viewer will manage camera updates, resize, surface lifetime and input.
+The display shader reads the same linear storage and applies the CPU display curve. The native
+viewer uses the shared sample and display passes.
+
+## Stage 4 native viewer
+
+```text
+winit input and window events
+      |                     |
+ camera + render state    physical surface extent
+      |                     |
+ radiance invalidation     surface configuration
+      |                     |
+ shared trace + count  ->  fit and display  ->  queue present
+```
+
+`gpu-live` owns the winit event loop and calls `LiveRenderer` with a surface-compatible
+`GpuContext`. The renderer owns the camera, tracing parameters, fixed film extent and progressive
+history. The command sequence is uniform update, optional clear, one sample dispatch, display and
+presentation. Regular drawing stays on the device. The window title shows the scene, current film
+pixels, sample count, recent frame interval and view.
+
+- A radiance change invalidates the history. Camera and renderer parameter updates keep the
+  BVH, triangle and material uploads resident. Internal resize creates a new film buffer and
+  updates projection using its aspect. A scene or Stage 6 emitter revision replaces scene data
+  and uses the same invalidation. Stage 6 can specialize the scene update for frequent emitter
+  movement while retaining the history rule.
+- A submission after invalidation starts with count 1. Further frames at a stationary view reach
+  the 256-spp default cap. Primary diagnostic views require one sample. The host advances the
+  generation once per reset and keeps the same seed within a generation. The WGSL count still
+  chooses the per-pixel sample index. Exposure and surface-only resize reuse the linear film.
+- Window events own the physical surface extent. A centered viewport preserves the film aspect
+  while allowing scaling. A lost native surface gets recreated and reconfigured with capabilities
+  from the existing adapter. Renderer history persists across successful surface-only recovery.
+- At most two submitted frames can await GPU completion. The event loop polls with short waits
+  when both slots are occupied. At benchmark end and close it keeps processing events while the
+  outstanding submissions finish.
+- Benchmarks replay a versioned path with a locked film and surface configuration. Timing readbacks
+  carry two 64-bit timestamps per measured compute pass. Capture mode separately copies rendered
+  surface textures for motion and convergence inspection. Blocking map and PNG work stay in that
+  evidence mode and the Stage 3 offline path.
 
 ## Build and next boundaries
 
 The project pins Rust 1.95.0 and locks dependencies in `Cargo.lock`. Native tools use
 Clap, Image with PNG-only features, Rayon, tobj and serde_json. Packed storage uses bytemuck.
 The optional GPU build pins wgpu 30.0.2 and uses pollster for the native CLI entry point.
+The `live` feature adds winit 0.30.13. The native surface and input code lives in the viewer
+binary. The WGSL files, retained render state and invalidation rules are the inputs to Stage 5's
+asynchronous WebGPU host.
 The Rust toolchain, cargo cache, raw assets, packed arrays and full render evidence are stored
 locally on SSK in ignored directories.
