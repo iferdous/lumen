@@ -99,3 +99,18 @@ submeshes. Publish notices with the deployed assets and processed variants.
 | What changes the film? | Window size is measured in physical pixels. A Retina window can have twice as many surface pixels per axis as its logical extent. Projection uses the internal film extent, and the display pass fits the film to a centered viewport. On-screen resize and a monitor scale change can therefore keep accumulation. Replacing the film changes dispatch geometry, the buffer and the projection together. [winit physical size](https://docs.rs/winit/0.30.13/winit/window/struct.Window.html#method.inner_size) · [Apple CAMetalLayer drawable size](https://developer.apple.com/documentation/quartzcore/cametallayer/drawablesize) |
 | How does a new pose avoid stale radiance? | A reset and its first one-sample compute pass go into the same submission. wgpu schedules `write_buffer` transfers before that submission's commands, so the camera uniform and reset take effect before the first traced sample. Retained buffers survive camera motion. Exposure updates only the display uniform. The base seed advances by one for each submitted history generation to keep first samples varied during movement. [wgpu queue writes](https://docs.rs/wgpu/latest/wgpu/struct.Queue.html#method.write_buffer) · [WebGPU queue timeline](https://www.w3.org/TR/webgpu/#programming-model-timelines) |
 | What does the frame timing measure? | Native benchmarks request `Immediate`, then consider `Mailbox` or `Fifo` according to reported capabilities. On Metal, drawable acquisition may wait for the Core Animation drawable pool. Host times use consecutive returns from `Queue::present`. GPU timestamps cover only the compute pass, using a two-slot asynchronous readback ring. A nominal refresh rate and a present mode alone cannot establish when a frame reached scanout. [wgpu present modes](https://docs.rs/wgpu/latest/wgpu/enum.PresentMode.html) · [Apple drawable lifetime](https://developer.apple.com/library/archive/documentation/3DDrawing/Conceptual/MTLBestPracticesGuide/Drawables.html) · [Apple CPU/GPU synchronization](https://developer.apple.com/documentation/metal/synchronizing-cpu-and-gpu-work) |
+
+An early 1280×720 Sponza trial timed out while waiting for its final Metal work. A process sample
+showed driver queue destruction waiting in `MTLCommandBuffer.waitUntilCompleted`. Lumen limited
+pending submissions to two and moved the drain into the running event loop. Work-done callbacks
+run after earlier map callbacks, which lets the app collect completed timestamps at shutdown.
+wgpu also documents a separate Metal drawable acquisition problem when a window becomes
+occluded. These observations motivated explicit bounds and separate logging for visibility and
+GPU progress. [wgpu work-done callback](https://docs.rs/wgpu/latest/wgpu/struct.Queue.html#method.on_submitted_work_done) · [wgpu occlusion issue](https://github.com/gfx-rs/wgpu/issues/8309)
+
+For Sponza shader profiling, capture a fixed three-bounce frame from each internal extent and
+compare compute time against the display pass. Use separately labelled zero- and one-bounce
+diagnostics at the same pose to bound the effect of continuation and shadow work before changing
+BVH structure. Apple's Metal tools expose occupancy, memory bandwidth, limiter counters and
+per-line shader cost. Those counters can distinguish hypotheses that compute timestamps alone
+leave unresolved. [Apple Metal profiling workflow](https://developer.apple.com/documentation/Xcode/Metal-developer-workflows) · [Apple GPU optimization](https://developer.apple.com/documentation/Xcode/Optimizing-GPU-performance)
