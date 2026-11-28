@@ -52,3 +52,53 @@ capture, payload and timings. A second-device visit should demonstrate either th
 interactive path or an intentionally tested fallback, with at least one successful run on a second
 compatible device before claiming that coverage. Proceed to the
 [light playground](07-stage-6-tiny-runtime-light-playground.md).
+
+## Implementation and verification
+
+The browser release uses Rust 1.95.0, wgpu 30.0.2, wasm-bindgen 0.2.130, Binaryen 133 and
+Trunk 0.22.2. It serves one procedural Cornell scene. The on-screen controls expose the
+actual internal pixels after device pixel ratio and render scale. At 100%, the film is capped
+at 800×600. The default is 75% and the idle cap is 128 spp.
+
+The Chrome suite checks the static page without JavaScript, the secure-context and WebGPU
+preflights, no adapter, failed device creation, rejected binding limits, invalid WGSL,
+a failed WASM fetch and loss of a live GPU device. Both the failed fetch and device loss
+recover through the visible Retry button. The live controls were exercised with pointer and
+keyboard events, including inactive canvas focus, resized layout and a cold subpath reload.
+
+| Browser on the Apple M3 | Coverage |
+|---|---|
+| Google Chrome 158.0.8127.88 | Release WASM, interactive controls, fallback and recovery, fixed-resolution benchmark |
+| Playwright Firefox 159.0 | Exploratory startup reached live WebGPU |
+| Playwright WebKit 27.2 | Exploratory startup reached live WebGPU |
+| Safari 26.6.2 | WebDriver requires the host's Allow Remote Automation setting. Safari remains unverified |
+
+The separate physical-device check remains open.
+
+### Reproduce
+
+Use the [README build commands](README.md#run-the-webgpu-demo). The exact project bundle uses
+`--public-url /lumen/`, targets `lumen-web` through `web/index.html`, and serves the built
+directory under `/lumen/`. The release contains the fallback PNG, CSS, entry JS, generated
+bindings and WASM. The start action loads the last two files on demand.
+
+```sh
+python3 scripts/check_web_bundle.py out/stage-5/serve/lumen /lumen/
+export TMPDIR="$PWD/.cache/tmp" npm_config_cache="$PWD/.cache/npm"
+npm install --prefix .cache/node --save-exact playwright-core@1.65.1
+node benchmarks/stage5.mjs checks http://127.0.0.1:8765/lumen/ out/stage-5/checks
+node benchmarks/stage5.mjs bench http://127.0.0.1:8765/lumen/ out/stage-5/measured
+```
+
+The benchmark uses the visible Chrome window and fresh browser contexts with the HTTP cache
+disabled. It measures transfer over unthrottled localhost and records click-to-first-completed
+GPU frame. Each fixed run uses a 10-second warm-up and 60 seconds of the native Cornell camera
+path with the three-bounce, 1-spp workload.
+
+### Publication
+
+`iferdous/lumen` is private and Pages is disabled. The [web workflow](.github/workflows/web.yml)
+checks and uploads a private build artifact on push. After the owner selects a repository
+and authorizes public distribution, enable GitHub Actions as the Pages source, verify the
+source link and actual project path, then run the workflow with its `publish` input. Confirm
+the deployment URL and run the hosted and second-device checks there.

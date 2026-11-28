@@ -204,13 +204,34 @@ pixels, sample count, recent frame interval and view.
   surface textures for motion and convergence inspection. Blocking map and PNG work stay in that
   evidence mode and the Stage 3 offline path.
 
+## Stage 5 web viewer
+
+`lumen-web` compiles `LiveRenderer`, render settings, camera control and the procedural
+Cornell fixture to WebAssembly. It reuses the WGSL accumulation and display passes, the
+same packed geometry contract, and the versioned native Cornell benchmark path. Native OBJ
+file I/O, rayon scheduling, PNG encoding and blocking staging readback remain native-target code.
+
+The static page loads first. Its start action imports the generated browser module and
+creates a WebGPU device for the canvas. Browser pipeline creation is covered by asynchronous
+validation, internal error and allocation scopes. The backend checks for device loss
+throughout use. The page keeps the still visible until a GPU submission has completed,
+then switches to the canvas. A failed session restores the still, and Retry creates a new
+canvas and GPU device.
+
+Browser layout size and device pixel ratio determine the output canvas, with the film capped
+at 800×600 before applying the 50%, 75% or 100% preset. Changing the internal film updates
+projection and invalidates history. Output resize can preserve it. The browser host uses
+`requestAnimationFrame` and at most two outstanding submissions. Movement submits one
+sample per frame and shares the Stage 4 history rules. Stationary beauty caps at 128 spp.
+The browser benchmark fixes the film and canvas at 800×600 and records host submission intervals.
+
 ## Build and next boundaries
 
 The project pins Rust 1.95.0 and locks dependencies in `Cargo.lock`. Native tools use
 Clap, Image with PNG-only features, Rayon, tobj and serde_json. Packed storage uses bytemuck.
 The optional GPU build pins wgpu 30.0.2 and uses pollster for the native CLI entry point.
-The `live` feature adds winit 0.30.13. The native surface and input code lives in the viewer
-binary. The WGSL files, retained render state and invalidation rules are the inputs to Stage 5's
-asynchronous WebGPU host.
+The `live` feature adds winit 0.30.13. The `web` feature uses wgpu's browser backend,
+wasm-bindgen 0.2.130 and Trunk 0.22.2. A native Windows or Linux check builds the desktop
+viewer, and the separate web job checks the WebAssembly target and packages the web bundle.
 The Rust toolchain, cargo cache, raw assets, packed arrays and full render evidence are stored
 locally on SSK in ignored directories.

@@ -184,10 +184,12 @@ async function verify(browser, fallbackOnly) {
       await select.selectOption(value);
       await sampleIs(page, "resolution", extent);
     }
+    await page.waitForFunction(() => Number(document.querySelector("#samples").textContent) >= 64);
     await shot(page, "live.png");
     await page.setViewportSize({ width: 390, height: 844 });
     await sampleIs(page, "resolution", "544 × 408");
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.waitForFunction(() => Number(document.querySelector("#samples").textContent) >= 16);
     await shot(page, "mobile-layout.png");
     await button(page, "Stop viewer").click();
     await stillVisible(page);
@@ -248,6 +250,7 @@ async function measure(browser) {
       await stillVisible(page);
       const staticAssets = await entries(page);
       assert(!staticAssets.some(entry => entry.path.includes("/renderer/")));
+      assert.equal(staticAssets.filter(entry => entry.path.endsWith("/cornell-stage-3.png")).length, 1);
       await begin(page);
       const loadAssets = await entries(page);
       assert(loadAssets.some(entry => entry.path.endsWith(".wasm") && entry.transferBytes > 0));

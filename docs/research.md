@@ -1,7 +1,7 @@
 # Lumen research and provenance
 
 Initial sources checked November 25, 2026. GPU renderer and native window sources checked
-November 27, 2026.
+November 27, 2026. Stage 5 browser and publishing references checked November 27, 2026.
 
 ## Related projects
 
@@ -114,3 +114,13 @@ diagnostics at the same pose to bound the effect of continuation and shadow work
 BVH structure. Apple's Metal tools expose occupancy, memory bandwidth, limiter counters and
 per-line shader cost. Those counters can distinguish hypotheses that compute timestamps alone
 leave unresolved. [Apple Metal profiling workflow](https://developer.apple.com/documentation/Xcode/Metal-developer-workflows) · [Apple GPU optimization](https://developer.apple.com/documentation/Xcode/Optimizing-GPU-performance)
+
+## Stage 5 · WebGPU, delivery and measurement
+
+| Decision | Evidence and consequence |
+|---|---|
+| Reuse the renderer through wgpu's browser backend | The WASM target selects `webgpu` and WGSL with the same Rust dispatch, ABI and history code. The target's async queue callbacks cap outstanding work at two submissions. Browser canvas presentation runs under the browser event loop. [wgpu WebGPU backend](https://docs.rs/wgpu/30.0.2/wgpu/#webgpu) · [WebGPU queue timeline](https://www.w3.org/TR/webgpu/#programming-model-timelines) |
+| Validate the actual device and pipeline | A secure context can expose `navigator.gpu` and still fail to provide a suitable adapter or device. Creation scopes capture validation, internal and allocation failures. The GPU loss callback returns the visitor to the static render and releases the failed session. [Chrome WebGPU troubleshooting](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips) · [WebGPU device loss](https://www.w3.org/TR/webgpu/#dom-gpudevice-lost) · [wgpu error scopes](https://docs.rs/wgpu/latest/wgpu/struct.Device.html#method.push_error_scope) |
+| Keep startup lazy | Trunk 0.22.2 pins the output toolchain and emits a web-target module through its worker asset pipeline. The page imports that module on the main thread after Start. The hashed entry script contributes the asset revision for the module and WASM URL. HTML and the locally rendered Cornell PNG work with script loading disabled. [Trunk 0.22.2 release](https://github.com/trunk-rs/trunk/releases/tag/v0.22.2) · [Trunk asset pipeline](https://trunk-rs.github.io/trunk/guide/assets/) |
+| Measure browser delivery and motion separately | Record same-origin Resource Timing `transferSize` from a cold localhost visit before and after Start. Time click to the first completed submitted frame. Record motion from submissions issued by the browser's animation frame callback and retain the intervals and sample counts. These durations describe the tested browser and delivery profile. [Resource Timing specification](https://www.w3.org/TR/resource-timing/#dom-performanceresourcetiming-transfersize) · [HTML animation frame model](https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames) |
+| Separate build and publication | GitHub Pages project sites normally use a repository-name subpath. The workflow builds and checks the corresponding bundle for every push, and public deployment requires its manual input and a configured Pages source. [Pages site types](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Pages Actions workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) |

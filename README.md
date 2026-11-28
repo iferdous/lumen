@@ -4,9 +4,9 @@ Lumen is a Rust and WGSL path tracer project for Apple Silicon and WebGPU-enable
 planned demo is a Cornell Box with a draggable emitter. Full Crytek Sponza is the native scale
 workload, and the browser comparison uses the same Cornell scene in Lumen and three.js.
 
-**Current milestone · Stage 4.** The native viewer runs the validated WGSL tracer on
-Apple M3 Metal. Motion renders one sample at a time and holding the view still progressively
-cleans up the image. Cornell is available without external assets.
+**Current milestone · Stage 5.** The browser demo runs the shared Cornell tracer through
+WebGPU after the visitor starts it. The static image and Cornell credit load independently.
+The native viewer and full Sponza workload are available on the Apple M3 Metal path.
 [Architecture and rendering conventions](docs/architecture.md)
 
 ![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
@@ -14,6 +14,24 @@ cleans up the image. Cornell is available without external assets.
 Lumen rendered this image from its procedural interpretation of the Cornell Box. The benchmark
 scene originated with Cornell University’s Program of Computer Graphics.
 [Cornell Box history](https://bowers.cornell.edu/cornell-box)
+
+## Run the WebGPU demo
+
+From the SSK checkout, set the Rust cache environment under [Run the CPU reference](#run-the-cpu-reference).
+Build the release bundle and serve it at the same subpath used by the Pages workflow.
+
+```sh
+bash scripts/install_web_tools.sh
+export PATH="$PWD/.cache/bin:$PATH"
+trunk build --release --locked --public-url /lumen/ --dist out/stage-5/serve/lumen
+python3 -m http.server 8765 --bind 127.0.0.1 --directory out/stage-5/serve
+```
+
+Open [the local demo](http://127.0.0.1:8765/lumen/) and select **Start WebGPU**. Drag to look,
+use WASD and Q/E with the canvas focused, and press Space for normals. The viewer starts at
+75% film scale and accumulates up to 128 samples per pixel while the camera is still.
+GitHub Actions builds the bundle on each push. Public deployment has a separate workflow
+input. [Stage 5 verification and publication](06-stage-5-web-demo.md#implementation-and-verification)
 
 ## Run the native viewer
 
