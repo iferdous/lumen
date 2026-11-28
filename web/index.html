@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the Cornell Box in Lumen, a Rust and WGSL path tracer that runs locally with WebGPU.">
+  <meta name="color-scheme" content="dark">
+  <title>Cornell Box · Lumen</title>
+  <link data-trunk rel="css" href="style.css">
+  <link data-trunk rel="copy-file" href="../benchmarks/results/cornell-stage-3.png">
+  <link rel="icon" type="image/png" href="./cornell-stage-3.png">
+  <!-- Emit the WASM module without Trunk's page bootstrap so Start controls loading. -->
+  <link data-trunk rel="rust" href="../Cargo.toml" data-bin="lumen-web" data-cargo-features="web"
+        data-type="worker" data-bindgen-target="web" data-target-path="renderer" data-wasm-opt="z">
+  <script data-trunk type="module" src="viewer.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Lumen home"><span class="brand-mark" aria-hidden="true"></span>Lumen</a>
+      <a class="source" href="https://github.com/iferdous/lumen">Source code</a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Cornell Box</h1>
+        <p>See how a single ceiling light casts shadows and bounces colour off the walls. Move the camera, then hold still to let the image clear.</p>
+      </div>
+      <div class="workspace">
+        <figure class="image-panel">
+          <div id="viewport" class="viewport">
+            <img id="still" src="./cornell-stage-3.png" width="400" height="300"
+                 alt="Path-traced Cornell Box with a ceiling light, red and green walls, and two blocks.">
+            <canvas id="canvas" width="400" height="300" tabindex="-1" aria-label="Interactive Cornell Box" aria-describedby="camera-help" aria-hidden="true"></canvas>
+          </div>
+          <figcaption>Lumen’s procedural scene based on the <a href="https://bowers.cornell.edu/cornell-box">Cornell University benchmark</a>.</figcaption>
+        </figure>
+        <aside class="control-panel" aria-label="Viewer controls">
+          <div class="status-panel">
+            <h2>Viewer</h2>
+            <p id="status" role="status" data-state="static">Static render. Start WebGPU to explore.</p>
+            <button id="start" class="primary" type="button" disabled>Start WebGPU</button>
+            <noscript><p>Enable JavaScript to start the viewer.</p></noscript>
+          </div>
+          <dl class="stats" aria-label="Render statistics">
+            <div><dt>Internal resolution</dt><dd id="resolution">400 × 300</dd></div>
+            <div><dt>Samples per pixel</dt><dd id="samples">64</dd></div>
+            <div><dt>Frame interval</dt><dd id="interval">—</dd></div>
+          </dl>
+          <fieldset id="controls" disabled>
+            <legend class="sr-only">Render settings</legend>
+            <label for="scale">Render scale</label>
+            <div class="select-wrap">
+              <select id="scale">
+                <option value="0.5">50%</option>
+                <option value="0.75" selected>75%</option>
+                <option value="1">100%</option>
+              </select>
+            </div>
+            <div class="button-row">
+              <button id="reset" type="button">Reset camera</button>
+              <button id="normals" type="button" aria-pressed="false">Normals</button>
+            </div>
+          </fieldset>
+          <div id="camera-help" class="camera-help">
+            <h2>Camera</h2>
+            <div><span>Look around</span><span>Drag image</span></div>
+            <div><span>Move</span><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
+            <div><span>Move down or up</span><span class="keys"><kbd>Q</kbd><kbd>E</kbd></span></div>
+            <div><span>Toggle normals</span><span class="keys"><kbd>Space</kbd></span></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer><span>Lumen</span><span>Rust · WGSL · WebGPU</span></footer>
+  </div>
+</body>
+</html>
