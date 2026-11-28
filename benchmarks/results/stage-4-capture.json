@@ -1,0 +1,33 @@
+{
+  "source_commit": "23aa5055305ef05114d568a621067920c331dd35",
+  "project_local_clip": "out/stage-4/cornell-motion.mp4",
+  "clip_sha256": "0c491fa8ff861878ac427ea1f82294b2faeb79b0c0d7a9e96c4df6bce25895a2",
+  "frames_json_sha256": "0582ec204f2fd14e91daf8f06e9958d78a11a9097a9f9e9389db133a3be96b21",
+  "surface_extent_px": [
+    800,
+    600
+  ],
+  "internal_extent_px": [
+    800,
+    600
+  ],
+  "playback_fps": 24,
+  "duration_seconds": 7.5,
+  "moving_frames": 60,
+  "moving_spp": 1,
+  "last_frame_spp": 121,
+  "raw_settled_frame_sha256": "00b27c39534a08c3c1871387afc9c17d09315a61e092fe0cc787963e8c0d0346",
+  "diagnostic_crop_xyxy_top_left_exclusive_end": [
+    72,
+    88,
+    225,
+    244
+  ],
+  "normalized_encoded_rgb_rmse_to_same_history_121_spp": {
+    "1": 0.06654376959420073,
+    "2": 0.04817054902040709,
+    "8": 0.024060905839314823,
+    "32": 0.010894882515926758,
+    "64": 0.0063289683570414085
+  }
+}

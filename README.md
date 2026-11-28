@@ -44,6 +44,26 @@ The title shows the actual internal resolution, spp and recent frame interval. T
 is 800×600 and the idle cap is 256 spp. Resizing the window scales the film to fit. Use
 `--width`, `--height` and `--cap` to set a different starting workload.
 
+## Stage 4 native motion benchmark
+
+Measured on the 16 GB Apple M3 MacBook Air using Metal and macOS 26.6.2, on battery with Low
+Power Mode off. Each workload ran three times, with 10 seconds of warm-up and 60 seconds of
+motion, one sample per pixel per frame and a three-bounce cap. The 2× Retina window used
+the same physical pixel count as the film, and reported a 60 Hz monitor and `Immediate` present
+mode. Cornell's submitted frame intervals clustered around the refresh period.
+
+| Workload | Median interval | Median-derived FPS | Per-run p95 range | Median GPU compute |
+|---|---:|---:|---:|---:|
+| Cornell 800×600 | 16.68 ms | 59.94 | 17.15–33.26 ms | 8.43 ms |
+| Sponza 800×600 | 150.61 ms | 6.64 | 161.89–169.02 ms | 98.91 ms |
+| Sponza 1280×720 | 268.36 ms | 3.73 | 295.60–302.69 ms | 100.12 ms |
+
+Each median is the median of the three run medians. Timestamps for GPU compute are separate
+from submitted frame intervals. Both Sponza presets missed 30 FPS. Their median compute
+passes alone exceeded the 33.33 ms frame budget.
+[Run manifest](benchmarks/results/stage-4-m3.json) ·
+[Reproduction and validation](05-stage-4-live-gpu-renderer.md#implementation-and-verification)
+
 ## Run the GPU offline renderer
 
 Run from the SSK checkout. Set the cache environment shown in the CPU instructions below to

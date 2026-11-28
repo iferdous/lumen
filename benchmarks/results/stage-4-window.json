@@ -1,0 +1,116 @@
+{
+  "adapter": "Apple M3",
+  "backend": "Metal",
+  "checks": [
+    {
+      "check": "stationary accumulation",
+      "internal": [
+        400,
+        300
+      ],
+      "samples": 2,
+      "surface": [
+        800,
+        600
+      ]
+    },
+    {
+      "check": "physical resize and zero-extent guard",
+      "internal": [
+        400,
+        300
+      ],
+      "samples": 4,
+      "simulated_zero_extent_preserved_spp": 4,
+      "surface": [
+        720,
+        552
+      ]
+    },
+    {
+      "check": "native minimize",
+      "internal": [
+        400,
+        300
+      ],
+      "samples": 6,
+      "surface": [
+        720,
+        552
+      ]
+    },
+    {
+      "check": "native restore and submitted frame",
+      "internal": [
+        400,
+        300
+      ],
+      "samples": 7,
+      "surface": [
+        720,
+        552
+      ]
+    },
+    {
+      "check": "explicit surface recreation and submitted frame",
+      "internal": [
+        400,
+        300
+      ],
+      "samples": 8,
+      "surface": [
+        720,
+        552
+      ]
+    },
+    {
+      "check": "internal resize and resumed history",
+      "internal": [
+        200,
+        150
+      ],
+      "samples": 2,
+      "surface": [
+        720,
+        552
+      ]
+    },
+    {
+      "check": "normals shows one sample",
+      "internal": [
+        200,
+        150
+      ],
+      "samples": 1,
+      "surface": [
+        720,
+        552
+      ]
+    }
+  ],
+  "scale_factor": 2.0,
+  "native_keyboard": {
+    "first_title": "Lumen · Cornell · 400×300 · 8 spp · 16.7 ms · Beauty",
+    "space": "Lumen · Cornell · 400×300 · 1 spp · — · Normals",
+    "W": "Lumen · Cornell · 400×300 · 1 spp · 16.7 ms · Beauty",
+    "A": "Lumen · Cornell · 400×300 · 1 spp · 16.7 ms · Beauty",
+    "S": "Lumen · Cornell · 400×300 · 1 spp · 33.4 ms · Beauty",
+    "D": "Lumen · Cornell · 400×300 · 1 spp · 16.7 ms · Beauty",
+    "Q": "Lumen · Cornell · 400×300 · 1 spp · 16.5 ms · Beauty",
+    "E": "Lumen · Cornell · 400×300 · 1 spp · 16.8 ms · Beauty",
+    "R": "Lumen · Cornell · 400×300 · 1 spp · — · Beauty",
+    "narrow_fov": "Lumen · Cornell · 400×300 · 1 spp · — · Beauty",
+    "widen_fov": "Lumen · Cornell · 400×300 · 1 spp · — · Beauty",
+    "exposure_preserved": "Lumen · Cornell · 400×300 · 8 spp · — · Beauty",
+    "I": "Lumen · Cornell · 400×300 · 1 spp · — · BSDF",
+    "T": "Lumen · Cornell · 200×150 · 1 spp · — · Beauty",
+    "2": "Lumen · Sponza · 200×150 · 1 spp · — · Beauty",
+    "1": "Lumen · Cornell · 200×150 · 1 spp · 31.1 ms · Beauty"
+  },
+  "native_mouse": {
+    "stationary_before": "Lumen · Cornell · 400×300 · 8 spp · 16.7 ms · Beauty",
+    "during_drag": "Lumen · Cornell · 400×300 · 1 spp · — · Beauty",
+    "stationary_after": "Lumen · Cornell · 400×300 · 8 spp · 16.7 ms · Beauty"
+  },
+  "offline_regression": "The matched 400x300, 64-spp Cornell linear PFM was byte-identical to Stage 3."
+}

@@ -1,0 +1,794 @@
+{
+  "source_commit": "bb7c8c891c23e7d48a41ded3c2247cc0cbf61ad2",
+  "source_dirty": false,
+  "timestamp": "2026-11-27T23:13:03.065390-05:00",
+  "path_file": "benchmarks/paths/native-v1.json",
+  "path_sha256": "fade683f2f6c9fcd5426fafc33b90e63fbc0fc2f3575fd9211a9d53459e547b6",
+  "path": {
+    "id": "native-v1",
+    "duration_seconds": 60,
+    "cornell": {
+      "cycle_seconds": 20,
+      "lateral_metres": 0.42,
+      "forward_metres": 0.28,
+      "vertical_metres": 0.1,
+      "yaw_degrees": 5.5,
+      "pitch_degrees": 3
+    },
+    "sponza": {
+      "cycle_seconds": 30,
+      "lateral_metres": 1.15,
+      "forward_metres": 4,
+      "vertical_metres": 0.24,
+      "yaw_degrees": 12,
+      "pitch_degrees": 6
+    }
+  },
+  "host": {
+    "architecture": "arm64",
+    "platform": "Darwin",
+    "platform_version": "26.6.2",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: aarch64-apple-darwin\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "model": "Mac15,12",
+    "os_build": "25G83",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "sponza_asset_id": "crytek-sponza-mcguire-full",
+  "sponza_asset_sha256": {
+    "sponza.obj": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493",
+    "sponza.mtl": "7e5d765a00bf2af1c0cae1696051fdf04c5bb358cf2bc5cc2634ea8715669d9b"
+  },
+  "workloads": {
+    "cornell-800": {
+      "target_median_ms": 16.666666666666668,
+      "trials": [
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 59.98155807015335,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 3536,
+          "gpu_compute_ms_median_p95": [
+            8.44975,
+            14.753416
+          ],
+          "gpu_timestamp_count": 3535,
+          "integrator": "nee",
+          "internal_extent": [
+            800,
+            600
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 16.671791000000667,
+          "p95_ms": 17.1539159999993,
+          "packed_triangles": 36,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "cornell",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            800,
+            600
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": true,
+          "skipped_acquisitions": [],
+          "raw_file": "cornell-800-1.json",
+          "raw_sha256": "500dfbc1804f1079ea09741157f596dbdaa1b379f03eee512e9ec1e636e89b90",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              6.33447265625,
+              6.34375,
+              8.302734375
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.70556640625,
+              5.8740234375,
+              7.97021484375
+            ]
+          }
+        },
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 59.937215766485444,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 3434,
+          "gpu_compute_ms_median_p95": [
+            8.430375,
+            16.616167
+          ],
+          "gpu_timestamp_count": 3434,
+          "integrator": "nee",
+          "internal_extent": [
+            800,
+            600
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 16.684124999999767,
+          "p95_ms": 24.785500000001775,
+          "packed_triangles": 36,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "cornell",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            800,
+            600
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": true,
+          "skipped_acquisitions": [],
+          "raw_file": "cornell-800-2.json",
+          "raw_sha256": "82f6fde413d946848d65b7dd5d9536b8c6aa4f9a7fe5970092d274a5435c9a13",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.61767578125,
+              5.0888671875,
+              7.0166015625
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              5.6943359375,
+              5.28369140625,
+              6.93359375
+            ]
+          }
+        },
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 59.89712548903581,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 3265,
+          "gpu_compute_ms_median_p95": [
+            7.954625,
+            16.144417
+          ],
+          "gpu_timestamp_count": 3263,
+          "integrator": "nee",
+          "internal_extent": [
+            800,
+            600
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 16.695291999998403,
+          "p95_ms": 33.25945900000079,
+          "packed_triangles": 36,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "cornell",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            800,
+            600
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": true,
+          "skipped_acquisitions": [],
+          "raw_file": "cornell-800-3.json",
+          "raw_sha256": "4eb24efd6de2ad65c0b9fc5cd9b960770cbfaac16048e573234c371e8d456854",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.29296875,
+              4.94775390625,
+              6.6650390625
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.9931640625,
+              5.0400390625,
+              6.5634765625
+            ]
+          }
+        }
+      ],
+      "interrupted_attempts": [],
+      "median_of_medians_ms": 16.684124999999767,
+      "fps_from_median": 59.937215766485444,
+      "run_median_range_ms": [
+        16.671791000000667,
+        16.695291999998403
+      ],
+      "meets_target_median": false
+    },
+    "sponza-800": {
+      "target_median_ms": 33.333333333333336,
+      "trials": [
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 7.397154129877562,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 434,
+          "gpu_compute_ms_median_p95": [
+            81.64793800000001,
+            157.593708
+          ],
+          "gpu_timestamp_count": 434,
+          "integrator": "nee",
+          "internal_extent": [
+            800,
+            600
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 135.18712499999674,
+          "p95_ms": 161.88937499999884,
+          "packed_triangles": 262268,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "sponza",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            800,
+            600
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": false,
+          "skipped_acquisitions": [],
+          "raw_file": "sponza-800-1.json",
+          "raw_sha256": "64a3525cd5754ae9e42ff499a8e4495ad857ed7d674092a08f1a9a0b90e82b84",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.70556640625,
+              5.8740234375,
+              7.97021484375
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.7158203125,
+              5.833984375,
+              7.791015625
+            ]
+          }
+        },
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 6.639556957236693,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 402,
+          "gpu_compute_ms_median_p95": [
+            128.957,
+            166.494875
+          ],
+          "gpu_timestamp_count": 402,
+          "integrator": "nee",
+          "internal_extent": [
+            800,
+            600
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 150.61245900000358,
+          "p95_ms": 169.0242909999979,
+          "packed_triangles": 262268,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "sponza",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            800,
+            600
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": false,
+          "skipped_acquisitions": [],
+          "raw_file": "sponza-800-2.json",
+          "raw_sha256": "4bc32ed6b39b35578f26623d360aa312af1b749bc721c0dd004021644b108421",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              3.55712890625,
+              5.23876953125,
+              7.4091796875
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              5.0,
+              5.24951171875,
+              7.2353515625
+            ]
+          }
+        },
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 6.533225535111955,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 396,
+          "gpu_compute_ms_median_p95": [
+            98.910375,
+            166.608958
+          ],
+          "gpu_timestamp_count": 396,
+          "integrator": "nee",
+          "internal_extent": [
+            800,
+            600
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 153.06375000000116,
+          "p95_ms": 168.5344580000001,
+          "packed_triangles": 262268,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "sponza",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            800,
+            600
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": false,
+          "skipped_acquisitions": [],
+          "raw_file": "sponza-800-3.json",
+          "raw_sha256": "1460b462637a26393dad93def39ebccf76f25f1fbf43158f28d2a7bcbac82c2f",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.9931640625,
+              5.0400390625,
+              6.5634765625
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              7.0048828125,
+              5.861328125,
+              6.7666015625
+            ]
+          }
+        }
+      ],
+      "interrupted_attempts": [],
+      "median_of_medians_ms": 150.61245900000358,
+      "fps_from_median": 6.639556957236693,
+      "run_median_range_ms": [
+        135.18712499999674,
+        153.06375000000116
+      ],
+      "meets_target_median": false
+    },
+    "sponza-1280": {
+      "target_median_ms": 33.333333333333336,
+      "trials": [
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 3.7673918181996124,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 225,
+          "gpu_compute_ms_median_p95": [
+            94.724125,
+            287.351583
+          ],
+          "gpu_timestamp_count": 225,
+          "integrator": "nee",
+          "internal_extent": [
+            1280,
+            720
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 265.43562449999877,
+          "p95_ms": 295.6038750000007,
+          "packed_triangles": 262268,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "sponza",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            1280,
+            720
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": false,
+          "skipped_acquisitions": [],
+          "raw_file": "sponza-1280-1.json",
+          "raw_sha256": "a55faa3fa24a17bdfa2f9e52411facde94004ca42e12d7ecc461dac843dd3694",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.7158203125,
+              5.833984375,
+              7.791015625
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              3.55712890625,
+              5.23876953125,
+              7.4091796875
+            ]
+          }
+        },
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 3.7129608921793307,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 221,
+          "gpu_compute_ms_median_p95": [
+            128.920625,
+            283.781917
+          ],
+          "gpu_timestamp_count": 221,
+          "integrator": "nee",
+          "internal_extent": [
+            1280,
+            720
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 269.3268335000016,
+          "p95_ms": 302.68741600000067,
+          "packed_triangles": 262268,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "sponza",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            1280,
+            720
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": false,
+          "skipped_acquisitions": [],
+          "raw_file": "sponza-1280-2.json",
+          "raw_sha256": "dcc6890c1c905709f3831692ac03111be8d7392305201fe43d3fc50ccb58745b",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              5.0,
+              5.24951171875,
+              7.2353515625
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.61767578125,
+              5.0888671875,
+              7.0166015625
+            ]
+          }
+        },
+        {
+          "adapter": "Apple M3",
+          "backend": "Metal",
+          "bounce_cap": 3,
+          "display_refresh_millihertz": 60000,
+          "fps_from_median": 3.7263695813052693,
+          "frame_columns": [
+            "present_return_elapsed_ms",
+            "gpu_compute_ms"
+          ],
+          "frame_count": 224,
+          "gpu_compute_ms_median_p95": [
+            100.1224585,
+            281.592291
+          ],
+          "gpu_timestamp_count": 224,
+          "integrator": "nee",
+          "internal_extent": [
+            1280,
+            720
+          ],
+          "max_frames_in_flight": 2,
+          "measurement_seconds": 60,
+          "median_ms": 268.35770799999955,
+          "p95_ms": 297.44041599999764,
+          "packed_triangles": 262268,
+          "present_latency_requested": 2,
+          "present_mode": "Immediate",
+          "profile": "release",
+          "requested_uncapped": true,
+          "scene": "sponza",
+          "seed": 42,
+          "skipped_columns": [
+            "elapsed_seconds_including_warmup",
+            "reason"
+          ],
+          "spp_per_moving_frame": 1,
+          "surface_extent": [
+            1280,
+            720
+          ],
+          "surface_format": "Bgra8UnormSrgb",
+          "warmup_seconds": 10,
+          "window_scale_factor": 2.0,
+          "workgroup_size": 8,
+          "window_interrupted": false,
+          "near_refresh_period": false,
+          "skipped_acquisitions": [],
+          "raw_file": "sponza-1280-3.json",
+          "raw_sha256": "7461b34723450e83587d863c533c1cd0242e2a71c8b142cb2406c0bf24914868",
+          "power_before": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              5.6943359375,
+              5.28369140625,
+              6.93359375
+            ]
+          },
+          "power_after": {
+            "source": "Now drawing from 'Battery Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.29296875,
+              4.94775390625,
+              6.6650390625
+            ]
+          }
+        }
+      ],
+      "interrupted_attempts": [],
+      "median_of_medians_ms": 268.35770799999955,
+      "fps_from_median": 3.7263695813052693,
+      "run_median_range_ms": [
+        265.43562449999877,
+        269.3268335000016
+      ],
+      "meets_target_median": false
+    }
+  }
+}

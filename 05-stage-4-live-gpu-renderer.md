@@ -60,10 +60,28 @@ own measured run.
   surface. Physical resize preserved history. Minimize suspended rendering. Restore and
   surface recreation resumed submissions. The zero-size test exercised the viewer's guarded
   resize path, and the recreation test called the recovery path directly.
+- Native keyboard and pointer events exercised movement, look, reset, FOV, exposure, normals,
+  the integrator toggle, film scale and both scene selections. An offline Cornell rerun produced
+  the same linear PFM bytes as Stage 3.
 - Hardware readback verified sample counts and finite pixels after camera translation, rotation,
   FOV changes, normals, integrator changes, film resize, scene changes and emitter replacement.
   Exposure kept history, the cap held, and a reset advanced the seed. The moved emitter's
   first frame agreed exactly with a fresh renderer at that light position and seed.
+- The [native motion benchmark](README.md#stage-4-native-motion-benchmark) completed all
+  nine runs with no skipped acquisitions. Sponza missed the 30 FPS target at both resolutions.
+  The [profiling notes](docs/research.md#stage-4--native-presentation-and-motion) record the
+  initial Metal queue timeout, the bounded submission and drain change, and the next
+  compute investigation.
+- The Cornell recording used 1 spp on all 60 moving frames. Its next frame reached 2 spp,
+  and the final frame reached 121. Geometry stayed aligned at the stopped pose while noise
+  decreased. At the stopped pose, the fixed wall crop's display RGB RMSE to the 121-spp frame
+  fell from 0.0665 at 1 spp to 0.00633 at 64 spp. The comparison uses checkpoints from the
+  same accumulation history. [Settled frame](benchmarks/results/cornell-stage-4.png) ·
+  [Capture evidence](benchmarks/results/stage-4-capture.json)
+
+The [window exercise](benchmarks/results/stage-4-window.json) and
+[run manifest](benchmarks/results/stage-4-m3.json) are checked in. The raw timing JSON,
+rendered frames and annotated clip are on SSK under `out/stage-4/`.
 
 ### Reproduce
 
