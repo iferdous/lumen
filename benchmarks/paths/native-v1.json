@@ -1,0 +1,20 @@
+{
+  "id": "native-v1",
+  "duration_seconds": 60,
+  "cornell": {
+    "cycle_seconds": 20,
+    "lateral_metres": 0.42,
+    "forward_metres": 0.28,
+    "vertical_metres": 0.10,
+    "yaw_degrees": 5.5,
+    "pitch_degrees": 3
+  },
+  "sponza": {
+    "cycle_seconds": 30,
+    "lateral_metres": 1.15,
+    "forward_metres": 4,
+    "vertical_metres": 0.24,
+    "yaw_degrees": 12,
+    "pitch_degrees": 6
+  }
+}

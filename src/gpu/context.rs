@@ -98,7 +98,7 @@ impl GpuContext {
         Ok(())
     }
 
-    pub(crate) fn staging(&self, label: &str, bytes: u64) -> GpuResult<wgpu::Buffer> {
+    pub fn staging(&self, label: &str, bytes: u64) -> GpuResult<wgpu::Buffer> {
         if bytes == 0
             || bytes > self.device.limits().max_buffer_size
             || !bytes.is_multiple_of(wgpu::COPY_BUFFER_ALIGNMENT)
@@ -113,7 +113,7 @@ impl GpuContext {
         }))
     }
 
-    pub(crate) fn read<T: Pod>(
+    pub fn read<T: Pod>(
         &self,
         staging: &wgpu::Buffer,
         latest: wgpu::SubmissionIndex,
