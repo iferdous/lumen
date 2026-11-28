@@ -37,6 +37,12 @@ mod browser {
         recovery_attempts: u8,
     }
 
+    impl Drop for BrowserViewer {
+        fn drop(&mut self) {
+            self.context.device.destroy();
+        }
+    }
+
     #[wasm_bindgen]
     impl BrowserViewer {
         pub async fn open(
@@ -146,9 +152,13 @@ mod browser {
             let memory = memory.pop();
             let errors = [validation.await, internal.await, memory.await];
             if let Some(error) = errors.into_iter().flatten().next() {
+                context.device.destroy();
                 return Err(format!("pipeline: {error}").into());
             }
-            let renderer = prepared.map_err(|error| format!("pipeline: {error}"))?;
+            let renderer = prepared.map_err(|error| {
+                context.device.destroy();
+                format!("pipeline: {error}")
+            })?;
             context.check_failure()?;
             let start = CameraPose::from_camera(camera);
             Ok(Self {
@@ -254,7 +264,7 @@ mod browser {
             let serial = self.submitted;
             let completed = self.completed.clone();
             self.context.queue.on_submitted_work_done(move || {
-                completed.store(serial, Ordering::Relaxed);
+                completed.fetch_max(serial, Ordering::Relaxed);
             });
             Ok(true)
         }
