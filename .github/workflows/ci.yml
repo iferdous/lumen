@@ -27,7 +27,7 @@ jobs:
       - run: cargo run --locked --release --bin bvh_bench -- --skip-sponza --output out/bvh-smoke
 
   gpu:
-    name: GPU feature checks (${{ matrix.os }})
+    name: Native GPU and viewer checks (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -37,5 +37,5 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: cargo test --locked --features gpu --all-targets
-      - run: cargo clippy --locked --features gpu --all-targets -- -D warnings
+      - run: cargo test --locked --features live --all-targets
+      - run: cargo clippy --locked --features live --all-targets -- -D warnings
