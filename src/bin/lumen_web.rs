@@ -1,0 +1,334 @@
+fn main() {}
+
+#[cfg(target_arch = "wasm32")]
+mod browser {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    use lumen::camera::CameraPose;
+    use lumen::gpu::{GpuConfig, GpuContext, GpuResult, LiveRenderer};
+    use lumen::integrator::Technique;
+    use lumen::math::Vec3;
+    use lumen::motion::MotionPath;
+    use lumen::render_settings::{RenderSettings, View};
+    use lumen::scene::cornell;
+    use wasm_bindgen::prelude::*;
+    use web_sys::HtmlCanvasElement;
+
+    const LIMIT: u32 = 2;
+    const CAP: u32 = 128;
+
+    #[wasm_bindgen]
+    pub struct BrowserViewer {
+        instance: wgpu::Instance,
+        surface: wgpu::Surface<'static>,
+        config: wgpu::SurfaceConfiguration,
+        context: GpuContext,
+        canvas: HtmlCanvasElement,
+        renderer: LiveRenderer,
+        start: CameraPose,
+        pose: CameraPose,
+        path: MotionPath,
+        view: View,
+        submitted: u32,
+        completed: Arc<AtomicU32>,
+        present: bool,
+        reconfigure: bool,
+        recovery_attempts: u8,
+    }
+
+    #[wasm_bindgen]
+    impl BrowserViewer {
+        pub async fn open(
+            canvas: HtmlCanvasElement,
+            width: u32,
+            height: u32,
+        ) -> Result<BrowserViewer, JsValue> {
+            Self::create(canvas, [width, height])
+                .await
+                .map_err(js_error)
+        }
+
+        pub fn adapter(&self) -> String {
+            self.context.adapter.name.clone()
+        }
+
+        pub fn samples(&self) -> u32 {
+            self.renderer.samples()
+        }
+
+        pub fn completed(&self) -> u32 {
+            self.completed.load(Ordering::Relaxed)
+        }
+
+        pub fn check(&self) -> Result<(), JsValue> {
+            self.context.check_failure().map_err(js_error)
+        }
+
+        pub fn resize(
+            &mut self,
+            width: u32,
+            height: u32,
+            film_width: u32,
+            film_height: u32,
+        ) -> Result<(), JsValue> {
+            self.resize_inner([width, height], [film_width, film_height])
+                .map_err(js_error)
+        }
+
+        pub fn reset(&mut self) -> Result<(), JsValue> {
+            self.pose = self.start;
+            self.renderer
+                .set_camera(self.pose.camera(self.renderer.extent()).map_err(js_error)?);
+            self.renderer.invalidate();
+            Ok(())
+        }
+
+        pub fn set_normals(&mut self, enabled: bool) {
+            self.view = if enabled { View::Normals } else { View::Beauty };
+            self.renderer.set_view(self.view, Technique::NextEvent);
+        }
+
+        /// Return true only when a frame was submitted to the canvas.
+        pub fn draw(
+            &mut self,
+            seconds: f32,
+            movement: u8,
+            dx: f32,
+            dy: f32,
+            path_time: Option<f32>,
+        ) -> Result<bool, JsValue> {
+            self.render(seconds, movement, dx, dy, path_time)
+                .map_err(js_error)
+        }
+    }
+
+    impl BrowserViewer {
+        async fn create(canvas: HtmlCanvasElement, extent: [u32; 2]) -> GpuResult<Self> {
+            let [width, height] = extent;
+            let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
+            descriptor.backends = wgpu::Backends::BROWSER_WEBGPU;
+            let instance = wgpu::Instance::new(descriptor);
+            let surface = instance
+                .create_surface(wgpu::SurfaceTarget::Canvas(canvas.clone()))
+                .map_err(|error| format!("surface: {error}"))?;
+            let context = GpuContext::request_for(&instance, Some(&surface)).await?;
+            let config = surface_config(&context, &surface, [canvas.width(), canvas.height()])?;
+            let settings = RenderSettings {
+                width,
+                height,
+                spp: CAP,
+                seed: 42,
+                bounce_cap: 3,
+                technique: Technique::NextEvent,
+                view: View::Beauty,
+                count_rays: false,
+            };
+            let (scene, camera) = cornell(settings.aspect())?;
+            let memory = context
+                .device
+                .push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+            let internal = context.device.push_error_scope(wgpu::ErrorFilter::Internal);
+            let validation = context
+                .device
+                .push_error_scope(wgpu::ErrorFilter::Validation);
+            surface.configure(&context.device, &config);
+            let prepared = LiveRenderer::prepare(
+                &context,
+                &scene,
+                camera,
+                settings,
+                GpuConfig::default(),
+                config.format,
+            );
+            let validation = validation.pop();
+            let internal = internal.pop();
+            let memory = memory.pop();
+            let errors = [validation.await, internal.await, memory.await];
+            if let Some(error) = errors.into_iter().flatten().next() {
+                return Err(format!("pipeline: {error}").into());
+            }
+            let renderer = prepared.map_err(|error| format!("pipeline: {error}"))?;
+            context.check_failure()?;
+            let start = CameraPose::from_camera(camera);
+            Ok(Self {
+                instance,
+                surface,
+                config,
+                context,
+                canvas,
+                renderer,
+                start,
+                pose: start,
+                path: MotionPath::load("cornell")?,
+                view: View::Beauty,
+                submitted: 0,
+                completed: Arc::new(AtomicU32::new(0)),
+                present: true,
+                reconfigure: false,
+                recovery_attempts: 0,
+            })
+        }
+
+        fn resize_inner(&mut self, surface: [u32; 2], film: [u32; 2]) -> GpuResult<()> {
+            let max = self.context.device.limits().max_texture_dimension_2d;
+            if surface
+                .into_iter()
+                .chain(film)
+                .any(|dimension| dimension == 0 || dimension > max)
+            {
+                return Err(
+                    format!("limits: surface and film dimensions must be in 1..={max}").into(),
+                );
+            }
+            if [self.config.width, self.config.height] != surface {
+                self.canvas.set_width(surface[0]);
+                self.canvas.set_height(surface[1]);
+                self.config.width = surface[0];
+                self.config.height = surface[1];
+                self.reconfigure = true;
+            }
+            if self.renderer.extent() != film {
+                self.renderer
+                    .resize(&self.context, film, self.pose.camera(film)?)?;
+            }
+            self.present = true;
+            Ok(())
+        }
+
+        fn render(
+            &mut self,
+            seconds: f32,
+            movement: u8,
+            dx: f32,
+            dy: f32,
+            path_time: Option<f32>,
+        ) -> GpuResult<bool> {
+            self.context.check_failure()?;
+            if self.submitted.wrapping_sub(self.completed()) >= LIMIT {
+                return Ok(false);
+            }
+            let mut pose = self.pose;
+            if let Some(seconds) = path_time {
+                pose = self.path.pose(self.start, seconds);
+            } else {
+                if dx != 0.0 || dy != 0.0 {
+                    pose.look(f64::from(dx), f64::from(dy));
+                }
+                let axis = |up: u8, down: u8| {
+                    f32::from(movement & up != 0) - f32::from(movement & down != 0)
+                };
+                let direction = Vec3::new(axis(8, 4), axis(32, 16), axis(1, 2));
+                pose.advance(direction, 1.5, seconds);
+            }
+            let moving = pose != self.pose;
+            if !moving && !self.present && !self.renderer.needs_sample() {
+                return Ok(false);
+            }
+            let Some(frame) = self.acquire()? else {
+                return Ok(false);
+            };
+            if moving {
+                self.renderer
+                    .set_camera(pose.camera(self.renderer.extent())?);
+                self.pose = pose;
+            }
+            let mut encoder = self
+                .context
+                .device
+                .create_command_encoder(&Default::default());
+            self.renderer
+                .record_sample(&self.context, &mut encoder, None)?;
+            if path_time.is_some() && self.renderer.samples() != 1 {
+                return Err("benchmark: moving frame had more than one sample".into());
+            }
+            self.renderer.record_display(
+                &mut encoder,
+                &frame.texture.create_view(&Default::default()),
+                [self.config.width, self.config.height],
+            );
+            self.context.queue.submit([encoder.finish()]);
+            self.context.queue.present(frame);
+            self.present = false;
+            self.submitted = self.submitted.wrapping_add(1);
+            let serial = self.submitted;
+            let completed = self.completed.clone();
+            self.context.queue.on_submitted_work_done(move || {
+                completed.store(serial, Ordering::Relaxed);
+            });
+            Ok(true)
+        }
+
+        fn acquire(&mut self) -> GpuResult<Option<wgpu::SurfaceTexture>> {
+            use wgpu::CurrentSurfaceTexture::*;
+            if self.reconfigure {
+                self.surface.configure(&self.context.device, &self.config);
+                self.reconfigure = false;
+            }
+            match self.surface.get_current_texture() {
+                Success(frame) => {
+                    self.recovery_attempts = 0;
+                    return Ok(Some(frame));
+                }
+                Suboptimal(frame) => {
+                    self.recovery_attempts = 0;
+                    self.reconfigure = true;
+                    return Ok(Some(frame));
+                }
+                Timeout | Occluded => return Ok(None),
+                Outdated => self.reconfigure = true,
+                Lost => {
+                    self.context.check_failure()?;
+                    self.surface = self
+                        .instance
+                        .create_surface(wgpu::SurfaceTarget::Canvas(self.canvas.clone()))
+                        .map_err(|error| format!("surface: {error}"))?;
+                    self.config = surface_config(
+                        &self.context,
+                        &self.surface,
+                        [self.config.width, self.config.height],
+                    )?;
+                    self.renderer
+                        .set_format(&self.context, self.config.format)?;
+                    self.reconfigure = true;
+                }
+                Validation => return Err("surface: canvas acquisition failed validation".into()),
+            }
+            self.recovery_attempts += 1;
+            if self.recovery_attempts >= 8 {
+                return Err("surface: the canvas could not be restored".into());
+            }
+            Ok(None)
+        }
+    }
+
+    fn surface_config(
+        context: &GpuContext,
+        surface: &wgpu::Surface<'_>,
+        [width, height]: [u32; 2],
+    ) -> GpuResult<wgpu::SurfaceConfiguration> {
+        let caps = context.surface_capabilities(surface);
+        let format = caps
+            .formats
+            .iter()
+            .copied()
+            .find(|format| format.is_srgb())
+            .or_else(|| caps.formats.first().copied())
+            .ok_or("surface: no matching canvas format")?;
+        Ok(wgpu::SurfaceConfiguration {
+            width,
+            height,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            color_space: wgpu::SurfaceColorSpace::Auto,
+            present_mode: wgpu::PresentMode::Fifo,
+            desired_maximum_frame_latency: LIMIT,
+            alpha_mode: wgpu::CompositeAlphaMode::Opaque,
+            view_formats: Vec::new(),
+        })
+    }
+
+    fn js_error(error: impl std::fmt::Display) -> JsValue {
+        JsValue::from_str(&error.to_string())
+    }
+}

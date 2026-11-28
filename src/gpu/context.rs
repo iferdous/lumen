@@ -1,7 +1,11 @@
 use std::error::Error;
-use std::sync::{Arc, Mutex, mpsc};
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::mpsc;
+use std::sync::{Arc, Mutex};
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::Duration;
 
+#[cfg(not(target_arch = "wasm32"))]
 use bytemuck::Pod;
 
 pub type GpuResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
@@ -16,6 +20,7 @@ pub struct GpuContext {
 }
 
 impl GpuContext {
+    #[cfg(not(target_arch = "wasm32"))]
     pub async fn request() -> GpuResult<Self> {
         let descriptor = wgpu::InstanceDescriptor::new_without_display_handle_from_env();
         let instance = wgpu::Instance::new(descriptor);
@@ -33,9 +38,13 @@ impl GpuContext {
                 compatible_surface: surface,
                 ..Default::default()
             })
-            .await?;
+            .await
+            .map_err(|error| format!("adapter: {error}"))?;
         let limits = wgpu::Limits::default();
+        #[cfg(not(target_arch = "wasm32"))]
         let features = adapter.features() & wgpu::Features::TIMESTAMP_QUERY;
+        #[cfg(target_arch = "wasm32")]
+        let features = wgpu::Features::empty();
         let adapter_limits = adapter.limits();
         // Core WebGPU limits keep the shared compute pipeline portable. Report
         // adapter maxima separately from the limits enabled on this device.
@@ -46,7 +55,8 @@ impl GpuContext {
                 required_features: features,
                 ..Default::default()
             })
-            .await?;
+            .await
+            .map_err(|error| format!("device: {error}"))?;
 
         let failure = Arc::new(Mutex::new(None));
         let uncaptured = failure.clone();
@@ -98,6 +108,7 @@ impl GpuContext {
         Ok(())
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn staging(&self, label: &str, bytes: u64) -> GpuResult<wgpu::Buffer> {
         if bytes == 0
             || bytes > self.device.limits().max_buffer_size
@@ -113,6 +124,7 @@ impl GpuContext {
         }))
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn read<T: Pod>(
         &self,
         staging: &wgpu::Buffer,

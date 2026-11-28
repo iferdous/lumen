@@ -4,7 +4,7 @@ use crate::bvh::FlatBvh;
 use crate::camera::Camera;
 use crate::integrator::Technique;
 use crate::math::Vec3;
-use crate::render::{RenderSettings, View};
+use crate::render_settings::{RenderSettings, View};
 use crate::scene::{Environment, Geometry, Material, Scene};
 
 use super::GpuResult;

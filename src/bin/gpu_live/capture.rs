@@ -3,8 +3,9 @@ use std::path::PathBuf;
 use lumen::gpu::{GpuContext, GpuResult};
 use serde_json::{Value, json};
 
-use super::input::Pose;
-use super::measure::{MotionPath, write_json};
+use super::measure::write_json;
+use lumen::camera::CameraPose as Pose;
+use lumen::motion::MotionPath;
 
 const MOVING_FRAMES: u32 = 60;
 const TOTAL_FRAMES: u32 = 180;

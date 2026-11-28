@@ -4,58 +4,11 @@ use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
 use lumen::gpu::{GpuContext, GpuResult};
-use lumen::math::Vec3;
+use lumen::motion::{MotionPath, PATHS};
 use serde_json::{Value, json};
 
-use super::input::{Pose, UP};
-
-const PATHS: &str = include_str!("../../../benchmarks/paths/native-v1.json");
 const QUERY_BYTES: u64 = 16;
 const QUERY_SLOTS: usize = 2;
-
-pub struct MotionPath {
-    cycle: f32,
-    translation: Vec3,
-    yaw: f32,
-    pitch: f32,
-}
-
-impl MotionPath {
-    pub fn load(scene: &str) -> GpuResult<Self> {
-        let source: Value = serde_json::from_str(PATHS)?;
-        let setting = |key: &str| -> GpuResult<f32> {
-            let value = source[scene][key]
-                .as_f64()
-                .ok_or_else(|| format!("path missing {scene}.{key}"))?;
-            Ok(value as f32)
-        };
-        Ok(Self {
-            cycle: setting("cycle_seconds")?,
-            translation: Vec3::new(
-                setting("lateral_metres")?,
-                setting("vertical_metres")?,
-                setting("forward_metres")?,
-            ),
-            yaw: setting("yaw_degrees")?.to_radians(),
-            pitch: setting("pitch_degrees")?.to_radians(),
-        })
-    }
-
-    pub fn pose(&self, start: Pose, seconds: f32) -> Pose {
-        let turn = seconds / self.cycle * std::f32::consts::TAU;
-        let forward = start.horizontal();
-        let right = forward.cross(UP);
-        let offset = right * (self.translation.x * turn.sin())
-            + UP * (self.translation.y * (2.0 * turn).sin())
-            + forward * (self.translation.z * (1.0 - turn.cos()) * 0.5);
-        Pose {
-            eye: start.eye + offset,
-            yaw: start.yaw + self.yaw * turn.sin(),
-            pitch: start.pitch + self.pitch * (2.0 * turn).sin(),
-            ..start
-        }
-    }
-}
 
 struct TimingSlot {
     query: wgpu::QuerySet,
@@ -295,6 +248,8 @@ fn percentiles(numbers: &[f64]) -> Option<(f64, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lumen::camera::CameraPose as Pose;
+    use lumen::math::Vec3;
 
     #[test]
     fn camera_paths_are_periodic_with_nonzero_motion() -> GpuResult<()> {

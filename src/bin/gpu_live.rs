@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 
 use clap::{Parser, ValueEnum};
 use lumen::assets::{SPONZA_OBJ, load_sponza};
-use lumen::camera::Camera;
+use lumen::camera::{Camera, CameraPose as Pose};
 use lumen::gpu::{GpuConfig, GpuContext, GpuResult, LiveRenderer};
 use lumen::integrator::Technique;
 use lumen::render::{RenderSettings, View};
@@ -31,7 +31,7 @@ use winit::window::{Window, WindowId};
 
 use capture::Capture;
 use exercise::Exercise;
-use input::{Input, Pose};
+use input::Input;
 use measure::Benchmark;
 use surface::{Frame, Presentation};
 

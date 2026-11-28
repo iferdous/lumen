@@ -8,26 +8,13 @@ use image::ImageEncoder;
 use rayon::prelude::*;
 
 use crate::camera::Camera;
-use crate::integrator::{self, PathEvent, RayKind, Technique};
+use crate::integrator::{self, PathEvent, RayKind};
 use crate::math::Vec3;
+pub use crate::render_settings::{RenderSettings, View};
 use crate::sampling::SampleRng;
 use crate::scene::Scene;
 
 type RenderResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
-pub enum View {
-    Beauty,
-    DirectOnly,
-    Normals,
-    PrimitiveId,
-}
-
-impl View {
-    pub(crate) fn traces_lighting(self) -> bool {
-        matches!(self, Self::Beauty | Self::DirectOnly)
-    }
-}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum ImageFormat {
@@ -52,35 +39,6 @@ impl ImageFormat {
             "pfm" => Some(Self::Pfm),
             _ => None,
         }
-    }
-}
-
-#[derive(Clone, Copy, Debug)]
-pub struct RenderSettings {
-    pub width: u32,
-    pub height: u32,
-    pub spp: u32,
-    pub seed: u32,
-    pub bounce_cap: u32,
-    pub technique: Technique,
-    pub view: View,
-    pub count_rays: bool,
-}
-
-impl RenderSettings {
-    pub fn aspect(self) -> f32 {
-        self.width as f32 / self.height as f32
-    }
-
-    pub(crate) fn pixels(self) -> RenderResult<usize> {
-        if self.width == 0 || self.height == 0 || self.spp == 0 {
-            return Err("width, height and spp must all be positive".into());
-        }
-        let count = self
-            .width
-            .checked_mul(self.height)
-            .ok_or("too many pixels for 32-bit sample IDs")?;
-        Ok(count as usize)
     }
 }
 

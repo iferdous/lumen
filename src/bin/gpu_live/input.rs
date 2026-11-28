@@ -1,54 +1,6 @@
-use lumen::camera::Camera;
-use lumen::gpu::GpuResult;
+use lumen::camera::CameraPose as Pose;
 use lumen::math::Vec3;
 use winit::keyboard::KeyCode;
-
-pub const UP: Vec3 = Vec3::new(0.0, 1.0, 0.0);
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Pose {
-    pub eye: Vec3,
-    pub yaw: f32,
-    pub pitch: f32,
-    pub fov: f32,
-}
-
-impl Pose {
-    pub fn from_camera(camera: Camera) -> Self {
-        let forward = camera.forward();
-        Self {
-            eye: camera.origin(),
-            yaw: forward.x.atan2(-forward.z),
-            pitch: forward.y.clamp(-1.0, 1.0).asin(),
-            fov: camera.vertical_fov_degrees(),
-        }
-    }
-
-    pub fn camera(self, [width, height]: [u32; 2]) -> GpuResult<Camera> {
-        let ground = self.horizontal();
-        let forward = ground * self.pitch.cos() + UP * self.pitch.sin();
-        Ok(Camera::look_at(
-            self.eye,
-            self.eye + forward,
-            UP,
-            self.fov,
-            width as f32 / height as f32,
-        )?)
-    }
-
-    pub fn horizontal(self) -> Vec3 {
-        Vec3::new(self.yaw.sin(), 0.0, -self.yaw.cos())
-    }
-
-    pub fn look(&mut self, dx: f64, dy: f64) {
-        self.yaw = (self.yaw + dx as f32 * 0.004).rem_euclid(std::f32::consts::TAU);
-        self.pitch = (self.pitch - dy as f32 * 0.004).clamp(-1.553_343, 1.553_343);
-    }
-
-    pub fn zoom(&mut self, degrees: f32) {
-        self.fov = (self.fov + degrees).clamp(20.0, 100.0);
-    }
-}
 
 #[derive(Default)]
 pub struct Input {
@@ -76,19 +28,15 @@ impl Input {
     }
 
     pub fn advance(&self, pose: &mut Pose, speed: f32, seconds: f32) {
-        let forward = pose.horizontal();
-        let right = forward.cross(UP);
         let axis = |i: usize| f32::from(self.keys[i]) - f32::from(self.keys[i + 1]);
-        let direction = forward * axis(0) + right * axis(2) + UP * axis(4);
-        if let Some(unit) = direction.try_unit() {
-            pose.eye += unit * (speed * seconds.clamp(0.0, 0.15));
-        }
+        pose.advance(Vec3::new(axis(2), axis(4), axis(0)), speed, seconds);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lumen::gpu::GpuResult;
 
     fn pose() -> Pose {
         Pose {

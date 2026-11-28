@@ -1,6 +1,6 @@
 use wgpu::util::DeviceExt;
 
-use crate::render::View;
+use crate::render_settings::View;
 
 use super::{GpuContext, GpuResult};
 
@@ -141,7 +141,7 @@ impl DisplayPass {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
     use crate::gpu::tracer::storage;

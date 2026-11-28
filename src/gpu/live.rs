@@ -1,6 +1,6 @@
 use crate::camera::Camera;
 use crate::integrator::Technique;
-use crate::render::{RenderSettings, View};
+use crate::render_settings::{RenderSettings, View};
 use crate::scene::Scene;
 
 use super::{DisplayPass, GpuConfig, GpuContext, GpuResult, GpuTracer};
@@ -237,7 +237,7 @@ fn fit(source: [u32; 2], surface: [u32; 2]) -> [f32; 4] {
     [(width - w) * 0.5, (height - h) * 0.5, w, h]
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
     use crate::math::Vec3;

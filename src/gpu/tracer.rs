@@ -1,3 +1,4 @@
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{Duration, Instant};
 
 use bytemuck::Pod;
@@ -5,8 +6,11 @@ use wgpu::util::DeviceExt;
 
 use crate::bvh::{BuildMethod, Bvh, STACK_CAPACITY};
 use crate::camera::Camera;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::math::Vec3;
-use crate::render::{Frame, RenderSettings};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::render::Frame;
+use crate::render_settings::RenderSettings;
 use crate::scene::Scene;
 
 use super::abi::{PackedMaterial, Params, pack_spheres};
@@ -20,8 +24,10 @@ pub(super) const TRACE_WGSL: &str = concat!(
 const ACCUMULATE_WGSL: &str = include_str!("../../shaders/accumulate.wgsl");
 const PIXEL_STRIDE: u64 = 16;
 const DIAGNOSTIC_BYTES: u64 = 4;
+#[cfg(not(target_arch = "wasm32"))]
 const TIMESTAMP_BYTES: u64 = 16;
 const MAX_EXACT_COUNT: u32 = 1 << 24;
+#[cfg(not(target_arch = "wasm32"))]
 const PASSES_PER_SUBMISSION: u32 = 4;
 
 #[derive(Clone, Copy, Debug)]
@@ -41,6 +47,7 @@ impl Default for GpuConfig {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub struct OfflineResult {
     pub frame: Frame,
     /// First batch encoding through mapped readback, including the host copy.
@@ -260,6 +267,7 @@ impl GpuTracer {
         encoder.clear_buffer(&self.diagnostics, 0, None);
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn render_offline(&self, context: &GpuContext) -> GpuResult<OfflineResult> {
         let setup = Instant::now();
         let image_bytes = self.accumulation.size();
@@ -455,6 +463,7 @@ fn stack_capacity(bound: usize) -> GpuResult<usize> {
     Ok(bound.max(8).next_power_of_two())
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub(super) fn check_diagnostics(flags: u32) -> GpuResult<()> {
     if flags != 0 {
         return Err(
@@ -558,6 +567,6 @@ pub(super) fn compute_pipeline(
     Ok(pipeline)
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 #[path = "probes.rs"]
 mod probes;
