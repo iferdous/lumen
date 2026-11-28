@@ -11,6 +11,7 @@ mod surface;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use clap::{Parser, ValueEnum};
@@ -33,6 +34,54 @@ use exercise::Exercise;
 use input::{Input, Pose};
 use measure::Benchmark;
 use surface::{Frame, Presentation};
+
+const MAX_FRAMES_IN_FLIGHT: u64 = 2;
+const COMPLETION_RETRY: Duration = Duration::from_millis(2);
+
+struct FrameQueue {
+    submitted: u64,
+    completed: Arc<AtomicU64>,
+    observed: u64,
+    last_progress: Instant,
+}
+
+impl FrameQueue {
+    fn new() -> Self {
+        Self {
+            submitted: 0,
+            completed: Arc::new(AtomicU64::new(0)),
+            observed: 0,
+            last_progress: Instant::now(),
+        }
+    }
+
+    fn track(&mut self, queue: &wgpu::Queue) {
+        if self.submitted == self.observed {
+            self.last_progress = Instant::now();
+        }
+        self.submitted += 1;
+        let index = self.submitted;
+        let completed = self.completed.clone();
+        queue.on_submitted_work_done(move || {
+            completed.fetch_max(index, Ordering::Relaxed);
+        });
+    }
+
+    fn pending(&mut self, context: &GpuContext) -> GpuResult<u64> {
+        context.device.poll(wgpu::PollType::Poll)?;
+        context.check_failure()?;
+        let completed = self.completed.load(Ordering::Relaxed);
+        if completed != self.observed {
+            self.observed = completed;
+            self.last_progress = Instant::now();
+        }
+        let pending = self.submitted - completed;
+        if pending > 0 && self.last_progress.elapsed() > Duration::from_secs(10) {
+            return Err("Metal/GPU queue stopped completing live frames for ten seconds".into());
+        }
+        Ok(pending)
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 enum SceneId {
@@ -120,6 +169,7 @@ struct App {
     active: Option<Viewer>,
     error: Option<String>,
     exercise: Option<Exercise>,
+    closing: bool,
 }
 
 struct Viewer {
@@ -145,6 +195,7 @@ struct Viewer {
     last_title: Option<Instant>,
     benchmark: Option<Benchmark>,
     capture: Option<Capture>,
+    frame_queue: FrameQueue,
     initial_surface: [u32; 2],
     initial_scale: f64,
     initial_refresh: Option<u32>,
@@ -259,6 +310,7 @@ impl Viewer {
             last_title: None,
             benchmark,
             capture,
+            frame_queue: FrameQueue::new(),
             initial_surface,
             initial_scale,
             initial_refresh,
@@ -367,6 +419,9 @@ impl Viewer {
             KeyCode::Digit2 => self.try_scene(SceneId::Sponza, &args.obj)?,
             _ => return Ok(()),
         }
+        if self.renderer.samples() == 0 {
+            self.last_title = None;
+        }
         self.needs_present = true;
         Ok(())
     }
@@ -399,13 +454,16 @@ impl Viewer {
 
     fn draw(&mut self, args: &Args) -> GpuResult<bool> {
         let now = Instant::now();
-        self.context.device.poll(wgpu::PollType::Poll)?;
-        self.context.check_failure()?;
+        let pending = self.frame_queue.pending(&self.context)?;
         if self
             .benchmark
             .as_ref()
             .is_some_and(|bench| bench.complete(now))
         {
+            if pending > 0 {
+                self.retry_at = Some(now + COMPLETION_RETRY);
+                return Ok(false);
+            }
             let metadata = self.metadata(args)?;
             self.benchmark
                 .as_mut()
@@ -421,6 +479,10 @@ impl Viewer {
             return Ok(false);
         }
         if self.retry_at.is_some_and(|at| at > now) {
+            return Ok(false);
+        }
+        if pending >= MAX_FRAMES_IN_FLIGHT {
+            self.retry_at = Some(now + COMPLETION_RETRY);
             return Ok(false);
         }
         if self.scripted()
@@ -491,6 +553,7 @@ impl Viewer {
         if let Some(bench) = &mut self.benchmark {
             bench.presented(end, now, slot);
         }
+        self.frame_queue.track(&self.context.queue);
         if let Some(capture) = &mut self.capture {
             capture.save(
                 &self.context,
@@ -550,6 +613,7 @@ impl Viewer {
             "present_mode": format!("{:?}", self.surface.mode()),
             "surface_format": format!("{:?}", self.surface.format()),
             "present_latency_requested": 2, "requested_uncapped": true,
+            "max_frames_in_flight": MAX_FRAMES_IN_FLIGHT,
             "adapter": self.context.adapter.name, "backend": format!("{:?}", self.context.adapter.backend),
             "seed": args.seed, "bounce_cap": args.bounces, "integrator": "nee",
             "spp_per_moving_frame": 1, "workgroup_size": args.workgroup,
@@ -560,6 +624,7 @@ impl Viewer {
 
 impl App {
     fn fail(&mut self, event_loop: &ActiveEventLoop, error: impl std::fmt::Display) {
+        eprintln!("Lumen: {error}");
         self.error = Some(error.to_string());
         event_loop.exit();
     }
@@ -593,14 +658,17 @@ impl ApplicationHandler for App {
         if viewer.window.id() != window {
             return;
         }
+        if self.closing {
+            return;
+        }
         let result = match event {
             WindowEvent::CloseRequested => {
-                el.exit();
+                self.closing = true;
                 Ok(())
             }
             WindowEvent::RedrawRequested => viewer.draw(&self.args).map(|finished| {
                 if finished {
-                    el.exit();
+                    self.closing = true;
                 }
             }),
             WindowEvent::Resized(size) => viewer.resize(size),
@@ -624,7 +692,7 @@ impl ApplicationHandler for App {
             } => {
                 if let PhysicalKey::Code(key) = event.physical_key {
                     if key == KeyCode::Escape && event.state == ElementState::Pressed {
-                        el.exit();
+                        self.closing = true;
                         Ok(())
                     } else if !viewer.scripted() {
                         viewer.key(key, event.state, event.repeat, &self.args)
@@ -670,10 +738,21 @@ impl ApplicationHandler for App {
         let Some(viewer) = &mut self.active else {
             return;
         };
+        if self.closing {
+            match viewer.frame_queue.pending(&viewer.context) {
+                Ok(0) => el.exit(),
+                Ok(_) => {
+                    el.set_control_flow(ControlFlow::WaitUntil(Instant::now() + COMPLETION_RETRY))
+                }
+                Err(error) => self.fail(el, error),
+            }
+            return;
+        }
         if let Some(exercise) = &mut self.exercise {
             match exercise.update(viewer, &self.args) {
                 Ok(true) => {
-                    el.exit();
+                    self.closing = true;
+                    el.set_control_flow(ControlFlow::Poll);
                     return;
                 }
                 Ok(false) => {}
@@ -723,10 +802,12 @@ fn main() -> GpuResult<()> {
         active: None,
         error: None,
         exercise: None,
+        closing: false,
     };
     el.run_app(&mut app)?;
-    if let Some(error) = app.error {
-        return Err(error.into());
+    if app.error.is_some() {
+        // A failed device can block its driver while dropping a native queue.
+        std::process::exit(1);
     }
     Ok(())
 }

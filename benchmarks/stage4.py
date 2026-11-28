@@ -31,20 +31,24 @@ def write(path, contents):
     path.write_text(json.dumps(contents, indent=2, allow_nan=False) + "\n")
 
 
-def trial(output, profile, index, camera_path):
+def trial(output, profile, index, camera_path, attempt=1):
     label, scene, width, height, _ = profile
-    log = output / f"{label}-{index}.log"
-    report = output / f"{label}-{index}.json"
+    name = f"{label}-{index}" if attempt == 1 else f"{label}-{index}-retry"
+    log = output / f"{name}.log"
+    report = output / f"{name}.json"
     argv = [
         str(ROOT / "target/release/gpu-live"),
         "--scene", scene, "--width", str(width), "--height", str(height),
         "--bounces", "3", "--seed", "42", "--workgroup", "8", "--benchmark", str(report),
         "--warmup", str(WARMUP_SECONDS), "--seconds", str(MEASUREMENT_SECONDS),
     ]
-    print(f"{label} trial {index}, {WARMUP_SECONDS} s warm-up and {MEASUREMENT_SECONDS} s motion", flush=True)
+    print(f"{name}, {WARMUP_SECONDS} s warm-up and {MEASUREMENT_SECONDS} s motion", flush=True)
     before = power_snapshot()
     with log.open("w") as stream:
-        result = subprocess.run(argv, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT, check=False)
+        result = subprocess.run(
+            argv, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT, check=False,
+            timeout=WARMUP_SECONDS + MEASUREMENT_SECONDS + 45,
+        )
     if result.returncode:
         raise RuntimeError(f"{label} exited {result.returncode}. See {log}")
     raw = json.loads(report.read_text())
@@ -52,6 +56,7 @@ def trial(output, profile, index, camera_path):
         "scene": scene, "internal_extent": [width, height], "spp_per_moving_frame": 1,
         "bounce_cap": 3, "profile": "release", "warmup_seconds": WARMUP_SECONDS,
         "measurement_seconds": MEASUREMENT_SECONDS, "camera_path": camera_path,
+        "max_frames_in_flight": 2,
     }
     for name, value in expected.items():
         if raw[name] != value:
@@ -63,8 +68,11 @@ def trial(output, profile, index, camera_path):
         raise RuntimeError(f"{report}: frame timestamps are missing or out of order")
     if abs(median(intervals) - raw["median_ms"]) > 1e-8:
         raise RuntimeError(f"{report}: inconsistent median")
-    if frames[-1][0] < (MEASUREMENT_SECONDS - 1) * 1000:
-        raise RuntimeError(f"{report}: the viewer stopped submitting before the path ended")
+    raw["window_interrupted"] = (
+        frames[-1][0] < (MEASUREMENT_SECONDS - 1) * 1000
+        or any(t >= WARMUP_SECONDS and reason in ("window hidden", "occluded")
+               for t, reason in skipped)
+    )
     refresh = raw["display_refresh_millihertz"]
     period = 1e6 / refresh if refresh else None
     raw["near_refresh_period"] = period is not None and abs(raw["median_ms"] / period - 1) < 0.02
@@ -108,7 +116,10 @@ def main():
         },
         "sponza_asset_id": asset["asset_id"],
         "sponza_asset_sha256": asset["files"],
-        "workloads": {p[0]: {"target_median_ms": p[-1], "trials": []} for p in PROFILES},
+        "workloads": {
+            p[0]: {"target_median_ms": p[-1], "trials": [], "interrupted_attempts": []}
+            for p in PROFILES
+        },
     }
     if sys.platform == "darwin":
         results["host"].update({
@@ -124,7 +135,13 @@ def main():
         for profile in PROFILES[start:] + PROFILES[:start]:
             summary = results["workloads"][profile[0]]
             trials = summary["trials"]
-            trials.append(trial(output, profile, i + 1, scene_path))
+            run = trial(output, profile, i + 1, scene_path)
+            if run["window_interrupted"]:
+                summary["interrupted_attempts"].append(run)
+                write(report, results)
+                print("Window visibility changed during measurement. Repeating once.", flush=True)
+                run = trial(output, profile, i + 1, scene_path, attempt=2)
+            trials.append(run)
             times = [entry["median_ms"] for entry in trials]
             summary["median_of_medians_ms"] = median(times)
             summary["fps_from_median"] = 1000 / summary["median_of_medians_ms"]

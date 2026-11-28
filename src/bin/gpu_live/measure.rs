@@ -1,3 +1,4 @@
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
@@ -228,10 +229,6 @@ impl Benchmark {
     }
 
     pub fn finish(&mut self, context: &GpuContext, mut metadata: Value) -> GpuResult<()> {
-        context.device.poll(wgpu::PollType::Wait {
-            submission_index: None,
-            timeout: Some(Duration::from_secs(10)),
-        })?;
         context.check_failure()?;
         self.collect(context)?;
         if self.raw.len() < 2 {
@@ -276,7 +273,10 @@ pub fn write_json(path: &Path, data: &Value) -> GpuResult<()> {
         std::fs::create_dir_all(parent)?;
     }
     let file = std::fs::File::create(path)?;
-    serde_json::to_writer_pretty(std::io::BufWriter::new(file), data)?;
+    let mut writer = std::io::BufWriter::new(file);
+    serde_json::to_writer_pretty(&mut writer, data)?;
+    writer.write_all(b"\n")?;
+    writer.flush()?;
     Ok(())
 }
 
