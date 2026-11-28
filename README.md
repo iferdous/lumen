@@ -11,6 +11,10 @@ it renders the full McGuire Sponza scene. Cornell is available without external 
 
 ![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
 
+Lumen rendered this image from its procedural interpretation of the Cornell Box. The benchmark
+scene originated with Cornell University’s Program of Computer Graphics.
+[Cornell Box history](https://bowers.cornell.edu/cornell-box)
+
 ## Run the GPU offline renderer
 
 Run from the SSK checkout. Set the cache environment shown in the CPU instructions below to
