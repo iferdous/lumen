@@ -63,6 +63,10 @@ mod browser {
             self.renderer.samples()
         }
 
+        pub fn needs_sample(&self) -> bool {
+            self.renderer.needs_sample()
+        }
+
         pub fn completed(&self) -> u32 {
             self.completed.load(Ordering::Relaxed)
         }

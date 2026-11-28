@@ -32,12 +32,12 @@ const stillVisible = async page => {
   assert(!(await page.locator("#canvas").isVisible()));
 };
 const begin = async page => {
-  await button(page, "Start WebGPU").click();
+  await button(page, "Start viewer").click();
   await state(page, "live");
   assert(!(await page.locator("#still").isVisible()));
 };
 const restore = async page => {
-  await button(page, "Retry WebGPU").click();
+  await button(page, "Retry viewer").click();
   await state(page, "live");
   assert(await page.locator("#canvas").isVisible());
 };
@@ -57,11 +57,16 @@ async function failCheck(browser, category, init, screenshot) {
   return inPage(browser, async (page, _, url) => {
     await page.goto(url);
     await stillVisible(page);
-    await button(page, "Start WebGPU").click();
+    await button(page, "Start viewer").click();
     await state(page, "error", category);
     await stillVisible(page);
-    assert(await button(page, "Reset camera").isDisabled());
-    assert(await button(page, "Retry WebGPU").isEnabled());
+    assert(!(await button(page, "Reset camera").isVisible()));
+    if (["secure", "unavailable", "limits"].includes(category)) {
+      assert(!(await button(page, "Retry viewer").isVisible()));
+      assert.equal(await page.evaluate(() => document.activeElement.id), "status");
+    } else {
+      assert(await button(page, "Retry viewer").isEnabled());
+    }
     if (screenshot) await shot(page, screenshot);
     return page.locator("#status").textContent();
   }, init);
@@ -73,7 +78,7 @@ async function verify(browser, fallbackOnly) {
     await page.goto(url);
     await stillVisible(page);
     assert(await page.getByRole("heading", { name: "Cornell Box", exact: true }).isVisible());
-    assert(await button(page, "Start WebGPU").isDisabled());
+    assert(!(await button(page, "Start viewer").isVisible()));
     return true;
   }, undefined, address, { javaScriptEnabled: false });
   checks.noWebGPU = await failCheck(browser, "unavailable", () => {
@@ -109,7 +114,7 @@ async function verify(browser, fallbackOnly) {
     await page.route("**/lumen-web_bg.wasm**", route => route.abort());
     await page.goto(url);
     await stillVisible(page);
-    await button(page, "Start WebGPU").click();
+    await button(page, "Start viewer").click();
     await state(page, "error", "wasm");
     await stillVisible(page);
     await page.unroute("**/lumen-web_bg.wasm**");
@@ -122,6 +127,7 @@ async function verify(browser, fallbackOnly) {
     await page.evaluate(() => window.testDevice.destroy());
     await state(page, "error", "lost");
     await stillVisible(page);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "start");
     await shot(page, "device-lost.png");
     await restore(page);
     return "Destroying the real device restored the still. Retry created a new device.";
@@ -140,13 +146,17 @@ async function verify(browser, fallbackOnly) {
     await page.goto(url, { waitUntil: "load" });
     await stillVisible(page);
     assert(!requested.some(url => url.includes("/renderer/")), "WASM loaded before opt-in");
+    assert(!(await page.locator("#settings").isVisible()));
+    await shot(page, "desktop-still.png");
     const canvas = page.locator("#canvas");
     await begin(page);
     await sampleIs(page, "resolution", "600 × 450");
     assert(await page.evaluate(() => document.activeElement.id === "canvas"));
     await page.keyboard.press("Space");
     await sampleIs(page, "samples", "1");
-    assert.equal(await button(page, "Normals").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#normals").getAttribute("aria-pressed"), "true");
+    await sampleIs(page, "render-state", "Surface normals");
+    assert(!(await page.locator("#refine-help").isVisible()));
     const pixels = async () => hash(await canvas.screenshot({
       scale: "css", style: "canvas { outline: none !important; }",
     }));
@@ -163,6 +173,14 @@ async function verify(browser, fallbackOnly) {
     await page.waitForTimeout(150);
     const resetPose = await pixels();
     await canvas.focus();
+    await page.keyboard.down("ArrowRight");
+    await page.waitForTimeout(150);
+    await page.keyboard.up("ArrowRight");
+    await page.waitForTimeout(100);
+    assert.notEqual(await pixels(), resetPose, "Arrow key did not rotate the camera");
+    await page.keyboard.press("r");
+    await page.waitForTimeout(100);
+    assert.equal(await pixels(), resetPose);
     await page.keyboard.down("w");
     await page.waitForTimeout(260);
     await page.keyboard.up("w");
@@ -179,15 +197,25 @@ async function verify(browser, fallbackOnly) {
     await canvas.focus();
     await page.keyboard.press("Space");
     await page.waitForFunction(() => Number(document.querySelector("#samples").textContent) >= 2);
+    await page.keyboard.down("w");
+    await sampleIs(page, "render-state", "Moving");
+    await page.keyboard.up("w");
+    await sampleIs(page, "render-state", "Refining");
+    assert(await page.locator("#refine-help").isVisible());
+    await page.locator("#settings > summary").click();
     const select = page.locator("#scale");
     for (const [value, extent] of [["0.5", "400 × 300"], ["1", "800 × 600"], ["0.75", "600 × 450"]]) {
       await select.selectOption(value);
       await sampleIs(page, "resolution", extent);
     }
-    await page.waitForFunction(() => Number(document.querySelector("#samples").textContent) >= 64);
+    await sampleIs(page, "render-state", "Settled");
+    await sampleIs(page, "samples", "128");
+    await sampleIs(page, "interval", "—");
+    await shot(page, "desktop-settings.png");
+    await page.locator("#settings > summary").click();
     await shot(page, "live.png");
     await page.setViewportSize({ width: 390, height: 844 });
-    await sampleIs(page, "resolution", "544 × 408");
+    await sampleIs(page, "resolution", "536 × 402");
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.waitForFunction(() => Number(document.querySelector("#samples").textContent) >= 16);
     await shot(page, "mobile-layout.png");
@@ -197,8 +225,44 @@ async function verify(browser, fallbackOnly) {
     await stillVisible(page);
     await begin(page);
     assert.deepEqual(issues, []);
-    return "Lazy load, focus, mouse, WASD, reset, normals, three film scales, resize, stop and project subpath reload.";
+    return "Lazy load, focus, drag, arrows, WASD, reset, normals, render phases, scales, resize, stop, and subpath reload.";
   });
+  checks.touch = await inPage(browser, async (page, context, url) => {
+    await page.goto(url);
+    await stillVisible(page);
+    const start = await button(page, "Start viewer").boundingBox();
+    assert(start.y + start.height <= 667, "Start is below the phone’s first screen");
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await shot(page, "mobile-still.png");
+    await begin(page);
+    await page.waitForFunction(() => Number(document.querySelector("#samples").textContent) >= 16);
+    await shot(page, "mobile-live.png");
+    await page.locator("#settings > summary").tap();
+    await button(page, "Surface normals").tap();
+    await page.locator("#settings > summary").tap();
+    await sampleIs(page, "render-state", "Surface normals");
+    await page.locator("#touch-movement > summary").tap();
+    const canvas = page.locator("#canvas");
+    const pixels = async () => hash(await canvas.screenshot({
+      scale: "css", style: "canvas { outline: none !important; }",
+    }));
+    const still = await pixels();
+    await button(page, "Forward").tap();
+    await page.waitForTimeout(150);
+    assert.notEqual(await pixels(), still, "Touch movement did not translate the camera");
+    const moved = await pixels();
+    const view = await canvas.boundingBox();
+    const touch = await context.newCDPSession(page);
+    const from = { x: Math.round(view.x + view.width / 2), y: Math.round(view.y + view.height / 2) };
+    const to = { x: from.x + 40, y: from.y + 10 };
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [to] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForTimeout(150);
+    assert.notEqual(await pixels(), moved, "Touch drag did not rotate the camera");
+    await shot(page, "mobile-movement.png");
+    return "First-fold Start, touch drag rotation, on-screen translation, and no horizontal overflow.";
+  }, undefined, address, { viewport: { width: 390, height: 667 }, isMobile: true, hasTouch: true });
   return checks;
 }
 
@@ -288,7 +352,7 @@ async function explore() {
         await page.goto(url, { waitUntil: "load" });
         await stillVisible(page);
         const gpu = await page.evaluate(() => Boolean(navigator.gpu));
-        await button(page, "Start WebGPU").click();
+        await button(page, "Start viewer").click();
         await page.waitForFunction(() => ["error", "live"].includes(document.querySelector("#status").dataset.state), null, { timeout: 18000 });
         const outcome = await page.locator("#status").getAttribute("data-state");
         if (outcome === "error") await stillVisible(page);

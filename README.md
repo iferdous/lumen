@@ -27,9 +27,11 @@ trunk build --release --locked --public-url /lumen/ --dist out/stage-5/serve/lum
 python3 -m http.server 8765 --bind 127.0.0.1 --directory out/stage-5/serve
 ```
 
-Open [the local demo](http://127.0.0.1:8765/lumen/) and select **Start WebGPU**. Drag to look,
-use WASD and Q/E with the canvas focused, and press Space for normals. The viewer starts at
-75% film scale and accumulates up to 128 samples per pixel while the camera is still.
+Open [the local demo](http://127.0.0.1:8765/lumen/) and select **Start viewer**. Drag or use the
+arrow keys to look around. With the image focused, use WASD and Q/E to move, Space to toggle
+surface normals, and R to reset. On touchscreens, drag to look and open **Move camera** to
+change position. **Render settings** holds scale, surface normals, and diagnostics. The
+viewer starts at 75% film scale and accumulates up to 128 samples per pixel while the camera is still.
 GitHub Actions builds the bundle on each push. Public deployment has a separate workflow
 input. [Stage 5 verification and publication](06-stage-5-web-demo.md#implementation-and-verification)
 
@@ -43,8 +45,8 @@ frame interval was **16.70 ms** in all three trials. The per-run p95 ranged from
 On unthrottled localhost with the browser HTTP cache disabled, the initial page transferred
 **191 KiB**. Starting WebGPU brought the total to **501 KiB**. Click to the first completed
 GPU frame took **126–160 ms** across the three cold page contexts.
-[Run manifest](benchmarks/results/stage-5-m3.json) · [Live viewer](benchmarks/results/lumen-web-live.png) ·
-[Static fallback](benchmarks/results/lumen-web-fallback.png)
+[Run manifest](benchmarks/results/stage-5-m3.json) · [Original live viewer](benchmarks/results/lumen-web-live.png) ·
+[Original static fallback](benchmarks/results/lumen-web-fallback.png)
 
 ## Run the native viewer
 

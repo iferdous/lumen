@@ -1,21 +1,25 @@
 const ui = Object.fromEntries(
-  ["viewport", "still", "canvas", "status", "start", "controls", "scale",
-    "reset", "normals", "resolution", "samples", "interval"].map(id => [id, document.getElementById(id)]),
+  ["viewport", "still", "canvas", "status", "start", "preview", "live-tools",
+    "render-state", "sample-readout", "refine-help", "touch-movement", "settings", "scale", "reset",
+    "normals", "adapter-name", "resolution", "samples", "interval"].map(id => [id, document.getElementById(id)]),
 );
 const benchmarkPage = new URLSearchParams(location.search).get("benchmark") === "1";
 const keys = new Map([["KeyW", 1], ["KeyS", 2], ["KeyA", 4], ["KeyD", 8], ["KeyQ", 16], ["KeyE", 32]]);
+const lookKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+const looking = new Set();
 const revision = new URL(import.meta.url).pathname.split("/").pop();
 const messages = {
-  secure: "WebGPU needs HTTPS or localhost. You can still view the static render.",
-  unavailable: "WebGPU is unavailable in this browser. The static render is still available.",
+  secure: "To explore the scene, open this page over HTTPS or on localhost.",
+  unavailable: "This browser can show the still render. For camera controls, open the page in a browser with WebGPU enabled.",
   wasm: "The viewer files could not load. Check the connection and retry.",
-  adapter: "This browser could not find a compatible GPU adapter.",
-  device: "The GPU device could not be created. Retry to reconnect.",
-  limits: "The GPU does not have the limits required for this render.",
-  pipeline: "The GPU could not compile or configure the renderer. The static render is available.",
-  lost: "The GPU connection was lost. Retry to resume the viewer.",
+  adapter: "The browser couldn’t find a compatible GPU. Retry, or check that hardware acceleration is enabled.",
+  device: "The viewer couldn’t connect to the GPU. Retry to reconnect.",
+  limits: "This GPU does not meet the viewer’s requirements. Try another device.",
+  pipeline: "The GPU couldn’t start the renderer. Retry, or try another browser.",
+  lost: "The GPU connection was lost. Retry to restart the viewer.",
   surface: "The canvas could not be presented. Retry to reconnect.",
 };
+const capabilityErrors = new Set(["secure", "unavailable", "limits"]);
 let engine;
 let bindings;
 let attempt = 0;
@@ -25,11 +29,14 @@ let benchmark;
 let resizePending = false;
 let dimensions;
 let pressed = 0;
+let tapMovement = 0;
 let pointer;
 let mouseX = 0;
 let mouseY = 0;
 let rafTime;
 let lastSubmit;
+let frameInterval;
+let moving = false;
 let updateAt = 0;
 let completedAt = 0;
 let lastCompleted = 0;
@@ -62,6 +69,8 @@ function replaceCanvas() {
 
 function clearInput() {
   pressed = 0;
+  looking.clear();
+  tapMovement = 0;
   if (pointer && ui.canvas.hasPointerCapture(pointer.id)) ui.canvas.releasePointerCapture(pointer.id);
   pointer = undefined;
   mouseX = 0;
@@ -79,16 +88,20 @@ function stop() {
   ui.still.hidden = false;
   ui.canvas.setAttribute("aria-hidden", "true");
   ui.canvas.tabIndex = -1;
-  ui.controls.disabled = true;
-  ui.resolution.textContent = "400 × 300";
-  ui.samples.textContent = "64";
-  ui.interval.textContent = "—";
+  ui.preview.hidden = false;
+  ui["live-tools"].hidden = true;
+  ui.settings.open = false;
+  ui["touch-movement"].open = false;
   ui.start.disabled = false;
-  ui.start.textContent = "Start WebGPU";
+  ui.start.textContent = "Start viewer";
+  delete ui.start.dataset.action;
   normals = false;
   ui.normals.setAttribute("aria-pressed", "false");
   rafTime = undefined;
   lastSubmit = undefined;
+  frameInterval = undefined;
+  moving = false;
+  updateAt = 0;
   lastCompleted = 0;
 }
 
@@ -100,9 +113,14 @@ function errorCategory(error) {
 }
 
 function fail(kind, detail) {
+  const focus = document.activeElement;
+  const restoreFocus = focus === ui.canvas || focus === ui.start
+    || focus === document.body || ui["live-tools"].contains(focus);
   stop();
   status("error", messages[kind], kind);
-  ui.start.textContent = "Retry WebGPU";
+  ui.start.hidden = capabilityErrors.has(kind);
+  ui.start.textContent = "Retry viewer";
+  if (restoreFocus) (ui.start.hidden ? ui.status : ui.start).focus({ preventScroll: true });
   if (detail) console.warn("Lumen", kind, String(detail));
 }
 
@@ -124,7 +142,8 @@ async function loadModule() {
 async function start() {
   if (engine) {
     stop();
-    status("static", "Static render. Start WebGPU to explore.");
+    status("static", "Viewer stopped. Showing the still render.");
+    ui.start.focus({ preventScroll: true });
     return;
   }
   if (!isSecureContext) return fail("secure");
@@ -133,14 +152,15 @@ async function start() {
   started = performance.now();
   firstFrameMs = undefined;
   ui.start.disabled = true;
-  status("loading", "Loading the viewer…");
+  ui.start.textContent = "Starting…";
+  status("loading", "Loading viewer files…");
   let module;
   try {
     module = await loadModule();
   } catch (error) {
     return fail("wasm", error);
   }
-  status("loading", "Connecting to the GPU…");
+  status("loading", "Connecting to the graphics device…");
   try {
     dimensions = screenSize();
     if (!dimensions) throw new Error("surface: empty viewport");
@@ -163,12 +183,16 @@ function reveal(now) {
   ui.still.hidden = true;
   ui.canvas.removeAttribute("aria-hidden");
   ui.canvas.tabIndex = 0;
-  ui.canvas.focus({ preventScroll: true });
-  ui.controls.disabled = false;
+  ui.preview.hidden = true;
+  ui["live-tools"].hidden = false;
   ui.start.disabled = false;
   ui.start.textContent = "Stop viewer";
-  const name = adapter.replace(/^unknown$/i, "").trim();
-  status("live", name ? `Live on ${name}` : "Live on WebGPU");
+  ui.start.dataset.action = "stop";
+  ui["adapter-name"].textContent = adapter.trim().replace(/^unknown$/i, "") || "—";
+  status("live", "Interactive viewer ready.");
+  if (document.activeElement === document.body || document.activeElement === ui.start) {
+    ui.canvas.focus({ preventScroll: true });
+  }
 }
 
 function resize(next) {
@@ -177,6 +201,22 @@ function resize(next) {
     engine.resize(next.width, next.height, next.filmWidth, next.filmHeight);
   }
   dimensions = next;
+}
+
+function updateReadout(now) {
+  const refining = engine.needs_sample();
+  const samples = engine.samples();
+  const activeMovement = moving && samples === 1;
+  const phase = normals ? "Surface normals" : activeMovement ? "Moving" : refining ? "Refining" : "Settled";
+  if (now < updateAt && ui["render-state"].textContent === phase) return;
+  ui["render-state"].textContent = phase;
+  ui["sample-readout"].hidden = normals;
+  ui["refine-help"].hidden = normals;
+  ui.samples.textContent = String(samples);
+  ui.resolution.textContent = `${dimensions.filmWidth} × ${dimensions.filmHeight}`;
+  const drawing = activeMovement || refining;
+  ui.interval.textContent = drawing && frameInterval !== undefined ? `${frameInterval.toFixed(1)} ms` : "—";
+  updateAt = now + 130;
 }
 
 function frame(now) {
@@ -194,28 +234,29 @@ function frame(now) {
     if (benchmark && elapsed >= benchmark.warmup + benchmark.seconds) {
       finishBenchmark();
     }
-    const movement = benchmark ? 0 : pressed;
+    const movement = benchmark ? 0 : pressed | tapMovement;
     const path = benchmark ? elapsed - benchmark.warmup : undefined;
-    if (engine.draw(dt, movement, mouseX, mouseY, path)) {
+    const turn = dt * 280;
+    const dx = mouseX + turn * (Number(looking.has("ArrowRight")) - Number(looking.has("ArrowLeft")));
+    const dy = mouseY + turn * (Number(looking.has("ArrowDown")) - Number(looking.has("ArrowUp")));
+    const submittedFrame = engine.draw(tapMovement ? Math.max(dt, 0.12) : dt, movement, dx, dy, path);
+    if (submittedFrame) {
       const submitted = performance.now();
+      moving = Boolean(movement || dx || dy || path !== undefined);
+      tapMovement = 0;
       mouseX = 0;
       mouseY = 0;
       if (benchmark && path >= 0) benchmark.frames.push([submitted - benchmark.start - 1000 * benchmark.warmup, engine.samples()]);
-      if (submitted >= updateAt) {
-        ui.resolution.textContent = `${dimensions.filmWidth} × ${dimensions.filmHeight}`;
-        ui.samples.textContent = String(engine.samples());
-        ui.interval.textContent = lastSubmit === undefined ? "—" : `${(submitted - lastSubmit).toFixed(1)} ms`;
-        updateAt = submitted + 130;
-      }
+      frameInterval = lastSubmit === undefined ? undefined : submitted - lastSubmit;
       lastSubmit = submitted;
     }
     const completed = engine.completed();
+    if (!submittedFrame && completed === lastCompleted && !engine.needs_sample()) lastSubmit = undefined;
     if (completed !== lastCompleted) {
       lastCompleted = completed;
       completedAt = performance.now();
-      ui.samples.textContent = String(engine.samples());
-      ui.resolution.textContent = `${dimensions.filmWidth} × ${dimensions.filmHeight}`;
       if (firstFrameMs === undefined) reveal(completedAt);
+      updateReadout(now);
     } else if (firstFrameMs === undefined && now - completedAt > 12000) {
       throw new Error("surface: no completed first frame");
     }
@@ -241,7 +282,7 @@ function toggleNormals(force = !normals) {
   ui.normals.setAttribute("aria-pressed", String(normals));
 }
 
-ui.start.disabled = false;
+ui.start.hidden = false;
 if (benchmarkPage) {
   ui.scale.value = "1";
   ui.scale.disabled = true;
@@ -250,6 +291,10 @@ ui.start.addEventListener("click", start);
 ui.scale.addEventListener("change", () => { resizePending = true; });
 ui.reset.addEventListener("click", reset);
 ui.normals.addEventListener("click", () => toggleNormals());
+ui["touch-movement"].addEventListener("click", event => {
+  const button = event.target.closest("button[data-move]");
+  if (button && engine && !benchmark) tapMovement |= Number(button.dataset.move);
+});
 new ResizeObserver(() => { resizePending = true; }).observe(ui.viewport);
 window.addEventListener("blur", clearInput);
 document.addEventListener("visibilitychange", () => {
@@ -267,16 +312,19 @@ ui.viewport.addEventListener("keydown", event => {
   if (keys.has(event.code)) {
     pressed |= keys.get(event.code);
     event.preventDefault();
+  } else if (lookKeys.has(event.code)) {
+    looking.add(event.code);
+    event.preventDefault();
   } else if (event.code === "Space" || event.code === "KeyR") {
     event.preventDefault();
     if (!event.repeat) (event.code === "Space" ? toggleNormals() : reset());
   }
 });
 ui.viewport.addEventListener("keyup", event => {
-  if (event.target === ui.canvas && keys.has(event.code)) {
-    pressed &= ~keys.get(event.code);
-    event.preventDefault();
-  }
+  if (event.target !== ui.canvas) return;
+  if (keys.has(event.code)) pressed &= ~keys.get(event.code);
+  else if (!looking.delete(event.code)) return;
+  event.preventDefault();
 });
 ui.viewport.addEventListener("focusout", clearInput);
 ui.viewport.addEventListener("pointerdown", event => {

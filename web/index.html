@@ -17,61 +17,72 @@
 <body>
   <div class="shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Lumen home"><span class="brand-mark" aria-hidden="true"></span>Lumen</a>
+      <a class="brand" href="./">Lumen</a>
       <a class="source" href="https://github.com/iferdous/lumen">Source code</a>
     </header>
     <main>
-      <div class="intro">
-        <h1>Cornell Box</h1>
-        <p>See how a single ceiling light casts shadows and bounces colour off the walls. Move the camera, then hold still to let the image clear.</p>
-      </div>
-      <div class="workspace">
-        <figure class="image-panel">
-          <div id="viewport" class="viewport">
-            <img id="still" src="./cornell-stage-3.png" width="400" height="300"
-                 alt="Path-traced Cornell Box with a ceiling light, red and green walls, and two blocks.">
-            <canvas id="canvas" width="400" height="300" tabindex="-1" aria-label="Interactive Cornell Box" aria-describedby="camera-help" aria-hidden="true"></canvas>
+      <header class="scene-header">
+        <div class="scene-title">
+          <h1>Cornell Box</h1>
+          <button id="start" type="button" hidden>Start viewer</button>
+        </div>
+        <p class="scene-description">One ceiling light casts shadows and bounces colour off the red and green walls.</p>
+        <p id="status" role="status" tabindex="-1" data-state="static"></p>
+        <noscript><p class="noscript">Enable JavaScript to explore the scene.</p></noscript>
+      </header>
+      <figure class="scene">
+        <div id="viewport" class="viewport">
+          <img id="still" src="./cornell-stage-3.png" width="400" height="300"
+               alt="Path-traced Cornell Box with a ceiling light, red and green walls, and two blocks.">
+          <canvas id="canvas" width="400" height="300" tabindex="-1" aria-label="Interactive Cornell Box" aria-describedby="camera-help" aria-hidden="true"></canvas>
+        </div>
+        <p id="preview" class="preview">Still render <span aria-hidden="true">·</span> 64 samples per pixel</p>
+        <div id="live-tools" hidden>
+          <div class="viewer-bar">
+            <p class="readout">
+              <span id="render-state">Refining</span>
+              <span id="sample-readout"><span aria-hidden="true"> · </span><span id="samples">0</span> samples per pixel</span>
+            </p>
+            <button id="reset" type="button">Reset camera</button>
           </div>
-          <figcaption>Lumen’s procedural scene based on the <a href="https://bowers.cornell.edu/cornell-box">Cornell University benchmark</a>.</figcaption>
-        </figure>
-        <aside class="control-panel" aria-label="Viewer controls">
-          <div class="status-panel">
-            <h2>Viewer</h2>
-            <p id="status" role="status" data-state="static">Static render. Start WebGPU to explore.</p>
-            <button id="start" class="primary" type="button" disabled>Start WebGPU</button>
-            <noscript><p>Enable JavaScript to start the viewer.</p></noscript>
-          </div>
-          <dl class="stats" aria-label="Render statistics">
-            <div><dt>Internal resolution</dt><dd id="resolution">400 × 300</dd></div>
-            <div><dt>Samples per pixel</dt><dd id="samples">64</dd></div>
-            <div><dt>Frame interval</dt><dd id="interval">—</dd></div>
-          </dl>
-          <fieldset id="controls" disabled>
-            <legend class="sr-only">Render settings</legend>
-            <label for="scale">Render scale</label>
-            <div class="select-wrap">
-              <select id="scale">
-                <option value="0.5">50%</option>
-                <option value="0.75" selected>75%</option>
-                <option value="1">100%</option>
-              </select>
+          <p id="camera-help" class="camera-help">Drag<span class="keyboard-hint"> or use the arrow keys</span> to look around. <span class="keyboard-hint">Move with <kbd>WASD</kbd> and <kbd>Q</kbd> / <kbd>E</kbd>.</span> <span id="refine-help">Hold still for a clearer image.</span></p>
+          <details id="touch-movement" class="touch-movement">
+            <summary>Move camera</summary>
+            <div class="move-buttons">
+              <button type="button" data-move="4">Left</button>
+              <button type="button" data-move="1">Forward</button>
+              <button type="button" data-move="8">Right</button>
+              <button type="button" data-move="16">Down</button>
+              <button type="button" data-move="2">Back</button>
+              <button type="button" data-move="32">Up</button>
             </div>
-            <div class="button-row">
-              <button id="reset" type="button">Reset camera</button>
-              <button id="normals" type="button" aria-pressed="false">Normals</button>
+          </details>
+          <details id="settings" class="settings">
+            <summary>Render settings</summary>
+            <div class="settings-content">
+              <div class="settings-controls">
+                <label class="scale-control" for="scale">Render scale
+                  <select id="scale" aria-describedby="scale-help">
+                    <option value="0.5">50%</option>
+                    <option value="0.75" selected>75%</option>
+                    <option value="1">100%</option>
+                  </select>
+                </label>
+                <p id="scale-help">Lower the scale to improve responsiveness.</p>
+                <button id="normals" type="button" aria-pressed="false" aria-describedby="normals-help">Surface normals</button>
+                <p id="normals-help">Colour the surfaces by their orientation. <span class="keyboard-hint"><kbd>Space</kbd> toggles this view and <kbd>R</kbd> resets the camera when the image has focus.</span></p>
+              </div>
+              <dl class="stats" aria-label="Render diagnostics">
+                <div><dt>Adapter</dt><dd id="adapter-name">—</dd></div>
+                <div><dt>Render resolution</dt><dd id="resolution">—</dd></div>
+                <div><dt>Frame submission interval</dt><dd id="interval">—</dd></div>
+              </dl>
             </div>
-          </fieldset>
-          <div id="camera-help" class="camera-help">
-            <h2>Camera</h2>
-            <div><span>Look around</span><span>Drag image</span></div>
-            <div><span>Move</span><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
-            <div><span>Move down or up</span><span class="keys"><kbd>Q</kbd><kbd>E</kbd></span></div>
-            <div><span>Toggle normals</span><span class="keys"><kbd>Space</kbd></span></div>
-          </div>
-        </aside>
-      </div>
+          </details>
+        </div>
+        <figcaption>Procedural scene based on the <a href="https://bowers.cornell.edu/cornell-box">Cornell University benchmark</a>.</figcaption>
+      </figure>
     </main>
-    <footer><span>Lumen</span><span>Rust · WGSL · WebGPU</span></footer>
   </div>
 </body>
 </html>
