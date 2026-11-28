@@ -1,0 +1,59 @@
+name: Web demo
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the build to the configured GitHub Pages site
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      REPOSITORY_NAME: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustc -Vv
+      - run: cargo clippy --locked --features web --target wasm32-unknown-unknown --bin lumen-web -- -D warnings
+      - run: bash scripts/install_web_tools.sh
+      - name: Build and check project-path assets
+        run: |
+          export PATH="$PWD/.cache/bin:$PATH"
+          trunk build --release --locked --offline --public-url "/$REPOSITORY_NAME/" --dist out/stage-5/dist
+          python3 scripts/check_web_bundle.py out/stage-5/dist "/$REPOSITORY_NAME/"
+          node --check web/viewer.js
+          node --check benchmarks/stage5.mjs
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: lumen-web
+          path: out/stage-5/dist
+          if-no-files-found: error
+      - name: Package the approved Pages build
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: out/stage-5/dist
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref_name == github.event.repository.default_branch
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v5.0.1

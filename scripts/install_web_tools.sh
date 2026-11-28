@@ -45,7 +45,12 @@ trunk_file="trunk-$target.tar.gz"
 install_release "trunk-$trunk_tag" "https://github.com/trunk-rs/trunk/releases/download/$trunk_tag" \
   "$trunk_file" "$trunk_file.sha256" trunk
 
-bindgen_dir="wasm-bindgen-$bindgen_tag-$target"
+bindgen_target="$target"
+# The x86 Linux bindgen CLI ships as a musl binary.
+if [[ "$target" == x86_64-unknown-linux-gnu ]]; then
+  bindgen_target=x86_64-unknown-linux-musl
+fi
+bindgen_dir="wasm-bindgen-$bindgen_tag-$bindgen_target"
 bindgen_file="$bindgen_dir.tar.gz"
 install_release "$bindgen_dir" "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$bindgen_tag" \
   "$bindgen_file" "$bindgen_file.sha256sum" "$bindgen_dir/wasm-bindgen"
