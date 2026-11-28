@@ -53,7 +53,11 @@ pub struct OfflineResult {
 
 pub struct GpuTracer {
     pipeline: wgpu::ComputePipeline,
+    layout: wgpu::BindGroupLayout,
     group: wgpu::BindGroup,
+    uniforms: wgpu::Buffer,
+    scene_buffers: [wgpu::Buffer; 4],
+    params: Params,
     accumulation: wgpu::Buffer,
     diagnostics: wgpu::Buffer,
     settings: RenderSettings,
@@ -74,11 +78,7 @@ impl GpuTracer {
     ) -> GpuResult<Self> {
         let pixel_count = settings.pixels()?;
         let groups = validate_dispatch(context.device.limits(), settings, config)?;
-        let target_spp = if settings.view.traces_lighting() {
-            settings.spp
-        } else {
-            1
-        };
+        let target_spp = target_spp(settings);
         if target_spp > MAX_EXACT_COUNT || settings.bounce_cap == u32::MAX || settings.count_rays {
             return Err(
                 "unsupported GPU sample count, bounce cap or CPU ray instrumentation".into(),
@@ -133,18 +133,8 @@ impl GpuTracer {
         let triangles = storage(context, "packed triangles", flat.triangles())?;
         let materials = storage(context, "materials", &materials)?;
         let spheres = storage(context, "direct spheres", &spheres)?;
-        let create_output = |label, size| {
-            context.device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some(label),
-                size,
-                usage: wgpu::BufferUsages::STORAGE
-                    | wgpu::BufferUsages::COPY_DST
-                    | wgpu::BufferUsages::COPY_SRC,
-                mapped_at_creation: false,
-            })
-        };
-        let accumulation = create_output("linear accumulation", image_bytes);
-        let diagnostics = create_output("shader diagnostics", DIAGNOSTIC_BYTES);
+        let accumulation = output_buffer(context, "linear accumulation", image_bytes);
+        let diagnostics = output_buffer(context, "shader diagnostics", DIAGNOSTIC_BYTES);
         let buffers = [
             &uniforms,
             &nodes,
@@ -165,20 +155,7 @@ impl GpuTracer {
         ];
         let buffer_bytes = std::array::from_fn(|i| (labels[i], buffers[i].size()));
         let layout = scene_layout(context);
-        let group = context
-            .device
-            .create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("tracing buffers"),
-                layout: &layout,
-                entries: &buffers
-                    .iter()
-                    .enumerate()
-                    .map(|(index, buffer)| wgpu::BindGroupEntry {
-                        binding: index as u32,
-                        resource: buffer.as_entire_binding(),
-                    })
-                    .collect::<Vec<_>>(),
-            });
+        let group = bind_tracer(context, &layout, buffers);
         let source = format!("{TRACE_WGSL}\n{ACCUMULATE_WGSL}")
             .replace("__STACK_CAPACITY__", &stack_capacity.to_string());
         let pipeline = compute_pipeline(
@@ -190,7 +167,11 @@ impl GpuTracer {
         )?;
         Ok(Self {
             pipeline,
+            layout,
             group,
+            uniforms,
+            scene_buffers: [nodes, triangles, materials, spheres],
+            params,
             accumulation,
             diagnostics,
             settings,
@@ -214,11 +195,53 @@ impl GpuTracer {
         &self.accumulation
     }
 
+    pub(super) fn update_frame(
+        &mut self,
+        context: &GpuContext,
+        camera: &Camera,
+        settings: RenderSettings,
+    ) -> GpuResult<()> {
+        let extent_changed =
+            (self.settings.width, self.settings.height) != (settings.width, settings.height);
+        if extent_changed {
+            let bytes = settings.pixels()? as u64 * PIXEL_STRIDE;
+            let groups = validate_dispatch(context.device.limits(), settings, self.config)?;
+            context.storage_limit("linear accumulation", bytes)?;
+            let buffer = output_buffer(context, "linear accumulation", bytes);
+            let [nodes, triangles, materials, spheres] = &self.scene_buffers;
+            let group = bind_tracer(
+                context,
+                &self.layout,
+                [
+                    &self.uniforms,
+                    nodes,
+                    triangles,
+                    materials,
+                    spheres,
+                    &buffer,
+                    &self.diagnostics,
+                ],
+            );
+            context.check_failure()?;
+            self.group = group;
+            self.accumulation = buffer;
+            self.groups = groups;
+            self.buffer_bytes[5].1 = bytes;
+        }
+        self.target_spp = target_spp(settings);
+        self.settings = settings;
+        self.params.update_frame(camera, settings, self.target_spp);
+        context
+            .queue
+            .write_buffer(&self.uniforms, 0, bytemuck::bytes_of(&self.params));
+        Ok(())
+    }
+
     pub fn record_sample_pass(&self, encoder: &mut wgpu::CommandEncoder) {
         self.record_pass(encoder, None);
     }
 
-    fn record_pass(
+    pub(super) fn record_pass(
         &self,
         encoder: &mut wgpu::CommandEncoder,
         timestamp_writes: Option<wgpu::ComputePassTimestampWrites<'_>>,
@@ -353,6 +376,42 @@ impl GpuTracer {
             dispatches,
         })
     }
+}
+
+fn target_spp(settings: RenderSettings) -> u32 {
+    if settings.view.traces_lighting() {
+        settings.spp
+    } else {
+        1
+    }
+}
+
+fn output_buffer(context: &GpuContext, label: &str, size: u64) -> wgpu::Buffer {
+    context.device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some(label),
+        size,
+        usage: wgpu::BufferUsages::STORAGE
+            | wgpu::BufferUsages::COPY_DST
+            | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    })
+}
+
+fn bind_tracer(
+    context: &GpuContext,
+    layout: &wgpu::BindGroupLayout,
+    buffers: [&wgpu::Buffer; 7],
+) -> wgpu::BindGroup {
+    context
+        .device
+        .create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("tracing buffers"),
+            layout,
+            entries: &std::array::from_fn::<_, 7, _>(|index| wgpu::BindGroupEntry {
+                binding: index as u32,
+                resource: buffers[index].as_entire_binding(),
+            }),
+        })
 }
 
 fn validate_dispatch(

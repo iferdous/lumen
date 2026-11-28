@@ -1,6 +1,6 @@
 use crate::math::{Ray, Vec3};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera {
     pub(crate) origin: Vec3,
     pub(crate) forward: Vec3,
@@ -9,6 +9,18 @@ pub struct Camera {
 }
 
 impl Camera {
+    pub fn origin(self) -> Vec3 {
+        self.origin
+    }
+
+    pub fn forward(self) -> Vec3 {
+        self.forward
+    }
+
+    pub fn vertical_fov_degrees(self) -> f32 {
+        (2.0 * self.vertical.length().atan()).to_degrees()
+    }
+
     pub fn look_at(
         origin: Vec3,
         target: Vec3,

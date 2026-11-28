@@ -8,6 +8,7 @@ use super::{GpuContext, GpuResult};
 pub struct DisplayPass {
     pipeline: wgpu::RenderPipeline,
     group: wgpu::BindGroup,
+    params: wgpu::Buffer,
 }
 
 impl DisplayPass {
@@ -75,9 +76,9 @@ impl DisplayPass {
                     width,
                     height,
                     u32::from(view.traces_lighting()),
-                    0,
+                    1.0_f32.to_bits(),
                 ]),
-                usage: wgpu::BufferUsages::UNIFORM,
+                usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             });
         let group = context
             .device
@@ -96,10 +97,28 @@ impl DisplayPass {
                 ],
             });
         context.check_failure()?;
-        Ok(Self { pipeline, group })
+        Ok(Self {
+            pipeline,
+            group,
+            params,
+        })
     }
 
     pub fn record(&self, encoder: &mut wgpu::CommandEncoder, surface: &wgpu::TextureView) {
+        self.record_viewport(encoder, surface, None);
+    }
+
+    pub(super) fn update(&self, queue: &wgpu::Queue, view: View, exposure: f32) {
+        let data = [u32::from(view.traces_lighting()), exposure.to_bits()];
+        queue.write_buffer(&self.params, 8, bytemuck::bytes_of(&data));
+    }
+
+    pub(super) fn record_viewport(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        surface: &wgpu::TextureView,
+        viewport: Option<[f32; 4]>,
+    ) {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("Lumen display"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -115,6 +134,9 @@ impl DisplayPass {
         });
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, &self.group, &[]);
+        if let Some([x, y, width, height]) = viewport {
+            pass.set_viewport(x, y, width, height, 0.0, 1.0);
+        }
         pass.draw(0..3, 0..1);
     }
 }

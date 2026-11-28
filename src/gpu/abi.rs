@@ -43,32 +43,12 @@ impl Params {
         counts: [u32; 4],
     ) -> Self {
         let [target_spp, dispatch_spp] = samples;
-        let technique = match settings.technique {
-            Technique::NextEvent => 0,
-            Technique::BsdfOnly => 1,
-        };
-        let view = match settings.view {
-            View::Beauty => 0,
-            View::DirectOnly => 1,
-            View::Normals => 2,
-            View::PrimitiveId => 3,
-        };
         let (horizon, zenith, sky) = match scene.environment {
             Environment::Constant(rgb) => (rgb, rgb, 0),
             Environment::Sky { horizon, zenith } => (horizon, zenith, 1),
         };
         let mut params = Self {
-            origin: as_vec4(camera.origin, 0.0),
-            forward: as_vec4(camera.forward, 0.0),
-            horizontal: as_vec4(camera.horizontal, 0.0),
-            vertical: as_vec4(camera.vertical, 0.0),
-            extent: [settings.width, settings.height],
-            target_spp,
             dispatch_spp,
-            seed: settings.seed,
-            bounce_cap: settings.bounce_cap,
-            technique,
-            view,
             counts,
             flags: [
                 scene.first_light_id as u32,
@@ -80,6 +60,7 @@ impl Params {
             zenith: as_vec4(zenith, 0.0),
             ..Self::zeroed()
         };
+        params.update_frame(camera, settings, target_spp);
         if let Some(light) = scene.light() {
             params.light_origin_area = as_vec4(light.origin, light.area());
             params.light_u = as_vec4(light.edge_u, 0.0);
@@ -88,6 +69,32 @@ impl Params {
             params.light_value = as_vec4(light.radiance(), 0.0);
         }
         params
+    }
+
+    pub(super) fn update_frame(
+        &mut self,
+        camera: &Camera,
+        settings: RenderSettings,
+        target_spp: u32,
+    ) {
+        self.origin = as_vec4(camera.origin, 0.0);
+        self.forward = as_vec4(camera.forward, 0.0);
+        self.horizontal = as_vec4(camera.horizontal, 0.0);
+        self.vertical = as_vec4(camera.vertical, 0.0);
+        self.extent = [settings.width, settings.height];
+        self.target_spp = target_spp;
+        self.seed = settings.seed;
+        self.bounce_cap = settings.bounce_cap;
+        self.technique = match settings.technique {
+            Technique::NextEvent => 0,
+            Technique::BsdfOnly => 1,
+        };
+        self.view = match settings.view {
+            View::Beauty => 0,
+            View::DirectOnly => 1,
+            View::Normals => 2,
+            View::PrimitiveId => 3,
+        };
     }
 }
 

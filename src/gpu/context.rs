@@ -11,6 +11,7 @@ pub struct GpuContext {
     pub queue: wgpu::Queue,
     pub adapter: wgpu::AdapterInfo,
     pub adapter_limits: wgpu::Limits,
+    adapter_handle: wgpu::Adapter,
     failure: Arc<Mutex<Option<String>>>,
 }
 
@@ -18,10 +19,18 @@ impl GpuContext {
     pub async fn request() -> GpuResult<Self> {
         let descriptor = wgpu::InstanceDescriptor::new_without_display_handle_from_env();
         let instance = wgpu::Instance::new(descriptor);
+        Self::request_for(&instance, None).await
+    }
+
+    pub async fn request_for(
+        instance: &wgpu::Instance,
+        surface: Option<&wgpu::Surface<'_>>,
+    ) -> GpuResult<Self> {
         let adapter = instance
             .request_adapter(&wgpu::RequestAdapterOptions {
                 power_preference: wgpu::PowerPreference::HighPerformance,
                 force_fallback_adapter: false,
+                compatible_surface: surface,
                 ..Default::default()
             })
             .await?;
@@ -32,7 +41,7 @@ impl GpuContext {
         // adapter maxima separately from the limits enabled on this device.
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor {
-                label: Some("Lumen offline device"),
+                label: Some("Lumen rendering device"),
                 required_limits: limits,
                 required_features: features,
                 ..Default::default()
@@ -58,11 +67,16 @@ impl GpuContext {
             queue,
             adapter: adapter.get_info(),
             adapter_limits,
+            adapter_handle: adapter,
             failure,
         })
     }
 
-    pub(crate) fn check_failure(&self) -> GpuResult<()> {
+    pub fn surface_capabilities(&self, surface: &wgpu::Surface<'_>) -> wgpu::SurfaceCapabilities {
+        surface.get_capabilities(&self.adapter_handle)
+    }
+
+    pub fn check_failure(&self) -> GpuResult<()> {
         if let Some(error) = self.failure.lock().unwrap().as_deref() {
             return Err(error.to_owned().into());
         }

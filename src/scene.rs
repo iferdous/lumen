@@ -248,6 +248,18 @@ impl Scene {
     pub fn light(&self) -> Option<QuadLight> {
         self.light
     }
+
+    /// Replace the registered emitter and its visible geometry as one scene update.
+    pub fn with_light(&self, light: Option<QuadLight>) -> Result<Self, &'static str> {
+        let material_count = self.materials.len() - usize::from(self.light.is_some());
+        Self::with_environment(
+            self.materials[..material_count].to_vec(),
+            self.surfaces[..self.first_light_id].to_vec(),
+            light,
+            self.environment,
+        )
+    }
+
     pub(crate) fn has_unsampled_radiance(&self) -> bool {
         self.has_unsampled_radiance
     }
