@@ -74,10 +74,10 @@ the internal pixels. Prove stable motion with a fixed path and frame intervals. 
 the same state converges. If moving frames smear, check radiance revisions and whether the renderer
 cleared both sum and count.
 
-Use the [browser demo](06-stage-5-web-demo.md) for sharing. If it falls back on a browser that
-advertises WebGPU, check device initialization, adapter limits and the first successful frame. A
-fallback on an unsupported machine and live operation on a supported machine are both observable test
-cases.
+Start the [browser demo](README.md#run-the-webgpu-demo) from the built project subpath. The viewer
+status distinguishes browser support, adapter and device creation, limits, pipeline, file loading
+and device loss. Use Retry after a transport or device failure. The verification harness exercises
+those paths while keeping the static still visible. [Web verification procedure](06-stage-5-web-demo.md#reproduce)
 
 ## Light playground
 

@@ -85,8 +85,9 @@ preserve.
 
 The rows below are **planning targets**. See the [Stage 1 CPU benchmark](README.md#stage-1-benchmark),
 the [Stage 2 BVH benchmark](README.md#stage-2-bvh-and-sponza), the
-[Stage 3 Metal benchmark](README.md#stage-3-metal-benchmark), and the
-[Stage 4 native motion benchmark](README.md#stage-4-native-motion-benchmark) for measured results. Record the exact
+[Stage 3 Metal benchmark](README.md#stage-3-metal-benchmark), the
+[Stage 4 native motion benchmark](README.md#stage-4-native-motion-benchmark), and the
+[Stage 5 browser benchmark](README.md#stage-5-browser-benchmark) for measured results. Record the exact
 M3 variant, OS, adapter, build, resolution, spp, bounce cap, sampling strategy, and timing method.
 Use the actual loaded triangle count and asset ID.
 

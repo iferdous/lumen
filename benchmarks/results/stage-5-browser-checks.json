@@ -1,0 +1,60 @@
+{
+  "source_commit": "7a01c9262ff4837a3124042d0a5a23c196795acc",
+  "bundle": {
+    "public_path": "/lumen/",
+    "bundle_bytes": {
+      "cornell-stage-3.png": 170961,
+      "favicon-261a51827548386c.png": 1504,
+      "index.html": 4092,
+      "renderer/lumen-web.js": 66595,
+      "renderer/lumen-web_bg.wasm": 249563,
+      "style-636409bc5444a08a.css": 5357,
+      "viewer-0e25b9daa36f6303.js": 12389
+    }
+  },
+  "chromium": {
+    "browser": "158.0.8127.88",
+    "results": {
+      "noJavaScript": true,
+      "noWebGPU": "WebGPU is unavailable in this browser. The static render is still available.",
+      "insecure": "WebGPU needs HTTPS or localhost. You can still view the static render.",
+      "adapter": "This browser could not find a compatible GPU adapter.",
+      "device": "The GPU device could not be created. Retry to reconnect.",
+      "limits": "The GPU does not have the limits required for this render.",
+      "pipeline": "The GPU could not compile or configure the renderer. The static render is available.",
+      "wasm": "Fallback remained visible and a fresh retry rendered.",
+      "lost": "Destroying the real device restored the still. Retry created a new device.",
+      "controls": "Lazy load, focus, mouse, WASD, reset, normals, three film scales, resize, stop and project subpath reload."
+    }
+  },
+  "exploratory_same_device": [
+    {
+      "name": "Firefox",
+      "version": "159.0",
+      "gpu": true,
+      "outcome": "live",
+      "status": "Live on WebGPU",
+      "errors": []
+    },
+    {
+      "name": "WebKit",
+      "version": "27.2",
+      "gpu": true,
+      "outcome": "live",
+      "status": "Live on apple",
+      "errors": []
+    }
+  ],
+  "safari": {
+    "version": "26.6.2",
+    "outcome": "unverified",
+    "webdriver_message": "Could not create a session: You must enable 'Allow remote automation' in the Developer section of Safari Settings to control Safari via WebDriver."
+  },
+  "second_physical_device": "pending",
+  "github_pages": "prepared, publication pending owner authorization",
+  "preliminary_static_transfer_with_full_size_favicon_bytes": 365178,
+  "previews_sha256": {
+    "lumen-web-fallback.png": "9a0afc0e4eb16dcd4e72e37c4645a7f54b5c693f5ce521f937fc9f885e54e0d1",
+    "lumen-web-live.png": "27e429003ef4a8f25d7527f6c9ff1d05bdd32dc2fed41c461c46f3783dffac3a"
+  }
+}

@@ -74,6 +74,16 @@ keyboard events, including inactive canvas focus, resized layout and a cold subp
 | Safari 26.6.2 | WebDriver requires the host's Allow Remote Automation setting. Safari remains unverified |
 
 The separate physical-device check remains open.
+[Browser verification evidence](benchmarks/results/stage-5-browser-checks.json) ·
+[Static fallback capture](benchmarks/results/lumen-web-fallback.png)
+
+All three fixed Chrome runs exceeded the 30 FPS median target on the tested M3.
+The median interval was 16.70 ms, and the individual p95s were 33.60, 17.80 and 33.40 ms.
+All submitted frames used exactly 1 spp. The WASM body is 249,563 bytes. Same-origin
+HTTP transfer across page resources was 195,803 bytes before Start and 512,561 bytes
+through the first frame. A separate 1.5 KB favicon removed a duplicate cold fetch of
+the 171 KB still. [Machine and run manifest](benchmarks/results/stage-5-m3.json) ·
+[Browser benchmark summary](README.md#stage-5-browser-benchmark)
 
 ### Reproduce
 

@@ -33,6 +33,19 @@ use WASD and Q/E with the canvas focused, and press Space for normals. The viewe
 GitHub Actions builds the bundle on each push. Public deployment has a separate workflow
 input. [Stage 5 verification and publication](06-stage-5-web-demo.md#implementation-and-verification)
 
+## Stage 5 browser benchmark
+
+Chrome 158.0.8127.88 on the Apple M3 ran three 60-second Cornell fly-throughs at
+800×600, with one sample per moving frame and a three-bounce cap. The median submitted
+frame interval was **16.70 ms** in all three trials. The per-run p95 ranged from
+**17.80 to 33.60 ms**. The benchmark records browser frame pacing.
+
+On unthrottled localhost with the browser HTTP cache disabled, the initial page transferred
+**191 KiB**. Starting WebGPU brought the total to **501 KiB**. Click to the first completed
+GPU frame took **126–160 ms** across the three cold page contexts.
+[Run manifest](benchmarks/results/stage-5-m3.json) · [Live viewer](benchmarks/results/lumen-web-live.png) ·
+[Static fallback](benchmarks/results/lumen-web-fallback.png)
+
 ## Run the native viewer
 
 Open the project checkout on SSK and set the cache environment under [Run the CPU reference](#run-the-cpu-reference).

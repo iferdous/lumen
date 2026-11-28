@@ -1,0 +1,369 @@
+{
+  "browser": "158.0.8127.88",
+  "headless": false,
+  "adapterDetails": [
+    {
+      "vendorId": 4203,
+      "deviceId": 0,
+      "vendorString": "Google Inc. (Apple)",
+      "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Version 26.6.2 (Build 25G83))",
+      "driverVendor": "Apple",
+      "driverVersion": "26.6.2"
+    }
+  ],
+  "graphicsBackend": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Version 26.6.2 (Build 25G83))",
+  "webgpuStatus": "enabled",
+  "sourceCommit": "7a01c9262ff4837a3124042d0a5a23c196795acc",
+  "sourceDirty": false,
+  "delivery": "localhost HTTP, cold browser context, cache disabled by CDP, no network throttling",
+  "viewport": {
+    "width": 1440,
+    "height": 1040
+  },
+  "deviceScaleFactor": 2,
+  "runs": [
+    {
+      "adapter": "",
+      "firstFrameMs": 160,
+      "dimensions": {
+        "width": 800,
+        "height": 600,
+        "filmWidth": 800,
+        "filmHeight": 600,
+        "dpr": 2
+      },
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cameraPath": "native-v1",
+      "scene": "cornell",
+      "bounceCap": 3,
+      "seed": 42,
+      "workgroup": 8,
+      "sppPerMovingFrame": 1,
+      "warmupSeconds": 10,
+      "measurementSeconds": 60,
+      "frameColumns": [
+        "submittedElapsedMs",
+        "samples"
+      ],
+      "medianMs": 16.700000047683716,
+      "p95Ms": 33.60000002384186,
+      "fpsFromMedian": 59.880239349981295,
+      "timing": "browser requestAnimationFrame loop; host submission intervals",
+      "staticAssets": [
+        {
+          "path": "/lumen/",
+          "transferBytes": 4392,
+          "bodyBytes": 4092,
+          "decodedBytes": 4092
+        },
+        {
+          "path": "/lumen/style-636409bc5444a08a.css",
+          "transferBytes": 5657,
+          "bodyBytes": 5357,
+          "decodedBytes": 5357
+        },
+        {
+          "path": "/lumen/viewer-0e25b9daa36f6303.js",
+          "transferBytes": 12689,
+          "bodyBytes": 12389,
+          "decodedBytes": 12389
+        },
+        {
+          "path": "/lumen/cornell-stage-3.png",
+          "transferBytes": 171261,
+          "bodyBytes": 170961,
+          "decodedBytes": 170961
+        },
+        {
+          "path": "/lumen/favicon-261a51827548386c.png",
+          "transferBytes": 1804,
+          "bodyBytes": 1504,
+          "decodedBytes": 1504
+        }
+      ],
+      "loadAssets": [
+        {
+          "path": "/lumen/",
+          "transferBytes": 4392,
+          "bodyBytes": 4092,
+          "decodedBytes": 4092
+        },
+        {
+          "path": "/lumen/style-636409bc5444a08a.css",
+          "transferBytes": 5657,
+          "bodyBytes": 5357,
+          "decodedBytes": 5357
+        },
+        {
+          "path": "/lumen/viewer-0e25b9daa36f6303.js",
+          "transferBytes": 12689,
+          "bodyBytes": 12389,
+          "decodedBytes": 12389
+        },
+        {
+          "path": "/lumen/cornell-stage-3.png",
+          "transferBytes": 171261,
+          "bodyBytes": 170961,
+          "decodedBytes": 170961
+        },
+        {
+          "path": "/lumen/favicon-261a51827548386c.png",
+          "transferBytes": 1804,
+          "bodyBytes": 1504,
+          "decodedBytes": 1504
+        },
+        {
+          "path": "/lumen/renderer/lumen-web.js",
+          "transferBytes": 66895,
+          "bodyBytes": 66595,
+          "decodedBytes": 66595
+        },
+        {
+          "path": "/lumen/renderer/lumen-web_bg.wasm",
+          "transferBytes": 249863,
+          "bodyBytes": 249563,
+          "decodedBytes": 249563
+        }
+      ],
+      "frameCount": 3159,
+      "rawFile": "browser-motion-1.json",
+      "powerBefore": "Now drawing from 'AC Power'",
+      "powerAfter": "Now drawing from 'AC Power'",
+      "rawSha256": "6f7e1e6a4667db46f85c2d7f4dad7e7438fc91155d8221f0e51483422380a7f6",
+      "staticTransferBytes": 195803,
+      "totalTransferBytes": 512561
+    },
+    {
+      "adapter": "",
+      "firstFrameMs": 143.80000007152557,
+      "dimensions": {
+        "width": 800,
+        "height": 600,
+        "filmWidth": 800,
+        "filmHeight": 600,
+        "dpr": 2
+      },
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cameraPath": "native-v1",
+      "scene": "cornell",
+      "bounceCap": 3,
+      "seed": 42,
+      "workgroup": 8,
+      "sppPerMovingFrame": 1,
+      "warmupSeconds": 10,
+      "measurementSeconds": 60,
+      "frameColumns": [
+        "submittedElapsedMs",
+        "samples"
+      ],
+      "medianMs": 16.699999928474426,
+      "p95Ms": 17.800000071525574,
+      "fpsFromMedian": 59.88023977742326,
+      "timing": "browser requestAnimationFrame loop; host submission intervals",
+      "staticAssets": [
+        {
+          "path": "/lumen/",
+          "transferBytes": 4392,
+          "bodyBytes": 4092,
+          "decodedBytes": 4092
+        },
+        {
+          "path": "/lumen/style-636409bc5444a08a.css",
+          "transferBytes": 5657,
+          "bodyBytes": 5357,
+          "decodedBytes": 5357
+        },
+        {
+          "path": "/lumen/viewer-0e25b9daa36f6303.js",
+          "transferBytes": 12689,
+          "bodyBytes": 12389,
+          "decodedBytes": 12389
+        },
+        {
+          "path": "/lumen/cornell-stage-3.png",
+          "transferBytes": 171261,
+          "bodyBytes": 170961,
+          "decodedBytes": 170961
+        },
+        {
+          "path": "/lumen/favicon-261a51827548386c.png",
+          "transferBytes": 1804,
+          "bodyBytes": 1504,
+          "decodedBytes": 1504
+        }
+      ],
+      "loadAssets": [
+        {
+          "path": "/lumen/",
+          "transferBytes": 4392,
+          "bodyBytes": 4092,
+          "decodedBytes": 4092
+        },
+        {
+          "path": "/lumen/style-636409bc5444a08a.css",
+          "transferBytes": 5657,
+          "bodyBytes": 5357,
+          "decodedBytes": 5357
+        },
+        {
+          "path": "/lumen/viewer-0e25b9daa36f6303.js",
+          "transferBytes": 12689,
+          "bodyBytes": 12389,
+          "decodedBytes": 12389
+        },
+        {
+          "path": "/lumen/cornell-stage-3.png",
+          "transferBytes": 171261,
+          "bodyBytes": 170961,
+          "decodedBytes": 170961
+        },
+        {
+          "path": "/lumen/favicon-261a51827548386c.png",
+          "transferBytes": 1804,
+          "bodyBytes": 1504,
+          "decodedBytes": 1504
+        },
+        {
+          "path": "/lumen/renderer/lumen-web.js",
+          "transferBytes": 66895,
+          "bodyBytes": 66595,
+          "decodedBytes": 66595
+        },
+        {
+          "path": "/lumen/renderer/lumen-web_bg.wasm",
+          "transferBytes": 249863,
+          "bodyBytes": 249563,
+          "decodedBytes": 249563
+        }
+      ],
+      "frameCount": 3433,
+      "rawFile": "browser-motion-2.json",
+      "powerBefore": "Now drawing from 'AC Power'",
+      "powerAfter": "Now drawing from 'AC Power'",
+      "rawSha256": "20952771e8500e76b951aaad29248bd63caf0966ccf12f22712683e92eeec030",
+      "staticTransferBytes": 195803,
+      "totalTransferBytes": 512561
+    },
+    {
+      "adapter": "",
+      "firstFrameMs": 126.29999995231628,
+      "dimensions": {
+        "width": 800,
+        "height": 600,
+        "filmWidth": 800,
+        "filmHeight": 600,
+        "dpr": 2
+      },
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "cameraPath": "native-v1",
+      "scene": "cornell",
+      "bounceCap": 3,
+      "seed": 42,
+      "workgroup": 8,
+      "sppPerMovingFrame": 1,
+      "warmupSeconds": 10,
+      "measurementSeconds": 60,
+      "frameColumns": [
+        "submittedElapsedMs",
+        "samples"
+      ],
+      "medianMs": 16.699999928474426,
+      "p95Ms": 33.39999997615814,
+      "fpsFromMedian": 59.88023977742326,
+      "timing": "browser requestAnimationFrame loop; host submission intervals",
+      "staticAssets": [
+        {
+          "path": "/lumen/",
+          "transferBytes": 4392,
+          "bodyBytes": 4092,
+          "decodedBytes": 4092
+        },
+        {
+          "path": "/lumen/style-636409bc5444a08a.css",
+          "transferBytes": 5657,
+          "bodyBytes": 5357,
+          "decodedBytes": 5357
+        },
+        {
+          "path": "/lumen/viewer-0e25b9daa36f6303.js",
+          "transferBytes": 12689,
+          "bodyBytes": 12389,
+          "decodedBytes": 12389
+        },
+        {
+          "path": "/lumen/cornell-stage-3.png",
+          "transferBytes": 171261,
+          "bodyBytes": 170961,
+          "decodedBytes": 170961
+        },
+        {
+          "path": "/lumen/favicon-261a51827548386c.png",
+          "transferBytes": 1804,
+          "bodyBytes": 1504,
+          "decodedBytes": 1504
+        }
+      ],
+      "loadAssets": [
+        {
+          "path": "/lumen/",
+          "transferBytes": 4392,
+          "bodyBytes": 4092,
+          "decodedBytes": 4092
+        },
+        {
+          "path": "/lumen/style-636409bc5444a08a.css",
+          "transferBytes": 5657,
+          "bodyBytes": 5357,
+          "decodedBytes": 5357
+        },
+        {
+          "path": "/lumen/viewer-0e25b9daa36f6303.js",
+          "transferBytes": 12689,
+          "bodyBytes": 12389,
+          "decodedBytes": 12389
+        },
+        {
+          "path": "/lumen/cornell-stage-3.png",
+          "transferBytes": 171261,
+          "bodyBytes": 170961,
+          "decodedBytes": 170961
+        },
+        {
+          "path": "/lumen/favicon-261a51827548386c.png",
+          "transferBytes": 1804,
+          "bodyBytes": 1504,
+          "decodedBytes": 1504
+        },
+        {
+          "path": "/lumen/renderer/lumen-web.js",
+          "transferBytes": 66895,
+          "bodyBytes": 66595,
+          "decodedBytes": 66595
+        },
+        {
+          "path": "/lumen/renderer/lumen-web_bg.wasm",
+          "transferBytes": 249863,
+          "bodyBytes": 249563,
+          "decodedBytes": 249563
+        }
+      ],
+      "frameCount": 3332,
+      "rawFile": "browser-motion-3.json",
+      "powerBefore": "Now drawing from 'AC Power'",
+      "powerAfter": "Now drawing from 'AC Power'",
+      "rawSha256": "e21e75a467fdabf396e0f1d36c17a05ef2c02f52421c1d4ab33f8077b661e0b1",
+      "staticTransferBytes": 195803,
+      "totalTransferBytes": 512561
+    }
+  ],
+  "host": [
+    "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83",
+    "Mac15,12\nApple M3\n17179869184"
+  ],
+  "lowPowerMode": [
+    "Battery Power:",
+    "lowpowermode         0",
+    "AC Power:",
+    "lowpowermode         0"
+  ]
+}
