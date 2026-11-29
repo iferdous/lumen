@@ -1,0 +1,1416 @@
+{
+  "source_commit": "db0e0b206457db2d2d350c4244d48771e570db89",
+  "offscreen_source_commit": "a49d2a3c6c26213b49093ec11cdde11196446bec",
+  "protocol": {
+    "id": "stage7-v1",
+    "extent": [
+      800,
+      600
+    ],
+    "pose_tick_hz": 240,
+    "captures": [
+      {
+        "id": "center",
+        "seconds": 0
+      },
+      {
+        "id": "right",
+        "seconds": 6
+      },
+      {
+        "id": "left",
+        "seconds": 14
+      }
+    ],
+    "regions": {
+      "floor": {
+        "center": [
+          460,
+          539,
+          540,
+          561
+        ],
+        "right": [
+          460,
+          539,
+          540,
+          561
+        ],
+        "left": [
+          527,
+          565,
+          607,
+          587
+        ]
+      },
+      "back_wall": [
+        352,
+        146,
+        448,
+        224
+      ]
+    },
+    "calibration": {
+      "pose": "center",
+      "region": "back_wall",
+      "spp": 1024,
+      "seed": 5207
+    },
+    "quality": {
+      "reference_spp": 4096,
+      "reference_seeds": [
+        32023,
+        42043
+      ],
+      "live_seed_after_setup": 43,
+      "settled_spp": 128,
+      "bounce_cap": 3
+    },
+    "webgl": {
+      "revision": "180",
+      "grid_side": 3,
+      "spot_half_angle_degrees": 80,
+      "spot_penumbra": 1,
+      "shadow_map_pixels": 1024,
+      "shadow_near": 0.05,
+      "shadow_far": 6,
+      "shadow_focus": 0.8,
+      "shadow_bias": -4e-05,
+      "shadow_normal_bias": 0.006
+    }
+  },
+  "browser": "158.0.8127.88",
+  "browser_graphics_backend": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Version 26.6.2 (Build 25G83))",
+  "display_hz": 60,
+  "host": {
+    "architecture": "arm64",
+    "platform": "Darwin",
+    "platform_version": "26.6.2",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: aarch64-apple-darwin\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "model": "Mac15,12",
+    "os_build": "25G83",
+    "cpu": "Apple M3",
+    "memory_bytes": 17179869184
+  },
+  "sponza_asset_id": "crytek-sponza-mcguire-full",
+  "sponza_asset_sha256": {
+    "sponza.obj": "dc9d77fa783772e92f47e67ddef8344858fa14e224711b5dd7d39f7db7042493",
+    "sponza.mtl": "7e5d765a00bf2af1c0cae1696051fdf04c5bb358cf2bc5cc2634ea8715669d9b"
+  },
+  "fixture_hashes": {
+    "fixture.json": "ddd7b6114e9867e26d9c6c0495cc2b55b9bd9282d31edd4018352f20e01558ed",
+    "camera.f32": "e03e702fe2f18bca536c029c753b7e7c8a926ced83dbfc995f5c558348d1a838",
+    "settings.json": "d5b136a8654627c2ca022690d9edcb4f0f73d5180d4ccd8b6fb8ad4d94067b73",
+    "vendor/three.core.min.js": "61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de",
+    "vendor/three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6",
+    "../renderer/lumen-web_bg.wasm": "df7c4c5d53ccc5a4bd6af0d67722ec08e39f6be15c5492e489185ed3289ae1b8"
+  },
+  "calibration": {
+    "pose": "center",
+    "region": "back_wall",
+    "spp": 1024,
+    "seed": 5207,
+    "roi": [
+      352,
+      146,
+      448,
+      224
+    ],
+    "light_scale": 1.1762568774498472,
+    "reference_patch_y": 0.3496930221728867,
+    "unscaled_patch_y": 0.29729307337273936,
+    "reference_pfm_sha256": "f122f7aafc85467eae2373a15658a3721c9fcc7c018e1e356aa2b12e7a392e14",
+    "unscaled_png_sha256": "e309e611dda66ba7c51ec380bf207190c65b8f0565939d960b84e8009fc00aa2",
+    "scaled_patch_y": 0.3497300706577282,
+    "residual_relative": 0.00010594573666719508,
+    "scaled_png_sha256": "1edfc9f2a215d39be5f4bb5457f0600113544d3b50bd0401346355faea0b5cbd"
+  },
+  "timing": {
+    "lumen": {
+      "median_ms": 16.699999928474426,
+      "fps": 59.88023977742326,
+      "median_range_ms": [
+        16.699999928474426,
+        16.699999928474426
+      ],
+      "p95s_ms": [
+        17.699999928474426,
+        17.600000023841858,
+        17.5
+      ],
+      "runs": [
+        {
+          "median_ms": 16.699999928474426,
+          "p95_ms": 17.699999928474426,
+          "frames": 3577,
+          "missed_refresh_intervals": 23,
+          "host_submit": {
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.30000007152557373
+          },
+          "separate_gpu_profile": {
+            "reason": "WebGPU timestamp-query unavailable"
+          },
+          "metadata": {
+            "backend": "WebGPU",
+            "renderer": "",
+            "packedTriangles": 36,
+            "setupMs": 74.70000004768372,
+            "navigationToReadyMs": 118.40000009536743,
+            "extent": [
+              800,
+              600
+            ],
+            "dpr": 1
+          },
+          "same_origin_asset_transfer_bytes": 387635,
+          "power_source": "Now drawing from 'Battery Power'",
+          "raw": "browser/timing-1-lumen.json",
+          "hash": "476513fa04649e1e6574865360b4c7b64d2243fa9304ec7cfae72f4455c79eac"
+        },
+        {
+          "median_ms": 16.699999928474426,
+          "p95_ms": 17.600000023841858,
+          "frames": 3559,
+          "missed_refresh_intervals": 41,
+          "host_submit": {
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.3999999761581421
+          },
+          "separate_gpu_profile": {
+            "reason": "WebGPU timestamp-query unavailable"
+          },
+          "metadata": {
+            "backend": "WebGPU",
+            "renderer": "",
+            "packedTriangles": 36,
+            "setupMs": 83.70000004768372,
+            "navigationToReadyMs": 124.39999997615814,
+            "extent": [
+              800,
+              600
+            ],
+            "dpr": 1
+          },
+          "same_origin_asset_transfer_bytes": 387635,
+          "power_source": "Now drawing from 'Battery Power'",
+          "raw": "browser/timing-2-lumen.json",
+          "hash": "5938664997f9861bb2277352c1b90a6a557e65bc67bd37dce1a9f810c49d1639"
+        },
+        {
+          "median_ms": 16.699999928474426,
+          "p95_ms": 17.5,
+          "frames": 3596,
+          "missed_refresh_intervals": 4,
+          "host_submit": {
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.30000007152557373
+          },
+          "separate_gpu_profile": {
+            "reason": "WebGPU timestamp-query unavailable"
+          },
+          "metadata": {
+            "backend": "WebGPU",
+            "renderer": "",
+            "packedTriangles": 36,
+            "setupMs": 74.90000009536743,
+            "navigationToReadyMs": 118.80000007152557,
+            "extent": [
+              800,
+              600
+            ],
+            "dpr": 1
+          },
+          "same_origin_asset_transfer_bytes": 387635,
+          "power_source": "Now drawing from 'Battery Power'",
+          "raw": "browser/timing-3-lumen.json",
+          "hash": "19e110482fbff407925889a1b8699b2e202f9ced9e593b94ded88efcd5ba0e1c"
+        }
+      ]
+    },
+    "three": {
+      "median_ms": 16.699999928474426,
+      "fps": 59.88023977742326,
+      "median_range_ms": [
+        16.699999928474426,
+        16.699999928474426
+      ],
+      "p95s_ms": [
+        17.600000023841858,
+        17.5,
+        17.5
+      ],
+      "runs": [
+        {
+          "median_ms": 16.699999928474426,
+          "p95_ms": 17.600000023841858,
+          "frames": 3600,
+          "missed_refresh_intervals": 0,
+          "host_submit": {
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.30000007152557373
+          },
+          "separate_gpu_profile": {
+            "scope": "WebGL render with cached shadow maps",
+            "count": 31,
+            "medianMs": 2.866666,
+            "p95Ms": 3.497041
+          },
+          "metadata": {
+            "backend": "WebGL2",
+            "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+            "revision": "180",
+            "msaa": 4,
+            "shadowMaps": 9,
+            "shadows": "static PCF shadow maps",
+            "timerQueries": true,
+            "width": 800,
+            "height": 600,
+            "setupMs": 94.29999995231628,
+            "navigationToReadyMs": 127.60000002384186,
+            "extent": [
+              800,
+              600
+            ],
+            "dpr": 1
+          },
+          "same_origin_asset_transfer_bytes": 866629,
+          "power_source": "Now drawing from 'Battery Power'",
+          "raw": "browser/timing-1-three.json",
+          "hash": "0e5512230d90d5ed9ab438f495a8dcff6cc539c7b28a37d821fc642e7b9ea0ec"
+        },
+        {
+          "median_ms": 16.699999928474426,
+          "p95_ms": 17.5,
+          "frames": 3599,
+          "missed_refresh_intervals": 0,
+          "host_submit": {
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.30000007152557373
+          },
+          "separate_gpu_profile": {
+            "scope": "WebGL render with cached shadow maps",
+            "count": 31,
+            "medianMs": 3.337874,
+            "p95Ms": 3.95325
+          },
+          "metadata": {
+            "backend": "WebGL2",
+            "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+            "revision": "180",
+            "msaa": 4,
+            "shadowMaps": 9,
+            "shadows": "static PCF shadow maps",
+            "timerQueries": true,
+            "width": 800,
+            "height": 600,
+            "setupMs": 87.29999995231628,
+            "navigationToReadyMs": 142.69999992847443,
+            "extent": [
+              800,
+              600
+            ],
+            "dpr": 1
+          },
+          "same_origin_asset_transfer_bytes": 866629,
+          "power_source": "Now drawing from 'Battery Power'",
+          "raw": "browser/timing-2-three.json",
+          "hash": "b77fbb64a98e9a8b9e8c4a847f8d610c055ea02196f7270ee194f222403cc44c"
+        },
+        {
+          "median_ms": 16.699999928474426,
+          "p95_ms": 17.5,
+          "frames": 3600,
+          "missed_refresh_intervals": 1,
+          "host_submit": {
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.30000007152557373
+          },
+          "separate_gpu_profile": {
+            "scope": "WebGL render with cached shadow maps",
+            "count": 31,
+            "medianMs": 1.67225,
+            "p95Ms": 4.976708
+          },
+          "metadata": {
+            "backend": "WebGL2",
+            "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+            "revision": "180",
+            "msaa": 4,
+            "shadowMaps": 9,
+            "shadows": "static PCF shadow maps",
+            "timerQueries": true,
+            "width": 800,
+            "height": 600,
+            "setupMs": 110,
+            "navigationToReadyMs": 258.40000009536743,
+            "extent": [
+              800,
+              600
+            ],
+            "dpr": 1
+          },
+          "same_origin_asset_transfer_bytes": 866629,
+          "power_source": "Now drawing from 'Battery Power'",
+          "raw": "browser/timing-3-three.json",
+          "hash": "a56a705c3883c7efe73dfe4b2d8a79065cb5000d5590b7c7a3730a82ef3d3af3"
+        }
+      ]
+    },
+    "sponza-800": {
+      "median_ms": 196.07895799999824,
+      "fps": 5.099986302456835,
+      "median_range_ms": [
+        195.12914550000102,
+        197.4341250000034
+      ],
+      "p95s_ms": [
+        217.59691600000224,
+        209.64029100000153,
+        232.9028330000001
+      ],
+      "runs": [
+        {
+          "median_ms": 195.12914550000102,
+          "p95_ms": 217.59691600000224,
+          "frames": 315,
+          "gpu_compute_ms_median_p95": [
+            183.812833,
+            209.746292
+          ],
+          "clock": "submit_return_elapsed_ms",
+          "power_source": {
+            "source": "Now drawing from 'AC Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              7.3310546875,
+              9.53759765625,
+              11.93115234375
+            ]
+          },
+          "raw": "native-offscreen/sponza-800-1.json",
+          "hash": "2428ff8668014d69bfd451e569860bb9ea4750fc906efea828d89d7da1235659"
+        },
+        {
+          "median_ms": 196.07895799999824,
+          "p95_ms": 209.64029100000153,
+          "frames": 306,
+          "gpu_compute_ms_median_p95": [
+            187.7581875,
+            205.005625
+          ],
+          "clock": "submit_return_elapsed_ms",
+          "power_source": {
+            "source": "Now drawing from 'AC Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.3701171875,
+              6.875,
+              10.24609375
+            ]
+          },
+          "raw": "native-offscreen/sponza-800-2.json",
+          "hash": "3e55fd40c89ea43ef1756546ab89871630ae98c4c6e22c51455fabc92fe4e62b"
+        },
+        {
+          "median_ms": 197.4341250000034,
+          "p95_ms": 232.9028330000001,
+          "frames": 313,
+          "gpu_compute_ms_median_p95": [
+            183.547,
+            224.450166
+          ],
+          "clock": "submit_return_elapsed_ms",
+          "power_source": {
+            "source": "Now drawing from 'AC Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.40625,
+              6.38525390625,
+              9.79443359375
+            ]
+          },
+          "raw": "native-offscreen/sponza-800-3.json",
+          "hash": "1b4309dcace2af234a2eea9bdb555c3dd884802d436e59a193728d4bc025b433"
+        }
+      ]
+    },
+    "sponza-1280": {
+      "median_ms": 374.26324999999815,
+      "fps": 2.6719160911470867,
+      "median_range_ms": [
+        346.4195830000026,
+        390.33533299999544
+      ],
+      "p95s_ms": [
+        368.0915840000016,
+        400.1833750000005,
+        418.96654200000194
+      ],
+      "runs": [
+        {
+          "median_ms": 346.4195830000026,
+          "p95_ms": 368.0915840000016,
+          "frames": 174,
+          "gpu_compute_ms_median_p95": [
+            335.0984795,
+            360.149208
+          ],
+          "clock": "submit_return_elapsed_ms",
+          "power_source": {
+            "source": "Now drawing from 'AC Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.9736328125,
+              8.37353515625,
+              11.30126953125
+            ]
+          },
+          "raw": "native-offscreen/sponza-1280-1.json",
+          "hash": "83d73e7c962019f3c98e9e9959de503761ceeaa92511d4adff899175613df19b"
+        },
+        {
+          "median_ms": 374.26324999999815,
+          "p95_ms": 400.1833750000005,
+          "frames": 164,
+          "gpu_compute_ms_median_p95": [
+            359.970979,
+            397.808708
+          ],
+          "clock": "submit_return_elapsed_ms",
+          "power_source": {
+            "source": "Now drawing from 'AC Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              4.7841796875,
+              7.5810546875,
+              10.76708984375
+            ]
+          },
+          "raw": "native-offscreen/sponza-1280-2.json",
+          "hash": "e87feb9df5abb4e6772e4545879b08bdab2580f0b865f21d43a0b8f6a9ac7a8e"
+        },
+        {
+          "median_ms": 390.33533299999544,
+          "p95_ms": 418.96654200000194,
+          "frames": 154,
+          "gpu_compute_ms_median_p95": [
+            375.42285449999997,
+            414.701209
+          ],
+          "clock": "submit_return_elapsed_ms",
+          "power_source": {
+            "source": "Now drawing from 'AC Power'",
+            "settings": [
+              "Battery Power:",
+              "lowpowermode         0",
+              "AC Power:",
+              "lowpowermode         0"
+            ],
+            "load_average": [
+              11.71435546875,
+              8.234375,
+              10.20703125
+            ]
+          },
+          "raw": "native-offscreen/sponza-1280-3.json",
+          "hash": "ffa30d73f23e28a21dad807c87e36fae0cb8a326c2aa2f1251da4a662cf75d9d"
+        }
+      ]
+    }
+  },
+  "quality": {
+    "ciede2000_validation": {
+      "cases": 34,
+      "max_abs_error": 4.9498977271467126e-05,
+      "data_sha256": "44aebb39107128328add54fbef5ac8ee89909e50508f448a1580adea2058a4b8"
+    },
+    "settings": {
+      "reference_spp": 4096,
+      "reference_seeds": [
+        32023,
+        42043
+      ],
+      "live_seed_after_setup": 43,
+      "settled_spp": 128,
+      "bounce_cap": 3
+    },
+    "poses": [
+      {
+        "id": "center",
+        "seconds": 0,
+        "silhouette_iou": 0.9996699102248795,
+        "reference_files": [
+          {
+            "pfm": "center-ref-a.pfm",
+            "sha256": "e7700134b7c938cf3ac50d87369e3ccd0a12df4edee1ab423bea43b49fc2e41b"
+          },
+          {
+            "pfm": "center-ref-b.pfm",
+            "sha256": "f38cf8b092d65cd7b5cce58cf37ca9cd99930404d6d5078425099028c90c6121"
+          }
+        ],
+        "scores": {
+          "full": {
+            "bounds_xyxy": [
+              0,
+              0,
+              800,
+              600
+            ],
+            "pixels": 480000,
+            "streams_disagree": {
+              "rmse": 0.0013307215796906,
+              "psnr_db": 57.51825600624671,
+              "mean_delta_e00": 0.2879436765916479
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.05101808185672618,
+                "psnr_db": 25.84551747457912,
+                "mean_delta_e00": 9.494636233971512,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.05101846900294027,
+                    "psnr_db": 25.845451562721827,
+                    "mean_delta_e00": 9.494742926057247
+                  },
+                  {
+                    "rmse": 0.05101581247037771,
+                    "psnr_db": 25.845903848920745,
+                    "mean_delta_e00": 9.494800483527362
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.043684453734594605,
+                "psnr_db": 27.193461813687655,
+                "mean_delta_e00": 7.3171553950955,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.043686116330346275,
+                    "psnr_db": 27.19313124188979,
+                    "mean_delta_e00": 7.317929746655464
+                  },
+                  {
+                    "rmse": 0.043683560069891506,
+                    "psnr_db": 27.193639505102325,
+                    "mean_delta_e00": 7.317488461610877
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.0041901855592740515,
+                "psnr_db": 47.55533488394672,
+                "mean_delta_e00": 0.8145836404286433,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.004221156358722512,
+                    "psnr_db": 47.49137121100945,
+                    "mean_delta_e00": 0.8202751750887705
+                  },
+                  {
+                    "rmse": 0.0042193918173646285,
+                    "psnr_db": 47.495002873645554,
+                    "mean_delta_e00": 0.8203548422843518
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "lumen-1",
+                "mean_delta_e00": "lumen-1"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          },
+          "floor": {
+            "bounds_xyxy": [
+              460,
+              539,
+              540,
+              561
+            ],
+            "pixels": 1760,
+            "streams_disagree": {
+              "rmse": 0.0014047531127506264,
+              "psnr_db": 57.04799993783551,
+              "mean_delta_e00": 0.323383823356522
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.009972222574174266,
+                "psnr_db": 40.02416073722617,
+                "mean_delta_e00": 2.916185663822631,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.009979764489140437,
+                    "psnr_db": 40.01759414874874,
+                    "mean_delta_e00": 2.9110306465633227
+                  },
+                  {
+                    "rmse": 0.009958029179073258,
+                    "psnr_db": 40.0365321097311,
+                    "mean_delta_e00": 2.917035508136777
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.03430339079296235,
+                "psnr_db": 29.293258981133437,
+                "mean_delta_e00": 6.1004768857350635,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.03429173183416443,
+                    "psnr_db": 29.296211623435404,
+                    "mean_delta_e00": 6.098143555253764
+                  },
+                  {
+                    "rmse": 0.03431187263040515,
+                    "psnr_db": 29.291111578335407,
+                    "mean_delta_e00": 6.108615150837276
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.0034320477692310353,
+                "psnr_db": 49.28893352037652,
+                "mean_delta_e00": 0.7881149395393837,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.0034641871692904515,
+                    "psnr_db": 49.20797302365942,
+                    "mean_delta_e00": 0.7984213317565568
+                  },
+                  {
+                    "rmse": 0.0034706088810087547,
+                    "psnr_db": 49.19188652455797,
+                    "mean_delta_e00": 0.8054249593459409
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "three",
+                "mean_delta_e00": "three"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          },
+          "back_wall": {
+            "bounds_xyxy": [
+              352,
+              146,
+              448,
+              224
+            ],
+            "pixels": 7488,
+            "streams_disagree": {
+              "rmse": 0.0022266197363141602,
+              "psnr_db": 53.04707891501333,
+              "mean_delta_e00": 0.33147446260829205
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.04095276967459651,
+                "psnr_db": 27.754334423263963,
+                "mean_delta_e00": 3.2841546935518906,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.04094716109863818,
+                    "psnr_db": 27.755524057282383,
+                    "mean_delta_e00": 3.287841084917901
+                  },
+                  {
+                    "rmse": 0.040963262103647105,
+                    "psnr_db": 27.752109313495126,
+                    "mean_delta_e00": 3.2864334456132274
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.0623592176713381,
+                "psnr_db": 24.101986837961586,
+                "mean_delta_e00": 5.646838104260892,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.062348100460228845,
+                    "psnr_db": 24.103535469918086,
+                    "mean_delta_e00": 5.648003197178768
+                  },
+                  {
+                    "rmse": 0.062342756833394616,
+                    "psnr_db": 24.10427993753961,
+                    "mean_delta_e00": 5.64638551878414
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.006209756294540188,
+                "psnr_db": 44.13850887251752,
+                "mean_delta_e00": 0.7038256290559367,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.0062415525591611185,
+                    "psnr_db": 44.09414736016902,
+                    "mean_delta_e00": 0.7083496995539653
+                  },
+                  {
+                    "rmse": 0.006253229748416246,
+                    "psnr_db": 44.0779122943335,
+                    "mean_delta_e00": 0.7075766112079466
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "three",
+                "mean_delta_e00": "three"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "right",
+        "seconds": 6,
+        "silhouette_iou": 0.9996536006766333,
+        "reference_files": [
+          {
+            "pfm": "right-ref-a.pfm",
+            "sha256": "807cd76c8885ced84fab4088650182af85e5784323f074fe8a668db51e622cad"
+          },
+          {
+            "pfm": "right-ref-b.pfm",
+            "sha256": "6c0aad1326e95bf4b7b2699d7c33e18d7d7aa92115c7edb0e79abac666a481ba"
+          }
+        ],
+        "scores": {
+          "full": {
+            "bounds_xyxy": [
+              0,
+              0,
+              800,
+              600
+            ],
+            "pixels": 480000,
+            "streams_disagree": {
+              "rmse": 0.001253627804465091,
+              "psnr_db": 58.03662768254667,
+              "mean_delta_e00": 0.26027743628425537
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.04648157112395877,
+                "psnr_db": 26.654384015567153,
+                "mean_delta_e00": 7.492781990116269,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.04648443913579462,
+                    "psnr_db": 26.653848094229346,
+                    "mean_delta_e00": 7.493178497536593
+                  },
+                  {
+                    "rmse": 0.04648272456010861,
+                    "psnr_db": 26.654168478644536,
+                    "mean_delta_e00": 7.493052836891338
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.038690485659631076,
+                "psnr_db": 28.247916375865056,
+                "mean_delta_e00": 6.308480513686766,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.038693865899756874,
+                    "psnr_db": 28.247157555971633,
+                    "mean_delta_e00": 6.308644812932546
+                  },
+                  {
+                    "rmse": 0.03869337542858794,
+                    "psnr_db": 28.24726765625098,
+                    "mean_delta_e00": 6.30856767998899
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.003821379647956987,
+                "psnr_db": 48.35559627411834,
+                "mean_delta_e00": 0.7192411136206168,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.0038488602565345037,
+                    "psnr_db": 48.2933571375142,
+                    "mean_delta_e00": 0.7241823659238334
+                  },
+                  {
+                    "rmse": 0.003849604572441095,
+                    "psnr_db": 48.29167756996814,
+                    "mean_delta_e00": 0.7237878879700002
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "lumen-1",
+                "mean_delta_e00": "lumen-1"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          },
+          "floor": {
+            "bounds_xyxy": [
+              460,
+              539,
+              540,
+              561
+            ],
+            "pixels": 1760,
+            "streams_disagree": {
+              "rmse": 0.0012089995111053968,
+              "psnr_db": 58.35147749517945,
+              "mean_delta_e00": 0.32830394552329406
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.009108636901920321,
+                "psnr_db": 40.810932197679726,
+                "mean_delta_e00": 4.280874309247435,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.009120916248509189,
+                    "psnr_db": 40.79923064201904,
+                    "mean_delta_e00": 4.282963367563126
+                  },
+                  {
+                    "rmse": 0.009114078343832066,
+                    "psnr_db": 40.80574485159165,
+                    "mean_delta_e00": 4.2836451856491555
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.030951767719158033,
+                "psnr_db": 30.186290849676812,
+                "mean_delta_e00": 6.679971253019512,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.030955941049422044,
+                    "psnr_db": 30.18511978110159,
+                    "mean_delta_e00": 6.690591782385208
+                  },
+                  {
+                    "rmse": 0.030961756494065015,
+                    "psnr_db": 30.18348818585443,
+                    "mean_delta_e00": 6.677466400444063
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.003063422903592646,
+                "psnr_db": 50.275860899528475,
+                "mean_delta_e00": 0.8414290703227851,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.003079976628920526,
+                    "psnr_db": 50.229051578883066,
+                    "mean_delta_e00": 0.84723359691702
+                  },
+                  {
+                    "rmse": 0.0030661897593785487,
+                    "psnr_db": 50.26801942341752,
+                    "mean_delta_e00": 0.834955828659088
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "three",
+                "mean_delta_e00": "three"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          },
+          "back_wall": {
+            "bounds_xyxy": [
+              352,
+              146,
+              448,
+              224
+            ],
+            "pixels": 7488,
+            "streams_disagree": {
+              "rmse": 0.0019314915140034989,
+              "psnr_db": 54.282143911703955,
+              "mean_delta_e00": 0.3761086351582732
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.03847763855927031,
+                "psnr_db": 28.295831784736386,
+                "mean_delta_e00": 7.837729841635359,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.038488516725627246,
+                    "psnr_db": 28.2933765093567,
+                    "mean_delta_e00": 7.8394215271084935
+                  },
+                  {
+                    "rmse": 0.03848443992345303,
+                    "psnr_db": 28.29429658974171,
+                    "mean_delta_e00": 7.839111685126596
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.05586973966389736,
+                "psnr_db": 25.056467046323196,
+                "mean_delta_e00": 8.507143552115574,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.055897502110032755,
+                    "psnr_db": 25.052151979683867,
+                    "mean_delta_e00": 8.510382802615997
+                  },
+                  {
+                    "rmse": 0.05586992559715256,
+                    "psnr_db": 25.05643813992311,
+                    "mean_delta_e00": 8.504391241117833
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.0057389841857037535,
+                "psnr_db": 44.823299439791825,
+                "mean_delta_e00": 0.9504923324576706,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.0057747114456262,
+                    "psnr_db": 44.769394239809664,
+                    "mean_delta_e00": 0.9542956757743266
+                  },
+                  {
+                    "rmse": 0.005775656848200009,
+                    "psnr_db": 44.76797235225958,
+                    "mean_delta_e00": 0.9547441112953051
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "three",
+                "mean_delta_e00": "three"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "left",
+        "seconds": 14,
+        "silhouette_iou": 0.9997938911630836,
+        "reference_files": [
+          {
+            "pfm": "left-ref-a.pfm",
+            "sha256": "6fac253270c2c4bd6ad77abc77cd0f5049e50c34cae5779788c6d093085b3e67"
+          },
+          {
+            "pfm": "left-ref-b.pfm",
+            "sha256": "a7cce1f7b345df551315cf52637f8779b5420f16a4ec84d611434d41322e3cc9"
+          }
+        ],
+        "scores": {
+          "full": {
+            "bounds_xyxy": [
+              0,
+              0,
+              800,
+              600
+            ],
+            "pixels": 480000,
+            "streams_disagree": {
+              "rmse": 0.0013503408584824607,
+              "psnr_db": 57.39113182605643,
+              "mean_delta_e00": 0.2697271128517345
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.05313907380991613,
+                "psnr_db": 25.491720388333427,
+                "mean_delta_e00": 9.13116472038198,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.0531436213791126,
+                    "psnr_db": 25.490977093592626,
+                    "mean_delta_e00": 9.131310495044769
+                  },
+                  {
+                    "rmse": 0.053141166920710387,
+                    "psnr_db": 25.49137826397924,
+                    "mean_delta_e00": 9.131202815832605
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.04510470666551098,
+                "psnr_db": 26.915562744610945,
+                "mean_delta_e00": 6.946761374402089,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.04510753670466966,
+                    "psnr_db": 26.915017776280852,
+                    "mean_delta_e00": 6.94729548433145
+                  },
+                  {
+                    "rmse": 0.045111929364125516,
+                    "psnr_db": 26.914171968675376,
+                    "mean_delta_e00": 6.947271174146603
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.004383387800906214,
+                "psnr_db": 47.163802107142914,
+                "mean_delta_e00": 0.7620391256989044,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.00441513990093601,
+                    "psnr_db": 47.101110610734366,
+                    "mean_delta_e00": 0.7671367614263084
+                  },
+                  {
+                    "rmse": 0.004418396619024466,
+                    "psnr_db": 47.09470604216405,
+                    "mean_delta_e00": 0.7674759776178386
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "lumen-1",
+                "mean_delta_e00": "lumen-1"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          },
+          "floor": {
+            "bounds_xyxy": [
+              527,
+              565,
+              607,
+              587
+            ],
+            "pixels": 1760,
+            "streams_disagree": {
+              "rmse": 0.0016088157329656508,
+              "psnr_db": 55.86987390657094,
+              "mean_delta_e00": 0.3361149882510349
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.009897137449727495,
+                "psnr_db": 40.08980796573417,
+                "mean_delta_e00": 2.0179480216433996,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.00987492921620284,
+                    "psnr_db": 40.1093201745317,
+                    "mean_delta_e00": 2.0153835910158184
+                  },
+                  {
+                    "rmse": 0.009926927294608194,
+                    "psnr_db": 40.06370317813669,
+                    "mean_delta_e00": 2.024532681248066
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.03990670315075477,
+                "psnr_db": 27.979082990085857,
+                "mean_delta_e00": 5.852677324310877,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.039920680200139544,
+                    "psnr_db": 27.976041349371442,
+                    "mean_delta_e00": 5.860371147568972
+                  },
+                  {
+                    "rmse": 0.0399251690510623,
+                    "psnr_db": 27.975064725937074,
+                    "mean_delta_e00": 5.862015565864102
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.004056359920126671,
+                "psnr_db": 47.83727034178832,
+                "mean_delta_e00": 0.7928682566217875,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.004090188942459664,
+                    "psnr_db": 47.76513259402268,
+                    "mean_delta_e00": 0.8030631255405625
+                  },
+                  {
+                    "rmse": 0.0040764262784415235,
+                    "psnr_db": 47.79440814839133,
+                    "mean_delta_e00": 0.7957517150620369
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "three",
+                "mean_delta_e00": "three"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          },
+          "back_wall": {
+            "bounds_xyxy": [
+              352,
+              146,
+              448,
+              224
+            ],
+            "pixels": 7488,
+            "streams_disagree": {
+              "rmse": 0.0018961436644969558,
+              "psnr_db": 54.44257521406696,
+              "mean_delta_e00": 0.38529357925096464
+            },
+            "methods": {
+              "three": {
+                "rmse": 0.10045486790324291,
+                "psnr_db": 19.9605802619796,
+                "mean_delta_e00": 15.54473776681476,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.1004554993434865,
+                    "psnr_db": 19.96052566429662,
+                    "mean_delta_e00": 15.544010341551225
+                  },
+                  {
+                    "rmse": 0.10046566958360423,
+                    "psnr_db": 19.95964633850131,
+                    "mean_delta_e00": 15.546387920581534
+                  }
+                ]
+              },
+              "lumen-1": {
+                "rmse": 0.0586509650602568,
+                "psnr_db": 24.634496749606363,
+                "mean_delta_e00": 8.852989043446405,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.0586603626804425,
+                    "psnr_db": 24.633105124542695,
+                    "mean_delta_e00": 8.854962422494646
+                  },
+                  {
+                    "rmse": 0.05865834561719808,
+                    "psnr_db": 24.63340379794253,
+                    "mean_delta_e00": 8.855850723671972
+                  }
+                ]
+              },
+              "lumen-128": {
+                "rmse": 0.0057813127443691915,
+                "psnr_db": 44.75947073019362,
+                "mean_delta_e00": 0.9917337864353617,
+                "against_independent_streams": [
+                  {
+                    "rmse": 0.005819805518138605,
+                    "psnr_db": 44.70183056064645,
+                    "mean_delta_e00": 0.9951658721606939
+                  },
+                  {
+                    "rmse": 0.0058184221702974204,
+                    "psnr_db": 44.703895412281575,
+                    "mean_delta_e00": 0.9983261359648962
+                  }
+                ]
+              }
+            },
+            "comparison_with_three": {
+              "lumen-1": {
+                "rmse": "lumen-1",
+                "mean_delta_e00": "lumen-1"
+              },
+              "lumen-128": {
+                "rmse": "lumen-128",
+                "mean_delta_e00": "lumen-128"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "optional_rows": {
+    "Browser Sponza": "The browser bundle contains Cornell. A matched browser Sponza importer and material fixture are outside this comparison.",
+    "three.js WebGPU": "The pinned baseline uses WebGL2. A WebGPU row requires its own backend verification and feature settings."
+  },
+  "prior_window_observations": {
+    "sponza-800": [
+      {
+        "median_ms": 176.24024999999892,
+        "p95_ms": 193.22750000000087,
+        "frames": 345,
+        "gpu_compute_ms_median_p95": [
+          160.783625,
+          186.461041
+        ],
+        "clock": "present_return_elapsed_ms",
+        "power_source": {
+          "source": "Now drawing from 'Battery Power'",
+          "settings": [
+            "Battery Power:",
+            "lowpowermode         0",
+            "AC Power:",
+            "lowpowermode         0"
+          ],
+          "load_average": [
+            6.96044921875,
+            8.33154296875,
+            8.0224609375
+          ]
+        },
+        "raw": "native-window/sponza-800-1.json",
+        "hash": "0a255033ba5f6e1a05ff67ed06568d65ca13112742d0b4a8901e9f368617f41e"
+      }
+    ],
+    "sponza-1280": [
+      {
+        "median_ms": 315.5585409999985,
+        "p95_ms": 332.0687919999982,
+        "frames": 192,
+        "gpu_compute_ms_median_p95": [
+          294.825104,
+          323.152292
+        ],
+        "clock": "present_return_elapsed_ms",
+        "power_source": {
+          "source": "Now drawing from 'Battery Power'",
+          "settings": [
+            "Battery Power:",
+            "lowpowermode         0",
+            "AC Power:",
+            "lowpowermode         0"
+          ],
+          "load_average": [
+            5.27587890625,
+            7.58837890625,
+            7.76708984375
+          ]
+        },
+        "raw": "native-window/sponza-1280-1.json",
+        "hash": "ef3a4a30cf9051be45c73e8a3e128abdbe29c4837e578e6cc60d78f4a14ef52e"
+      }
+    ]
+  },
+  "raw_timing_archive_sha256": "64698c14adb873003243cc3a9634d9d4de55040fc6f46971771fc2b6aac3cb70",
+  "browser_interruptions": [],
+  "offscreen_interruptions": {
+    "sponza-800": {
+      "partial_trials": [],
+      "errors": []
+    },
+    "sponza-1280": {
+      "partial_trials": [],
+      "errors": []
+    }
+  },
+  "earlier_native_interruptions": [
+    {
+      "file": "native/sponza-800-1.json",
+      "reason": "Window reported hidden after 5.57 seconds of measured frames",
+      "sha256": "6fc31900f2f3ffe0107402f9df0937179af2fc1b7c00036891c27e90ad1137dd"
+    },
+    {
+      "file": "native/sponza-800-1-retry.log",
+      "reason": "Retry produced fewer than two measured frames",
+      "sha256": "0f915f72f0f739303d4bd11b4ef9136845d41af5c524a687ed2d7b5c34d0e735"
+    },
+    {
+      "file": "sponza/sponza-800-1.log",
+      "reason": "Wake lock alone left the benchmark without two measured frames",
+      "sha256": "0f915f72f0f739303d4bd11b4ef9136845d41af5c524a687ed2d7b5c34d0e735"
+    },
+    {
+      "file": "sponza-foreground-smoke.json",
+      "reason": "Four-second smoke confirmed the opt-in foreground window after the visibility failures",
+      "sha256": "73785d0b953f5e5338c8c1ed6d2ef8bb272b9ea007749b586a0451bee840c87d"
+    },
+    {
+      "file": "native-stage7/sponza-1280-2.log",
+      "reason": "Third full-duration native attempt produced fewer than two measured frames. Two valid trials were retained.",
+      "sha256": "56745233f2f0987328b36d38eaf2de8e38a62edf55483bdfc06917850f0dff3a"
+    },
+    {
+      "file": "native-stage7/sponza-1280-2-retry-4.log",
+      "reason": "Session interrupted during the resumed window series",
+      "sha256": "5b462ea24fb4d156741a75b4873ea4e49c96abe8811ee31f4d1e060ed8940e43"
+    }
+  ]
+}

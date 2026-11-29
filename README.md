@@ -4,10 +4,11 @@ Lumen is a Rust and WGSL path tracer for Apple Silicon and WebGPU-enabled browse
 Cornell Box ceiling light to move shadows and change the colour bounced off nearby surfaces.
 Full Crytek Sponza is the native scale workload.
 
-**Current milestone · Stage 6.** The light playground runs in the browser and native viewer.
-Each light move restarts accumulation at one sample per pixel while keeping the room's GPU
-geometry resident. When the light stops, the image refines in place.
-[Stage 6 controls and evidence](07-stage-6-tiny-runtime-light-playground.md#implementation-and-verification) ·
+**Current milestone · Stage 7.** The browser comparison measures Lumen WebGPU and three.js
+WebGL2 on the same Cornell camera path and against a shared offline image reference. Full
+Sponza tests native renderer scaling. The light playground runs in both viewers.
+[Stage 7 renderer comparison](#stage-7-renderer-comparison) ·
+[Light playground controls](07-stage-6-tiny-runtime-light-playground.md#implementation-and-verification) ·
 [Architecture and rendering conventions](docs/architecture.md)
 
 ![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
@@ -39,6 +40,17 @@ cap is 128 samples per pixel.
 The fixed emitter scene is available at `/lumen/?scene=cornell`. Its benchmark uses `?benchmark=1`.
 GitHub Actions builds the bundle on each push. Public deployment has a separate workflow
 input. [Stage 5 verification and publication](06-stage-5-web-demo.md#implementation-and-verification)
+
+<!-- stage7:start -->
+## Stage 7 renderer comparison
+
+At 800 × 600 on the Apple M3, median Cornell submission intervals were **16.70 ms** in
+Lumen WebGPU and **16.70 ms** in three.js r180 WebGL2. The comparison separates display
+pacing from GPU work and includes matched captures against an offline reference. The full native
+Sponza workload reached **5.1 offscreen submissions/s** at 800 × 600 and **2.7** at 1280 × 720.
+[Comparison and side-by-side renders](benchmarks/results/stage-7/comparison.md) ·
+[Raw timing traces](benchmarks/results/stage-7/raw-timings.zip)
+<!-- stage7:end -->
 
 ## Stage 5 browser benchmark
 
