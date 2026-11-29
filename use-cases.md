@@ -7,6 +7,7 @@
 | Native live | Find camera poses and measure motion at a fixed internal resolution | Save position, orientation and FOV. Enable the normals view to inspect geometry |
 | Web demo | A link a visitor can open without installing tools | Check Cornell first, then verify the fallback with WebGPU disabled |
 | Light playground | Show geometry, visibility and transport updating together | Drag the emitter and watch the near shadow shift, then pause to accumulate indirect light |
+| Product lighting study | Choose where a matte object and its cast shadow read clearly in a still | Render both softbox positions at the same camera and compare the fixed patches. [Desktop dial study](docs/studio-lighting.md) |
 
 ## CPU renderer
 

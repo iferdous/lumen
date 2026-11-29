@@ -1,0 +1,232 @@
+{
+  "version": "v0.1.0-preview.1",
+  "executable_source_commit": "d6f2778250cf503ebfff1c1d2eea2cfb656c9496",
+  "clean_source": "git archive, independent native and WASM targets, locked offline builds",
+  "host": {
+    "device": "MacBook Air",
+    "soc": "Apple M3",
+    "memory_gib": 16,
+    "macos": "26.6.2",
+    "rust": "1.95.0"
+  },
+  "native": {
+    "format_lint_tests_and_build": "pass",
+    "hardware_tests_passed": 5,
+    "cornell_still_without_external_asset": "pass",
+    "smoke": [
+      {
+        "backend": "Metal",
+        "scene": "cornell",
+        "packed_triangles": 36,
+        "internal_extent": [
+          400,
+          300
+        ],
+        "measurement_seconds": 3,
+        "frame_count": 710,
+        "timing_boundary": "queue-submit-offscreen"
+      },
+      {
+        "backend": "Metal",
+        "scene": "sponza",
+        "packed_triangles": 262268,
+        "internal_extent": [
+          800,
+          600
+        ],
+        "measurement_seconds": 3,
+        "frame_count": 17,
+        "timing_boundary": "queue-submit-offscreen"
+      }
+    ],
+    "studio_cli_validation": "pass"
+  },
+  "web": {
+    "clippy_and_subpath_bundle": "pass",
+    "local_deployment_path": "/lumen/",
+    "real_hardware": {
+      "browser": "158.0.8127.88",
+      "webgpu": "enabled",
+      "gpuDevices": [
+        {
+          "vendorId": 4203,
+          "deviceId": 0,
+          "vendorString": "Google Inc. (Apple)",
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Version 26.6.2 (Build 25G83))",
+          "driverVendor": "Apple",
+          "driverVersion": "26.6.2"
+        }
+      ],
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "subpath": "/lumen/",
+      "coldRequests": [
+        "/lumen/",
+        "/lumen/style-9f229c6c0c81eb95.css",
+        "/lumen/viewer-680e7a00e618fd65.js",
+        "/lumen/cornell-stage-3.png",
+        "/lumen/favicon-b1d32fd84436f95d.png"
+      ],
+      "requestsAfterStart": [
+        "/lumen/",
+        "/lumen/style-9f229c6c0c81eb95.css",
+        "/lumen/viewer-680e7a00e618fd65.js",
+        "/lumen/cornell-stage-3.png",
+        "/lumen/favicon-b1d32fd84436f95d.png",
+        "/lumen/renderer/lumen-web.js",
+        "/lumen/renderer/lumen-web_bg.wasm"
+      ],
+      "creditsStatus": 200
+    },
+    "checks": {
+      "noJavaScript": true,
+      "noWebGPU": "This browser can show the still render. For camera controls, open the page in a browser with WebGPU enabled.",
+      "insecure": "To explore the scene, open this page over HTTPS or on localhost.",
+      "adapter": "The browser couldn\u2019t find a compatible GPU. Retry, or check that hardware acceleration is enabled.",
+      "device": "The viewer couldn\u2019t connect to the GPU. Retry to reconnect.",
+      "limits": "This GPU does not meet the viewer\u2019s requirements. Try another device.",
+      "pipeline": "The GPU couldn\u2019t start the renderer. Retry, or try another browser.",
+      "wasm": "Fallback remained visible and a fresh retry rendered.",
+      "lost": "Destroying the real device restored the still. Retry created a new device.",
+      "controls": "Lazy load, focus, drag, arrows, WASD, reset, normals, render phases, scales, resize, stop, and subpath reload.",
+      "touch": "First-fold Start, touch drag rotation, on-screen translation, and no horizontal overflow."
+    },
+    "light_checks": {
+      "desktop": "Visible-quad pick, captured drag, suspended camera movement, two reset paths, keyboard movement and one-sample restart.",
+      "touch": "Touch drag, cancellation, light panel and reset at 390 \u00d7 667."
+    },
+    "same_checks_on_github_build": "pass",
+    "exploratory": [
+      {
+        "name": "Firefox",
+        "version": "159.0",
+        "gpu": true,
+        "outcome": "error",
+        "status": "The canvas could not be presented. Retry to reconnect.",
+        "errors": [
+          "Lumen surface surface: canvas.getContext() returned null; webgpu not available or canvas already in use"
+        ]
+      },
+      {
+        "name": "WebKit",
+        "version": "27.2",
+        "gpu": true,
+        "outcome": "live",
+        "status": "Interactive viewer ready.",
+        "errors": []
+      }
+    ],
+    "second_physical_device": "pending",
+    "mac_renderer_matches_stage7": true,
+    "local_bundle": {
+      "LICENSE": {
+        "bytes": 1075,
+        "sha256": "ad832c3fd3023766049c49460d938b89ec04e856536e98aef800be6ca1fe8577"
+      },
+      "cornell-stage-3.png": {
+        "bytes": 170961,
+        "sha256": "de62a12c3ef70bc48d9eaaa1501b050d3e0a1dec7311f9e8c7aa5592c0583338"
+      },
+      "favicon-b1d32fd84436f95d.png": {
+        "bytes": 1376,
+        "sha256": "e66dd974f56ed7bb7ca8409bf666fdee4540514acd99728773c76df1d06c226e"
+      },
+      "index.html": {
+        "bytes": 5892,
+        "sha256": "40ab0c865e3e4656e13e24f40816d67df0142a61b203e2337d6d52a6acfa57f8"
+      },
+      "renderer/lumen-web.js": {
+        "bytes": 71734,
+        "sha256": "0b300f4ecea10e1ec1cc270a11b79baf44656c816214183fcbbb8af33d5492af"
+      },
+      "renderer/lumen-web_bg.wasm": {
+        "bytes": 291604,
+        "sha256": "df7c4c5d53ccc5a4bd6af0d67722ec08e39f6be15c5492e489185ed3289ae1b8"
+      },
+      "rust-library-copyright.html": {
+        "bytes": 425661,
+        "sha256": "90567e2718bf7fd65a71a3a43c5596488e80e5f51ed02bfea6fec54458b5f3d1"
+      },
+      "style-9f229c6c0c81eb95.css": {
+        "bytes": 5198,
+        "sha256": "1fa88a4b32b654e327377bb6ccacde6197290fdb599cff93227f660bf2ea6d13"
+      },
+      "third-party-notices.txt": {
+        "bytes": 51484,
+        "sha256": "c202c4dcb77d5e58255cd38a116a7a35501b54004c0de7c7b8b6f2a528f75e9b"
+      },
+      "viewer-680e7a00e618fd65.js": {
+        "bytes": 18365,
+        "sha256": "fe09c4c33ce5cd291056ce69598338357a14b366bd46ed05a0d108eede5a5705"
+      }
+    },
+    "ci_bundle": {
+      "LICENSE": {
+        "bytes": 1075,
+        "sha256": "ad832c3fd3023766049c49460d938b89ec04e856536e98aef800be6ca1fe8577"
+      },
+      "cornell-stage-3.png": {
+        "bytes": 170961,
+        "sha256": "de62a12c3ef70bc48d9eaaa1501b050d3e0a1dec7311f9e8c7aa5592c0583338"
+      },
+      "favicon-b1d32fd84436f95d.png": {
+        "bytes": 1376,
+        "sha256": "e66dd974f56ed7bb7ca8409bf666fdee4540514acd99728773c76df1d06c226e"
+      },
+      "index.html": {
+        "bytes": 5892,
+        "sha256": "40ab0c865e3e4656e13e24f40816d67df0142a61b203e2337d6d52a6acfa57f8"
+      },
+      "renderer/lumen-web.js": {
+        "bytes": 71734,
+        "sha256": "7e818014d712ba077f9c940004abc07609c56b6207d52990048593ac74596c65"
+      },
+      "renderer/lumen-web_bg.wasm": {
+        "bytes": 291412,
+        "sha256": "097802eee3180d7febd45e69bd7780c34e04f8ed26e3d87233e204292ab634c5"
+      },
+      "rust-library-copyright.html": {
+        "bytes": 425661,
+        "sha256": "90567e2718bf7fd65a71a3a43c5596488e80e5f51ed02bfea6fec54458b5f3d1"
+      },
+      "style-9f229c6c0c81eb95.css": {
+        "bytes": 5198,
+        "sha256": "1fa88a4b32b654e327377bb6ccacde6197290fdb599cff93227f660bf2ea6d13"
+      },
+      "third-party-notices.txt": {
+        "bytes": 51484,
+        "sha256": "c202c4dcb77d5e58255cd38a116a7a35501b54004c0de7c7b8b6f2a528f75e9b"
+      },
+      "viewer-680e7a00e618fd65.js": {
+        "bytes": 18365,
+        "sha256": "fe09c4c33ce5cd291056ce69598338357a14b366bd46ed05a0d108eede5a5705"
+      }
+    }
+  },
+  "ci": {
+    "native": {
+      "url": "https://github.com/iferdous/lumen/actions/runs/46303501406",
+      "conclusion": "success",
+      "jobs": {
+        "Native GPU and viewer checks (ubuntu-latest)": "success",
+        "CPU checks (ubuntu-latest)": "success",
+        "Native GPU and viewer checks (windows-latest)": "success",
+        "CPU checks (macos-latest)": "success",
+        "CPU checks (windows-latest)": "success",
+        "Native GPU and viewer checks (macos-latest)": "success"
+      }
+    },
+    "web": {
+      "url": "https://github.com/iferdous/lumen/actions/runs/46303501442",
+      "conclusion": "success",
+      "jobs": {
+        "build": "success"
+      }
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "studio": {
+    "scene": "studio-dial-v1",
+    "extent": [
+      800,
+      600
+    ],
+    "spp_per_run": 256,
+    "regions": {
+      "knob_left": [
+        305,
+        319,
+        330,
+        334
+      ],
+      "knob_right": [
+        470,
+        319,
+        495,
+        334
+      ],
+      "floor_left": [
+        147,
+        368,
+        160,
+        390
+      ],
+      "floor_right": [
+        640,
+        368,
+        653,
+        390
+      ]
+    },
+    "runs": {
+      "left": [
+        {
+          "seed": 42,
+          "region_linear_y": {
+            "knob_left": 0.07535444778139591,
+            "knob_right": 0.015583188388090828,
+            "floor_left": 0.21595591194846414,
+            "floor_right": 0.01805162212017702
+          },
+          "render_seconds": 3.719796,
+          "linear_sha256": "8a264c5f5674c87eac5f8d507ad771d69d0399ca7e61019fb1f861beb0444e6e"
+        },
+        {
+          "seed": 8153,
+          "region_linear_y": {
+            "knob_left": 0.07532552321932315,
+            "knob_right": 0.015620673605204374,
+            "floor_left": 0.21595722731271613,
+            "floor_right": 0.01805698766020628
+          },
+          "render_seconds": 3.800818,
+          "linear_sha256": "6a497f5cd0448614f97b22d98fbb29bfd4927074a85a925143220c62739fa8ea"
+        }
+      ],
+      "right": [
+        {
+          "seed": 42,
+          "region_linear_y": {
+            "knob_left": 0.015572509696512915,
+            "knob_right": 0.07530330143384535,
+            "floor_left": 0.018025395536496323,
+            "floor_right": 0.21607001591380035
+          },
+          "render_seconds": 3.787016,
+          "linear_sha256": "39d5d0a8aa147fb4842b6caf9308ad921b0f99b619b3daa9db7316dc932d3c62"
+        },
+        {
+          "seed": 8153,
+          "region_linear_y": {
+            "knob_left": 0.015581515289512524,
+            "knob_right": 0.07527747896218498,
+            "floor_left": 0.018042125298133628,
+            "floor_right": 0.21588474653553918
+          },
+          "render_seconds": 3.691882,
+          "linear_sha256": "8c202c456a8e886ea4c155cb7288ed7ce1e1246bac6b5f232213d004a3756a44"
+        }
+      ]
+    },
+    "contrast_ratios": [
+      {
+        "seed": 42,
+        "knob_left_left_over_right": 4.838940495138668,
+        "knob_right_right_over_left": 4.832342365275809,
+        "floor_left_left_over_right": 11.980647609713449,
+        "floor_right_right_over_left": 11.969562318296605
+      },
+      {
+        "seed": 8153,
+        "knob_left_left_over_right": 4.834287411701391,
+        "knob_right_right_over_left": 4.81909300871024,
+        "floor_left_left_over_right": 11.969611325948161,
+        "floor_right_right_over_left": 11.955745365618363
+      }
+    ]
+  },
+  "convergence": {
+    "scene": "cornell",
+    "extent": [
+      80,
+      60
+    ],
+    "trial_seeds": [
+      11,
+      31,
+      73,
+      131,
+      307,
+      599
+    ],
+    "reference_spp_per_seed": 1024,
+    "reference_seeds": [
+      5101,
+      9341
+    ],
+    "batches": {
+      "4": {
+        "nrmse": [
+          0.2659069974685771,
+          0.2548774444865569,
+          0.26393336918964533,
+          0.2810063096181225,
+          0.21783967690573905,
+          0.2856710080935397
+        ],
+        "median": 0.2649201833291112
+      },
+      "16": {
+        "nrmse": [
+          0.12069022075577084,
+          0.152960719506813,
+          0.12118885551241257,
+          0.12600907316178575,
+          0.1310559707064815,
+          0.14997745904139984
+        ],
+        "median": 0.12853252193413361
+      },
+      "64": {
+        "nrmse": [
+          0.05844920211986465,
+          0.05991649729595541,
+          0.05645665912858634,
+          0.054675691923383785,
+          0.06460091185246028,
+          0.06658731854122352
+        ],
+        "median": 0.05918284970791003
+      }
+    },
+    "ratio_64_over_4": 0.22339879492830858,
+    "upper_limit": 0.65
+  }
+}

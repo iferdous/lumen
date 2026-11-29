@@ -4,6 +4,10 @@
 copy. Allow 2–3 focused workdays. Start from the
 [benchmark artifacts](08-stage-7-benchmark-and-comparison.md).
 
+The [preview release record](docs/stage-8-preview.md) documents the implemented checks and measured
+limits. The [desktop dial study](docs/studio-lighting.md) applies the same renderer to product
+lighting, and the [asset manifest](assets/README.md) covers distributed assets and their notices.
+
 ## Release candidate checks
 
 - Run the supported locked builds, format check, Clippy and tests. Confirm the CI matrix and actual

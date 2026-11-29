@@ -4,12 +4,10 @@ Lumen is a Rust and WGSL path tracer for Apple Silicon and WebGPU-enabled browse
 Cornell Box ceiling light to move shadows and change the colour bounced off nearby surfaces.
 Full Crytek Sponza is the native scale workload.
 
-**Current milestone · Stage 7.** The browser comparison measures Lumen WebGPU and three.js
-WebGL2 on the same Cornell camera path and against a shared offline image reference. Full
-Sponza tests native renderer scaling. The light playground runs in both viewers.
-[Stage 7 renderer comparison](#stage-7-renderer-comparison) ·
-[Light playground controls](07-stage-6-tiny-runtime-light-playground.md#implementation-and-verification) ·
-[Architecture and rendering conventions](docs/architecture.md)
+**Current milestone · `v0.1.0-preview.1`.** Render an original desktop audio dial under two
+softbox positions, or open the interactive Cornell Box to move the light yourself.
+[Run the web demo](#run-the-webgpu-demo) · [Product lighting study](docs/studio-lighting.md) ·
+[Release verification and supported platforms](docs/stage-8-preview.md) · [Asset credits](assets/README.md)
 
 ![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
 
@@ -39,7 +37,25 @@ cap is 128 samples per pixel.
 
 The fixed emitter scene is available at `/lumen/?scene=cornell`. Its benchmark uses `?benchmark=1`.
 GitHub Actions builds the bundle on each push. Public deployment has a separate workflow
-input. [Stage 5 verification and publication](06-stage-5-web-demo.md#implementation-and-verification)
+input. Serve the folder over HTTPS or on localhost for WebGPU. The still is available in browsers
+without WebGPU. [Stage 5 verification](06-stage-5-web-demo.md#implementation-and-verification)
+
+## Renderer architecture
+
+```mermaid
+flowchart LR
+    S[Procedural scene or native Sponza import] --> B[Rust BVH builder]
+    B --> C[CPU reference]
+    B --> P[Packed scene buffers]
+    P --> G[WGSL path tracer]
+    G --> O[Native PNG and linear PFM]
+    G --> V[Native and Cornell WebGPU viewers]
+```
+
+The live viewers clear accumulation on camera or light changes, use one sample per moving frame,
+and refine the settled view. The preview supports opaque diffuse surfaces, perfect mirrors and
+emission. The Sponza import uses opaque diffuse `Kd` values with an added area light and sky.
+[Rendering conventions and buffer layout](docs/architecture.md)
 
 <!-- stage7:start -->
 ## Stage 7 renderer comparison
@@ -126,6 +142,7 @@ cargo build --locked --release --features gpu --bins
 target/release/gpu-offline --sentinel
 target/release/gpu-offline --scene cornell --width 400 --height 300 --spp 64 \
   --output out/stage-3/cornell.png --linear-output out/stage-3/cornell.pfm
+target/release/gpu-offline --scene studio-dial --studio-light right --spp 256 --bounces 4
 ```
 
 `--view normals`, `--view primitive-id` and `--view direct-only` select diagnostic views.
