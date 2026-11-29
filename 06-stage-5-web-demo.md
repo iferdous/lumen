@@ -55,7 +55,7 @@ compatible device before claiming that coverage. Proceed to the
 
 ## Implementation and verification
 
-The browser release uses Rust 1.95.0, wgpu 30.0.2, wasm-bindgen 0.2.130, Binaryen 133 and
+The Stage 5 browser release uses Rust 1.95.0, wgpu 30.0.2, wasm-bindgen 0.2.130, Binaryen 133 and
 Trunk 0.22.2. It serves one procedural Cornell scene. The on-screen controls expose the
 actual internal pixels after device pixel ratio and render scale. At 100%, the film is capped
 at 800×600. The default is 75% and the idle cap is 128 spp.
@@ -90,14 +90,15 @@ the 171 KB still. [Machine and run manifest](benchmarks/results/stage-5-m3.json)
 Use the [README build commands](README.md#run-the-webgpu-demo). The exact project bundle uses
 `--public-url /lumen/`, targets `lumen-web` through `web/index.html`, and serves the built
 directory under `/lumen/`. The release contains the fallback PNG, CSS, entry JS, generated
-bindings and WASM. The start action loads the last two files on demand.
+bindings and WASM. The start action loads the last two files on demand. Use `?scene=cornell`
+for the fixed emitter on a Stage 6 build. The `bench` mode selects the fixed scene itself.
 
 ```sh
-python3 scripts/check_web_bundle.py out/stage-5/serve/lumen /lumen/
+python3 scripts/check_web_bundle.py out/stage-6/serve/lumen /lumen/
 export TMPDIR="$PWD/.cache/tmp" npm_config_cache="$PWD/.cache/npm"
 npm install --prefix .cache/node --save-exact playwright-core@1.65.1
-node benchmarks/stage5.mjs checks http://127.0.0.1:8765/lumen/ out/stage-5/checks
-node benchmarks/stage5.mjs bench http://127.0.0.1:8765/lumen/ out/stage-5/measured
+node benchmarks/stage5.mjs checks 'http://127.0.0.1:8766/lumen/?scene=cornell' out/stage-5/checks
+node benchmarks/stage5.mjs bench http://127.0.0.1:8766/lumen/ out/stage-5/measured
 ```
 
 The benchmark uses the visible Chrome window and fresh browser contexts with the HTTP cache

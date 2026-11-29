@@ -1,12 +1,13 @@
 # Lumen
 
-Lumen is a Rust and WGSL path tracer project for Apple Silicon and WebGPU-enabled browsers. The
-planned demo is a Cornell Box with a draggable emitter. Full Crytek Sponza is the native scale
-workload, and the browser comparison uses the same Cornell scene in Lumen and three.js.
+Lumen is a Rust and WGSL path tracer for Apple Silicon and WebGPU-enabled browsers. Drag the
+Cornell Box ceiling light to move shadows and change the colour bounced off nearby surfaces.
+Full Crytek Sponza is the native scale workload.
 
-**Current milestone · Stage 5.** The browser demo runs the shared Cornell tracer through
-WebGPU after the visitor starts it. The static image and Cornell credit load independently.
-The native viewer and full Sponza workload are available on the Apple M3 Metal path.
+**Current milestone · Stage 6.** The light playground runs in the browser and native viewer.
+Each light move restarts accumulation at one sample per pixel while keeping the room's GPU
+geometry resident. When the light stops, the image refines in place.
+[Stage 6 controls and evidence](07-stage-6-tiny-runtime-light-playground.md#implementation-and-verification) ·
 [Architecture and rendering conventions](docs/architecture.md)
 
 ![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
@@ -23,15 +24,19 @@ Build the release bundle and serve it at the same subpath used by the Pages work
 ```sh
 bash scripts/install_web_tools.sh
 export PATH="$PWD/.cache/bin:$PATH"
-trunk build --release --locked --public-url /lumen/ --dist out/stage-5/serve/lumen
-python3 -m http.server 8765 --bind 127.0.0.1 --directory out/stage-5/serve
+trunk build --release --locked --public-url /lumen/ --dist out/stage-6/serve/lumen
+python3 -m http.server 8766 --bind 127.0.0.1 --directory out/stage-6/serve
 ```
 
-Open [the local demo](http://127.0.0.1:8765/lumen/) and select **Start viewer**. Drag or use the
-arrow keys to look around. With the image focused, use WASD and Q/E to move, Space to toggle
-surface normals, and R to reset. On touchscreens, drag to look and open **Move camera** to
-change position. **Render settings** holds scale, surface normals, and diagnostics. The
-viewer starts at 75% film scale and accumulates up to 128 samples per pixel while the camera is still.
+Open [the local demo](http://127.0.0.1:8766/lumen/) and select **Start viewer**. Drag the ceiling
+light, or open **Move light** for directional controls and **Reset light**. With the image
+focused, Shift + arrow keys move the light and L resets it. Drag elsewhere or use the arrow
+keys to look around. WASD and Q/E move the camera, Space toggles surface normals, and R
+resets the camera. Touchscreens can also use the **Move camera** disclosure. **Render settings**
+holds render scale, surface normals and diagnostics. The default film scale is 75% and the idle
+cap is 128 samples per pixel.
+
+The fixed emitter scene is available at `/lumen/?scene=cornell`. Its benchmark uses `?benchmark=1`.
 GitHub Actions builds the bundle on each push. Public deployment has a separate workflow
 input. [Stage 5 verification and publication](06-stage-5-web-demo.md#implementation-and-verification)
 
@@ -56,17 +61,19 @@ Run `python3 scripts/fetch_sponza.py` once to use Sponza.
 ```sh
 cargo build --locked --release --features live --bin gpu-live
 target/release/gpu-live
+target/release/gpu-live --scene cornell-playground
 target/release/gpu-live --scene sponza
 ```
 
 | Control | Action |
 |---|---|
-| Left mouse drag | Look around |
+| Left mouse drag | Drag the ceiling light in the playground, or look around when dragging elsewhere |
 | W/A/S/D | Move across the horizontal plane |
 | Q/E | Move down or up |
 | Space | Toggle normals |
 | R | Return to the scene's starting camera |
-| 1 / 2 | Cornell / Sponza |
+| 1 / 2 / 3 | Cornell / Sponza / Cornell light playground |
+| Arrow keys / L | Move / reset the light in the playground |
 | [ / ] | Narrow or widen the vertical FOV |
 | I | Toggle next-event estimation and BSDF-only rendering |
 | T | Toggle full and half internal resolution |

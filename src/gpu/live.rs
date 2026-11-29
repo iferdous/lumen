@@ -315,6 +315,16 @@ mod tests {
         Ok(data)
     }
 
+    fn emitter_pixel(camera: Camera, light: QuadLight, [width, height]: [u32; 2]) -> usize {
+        let relative = light.sample(0.5, 0.5) - camera.origin;
+        let depth = relative.dot(camera.forward);
+        let x = relative.dot(camera.horizontal) / (depth * camera.horizontal.length_squared());
+        let y = relative.dot(camera.vertical) / (depth * camera.vertical.length_squared());
+        let column = ((0.5 + 0.5 * x) * width as f32) as usize;
+        let row = ((0.5 - 0.5 * y) * height as f32) as usize;
+        row * width as usize + column
+    }
+
     #[test]
     #[ignore = "requires a real compute and graphics adapter"]
     fn runtime_light_updates_hits_and_sampling_without_replacing_the_scene() -> GpuResult<()> {
@@ -335,7 +345,11 @@ mod tests {
         let mut live = LiveRenderer::prepare(&context, &scene, camera, settings, config, format)?;
         assert_eq!(live.triangle_count() as usize, scene.surfaces().len() - 2);
         let emitter = scene.light().unwrap();
-        trace_and_read(&context, &mut live, 1)?;
+        let original_pixel = emitter_pixel(camera, emitter, live.extent());
+        assert_eq!(
+            trace_and_read(&context, &mut live, 1)?[original_pixel][..3],
+            [15.0; 3]
+        );
         let before = trace_and_read(&context, &mut live, 2)?;
         assert!(!live.set_light_position(emitter.origin)?);
         assert_eq!(live.samples(), 2);
@@ -344,6 +358,13 @@ mod tests {
         assert!(live.set_light_position(position)?);
         assert_eq!(live.samples(), 0);
         let first = trace_and_read(&context, &mut live, 1)?;
+        let moved_pixel = emitter_pixel(camera, moved, live.extent());
+        assert_eq!(first[moved_pixel][..3], [15.0; 3]);
+        assert!(
+            first[original_pixel][..3]
+                .iter()
+                .all(|&channel| channel < 15.0)
+        );
         let after = trace_and_read(&context, &mut live, 2)?;
         assert_ne!(before, after);
         assert_eq!(live.triangle_count() as usize, scene.surfaces().len() - 2);

@@ -186,9 +186,9 @@ pixels, sample count, recent frame interval and view.
 
 - A radiance change invalidates the history. Camera and renderer parameter updates keep the
   BVH, triangle and material uploads resident. Internal resize creates a new film buffer and
-  updates projection using its aspect. A scene or Stage 6 emitter revision replaces scene data
-  and uses the same invalidation. Stage 6 can specialize the scene update for frequent emitter
-  movement while retaining the history rule.
+  updates projection using its aspect. Replacing a scene uploads its resources and uses the same
+  invalidation. The Stage 6 emitter update stages its origin in the tracing uniform and keeps the
+  uploaded scene resident.
 - A submission after invalidation starts with count 1. Further frames at a stationary view reach
   the 256-spp default cap. Primary diagnostic views require one sample. The host advances the
   generation once per reset and keeps the same seed within a generation. The WGSL count still
@@ -224,6 +224,27 @@ projection and invalidates history. Output resize can preserve it. The browser h
 `requestAnimationFrame` and at most two outstanding submissions. Movement submits one
 sample per frame and shares the Stage 4 history rules. Stationary beauty caps at 128 spp.
 The browser benchmark fixes the film and canvas at 800×600 and records host submission intervals.
+
+## Stage 6 light playground
+
+`cornell-playground` selects the same authored room and reference camera as `cornell`. The
+GPU BVH in the playground contains the room's 34 static triangles. The tracer intersects
+the registered ceiling quad analytically before traversing the BVH and keeps the nearest
+surface. Shadow rays use the same intersection routine and a bounded segment. Light sampling
+uses the same origin, edges, normal and area in the tracing uniform.
+
+`LightControl` lives in each viewer and maps captured pointer positions through the fitted
+film to camera rays. It compares the quad hit with the static surfaces to reject an occluded
+pick, projects onto the emitter's horizontal plane, and keeps the initial grab offset. The
+full light footprint stays inside the room with 0.09 m of wall clearance. The fixed plane is
+2.78 m above the floor, above both blocks. Invalid rays retain the last valid position.
+
+When the origin changes, `LiveRenderer::set_light_position` stages the new XYZ in the existing
+16-byte origin-and-area lane and invalidates the same history as camera movement. The frame
+uploads the 240-byte tracing uniform, clears old accumulation and dispatches its first sample
+in queue order. Repeated input before the next submission coalesces to the latest origin.
+The [Stage 6 measurements](../07-stage-6-tiny-runtime-light-playground.md#measurement)
+exercise this path at a fixed camera and one sample per frame in both timing conditions.
 
 ## Build and next boundaries
 

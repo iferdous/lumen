@@ -1,0 +1,452 @@
+{
+  "renderer_commit": "bcae3e3b2cee2bdfdc598add27fa83d01a8dd5a9",
+  "native": {
+    "drag": {
+      "adapter": "Apple M3",
+      "backend": "Metal",
+      "bounce_cap": 3,
+      "camera_path": "fixed Cornell reference",
+      "display_refresh_millihertz": 60000,
+      "fps_from_median": 60.003148965232285,
+      "frame_columns": [
+        "present_return_elapsed_ms",
+        "gpu_compute_ms",
+        "light_update_cpu_ms"
+      ],
+      "frame_count": 3598,
+      "gpu_compute_ms_median_p95": [
+        7.8230625,
+        14.811875
+      ],
+      "gpu_timestamp_count": 3596,
+      "integrator": "nee",
+      "internal_extent": [
+        800,
+        600
+      ],
+      "light_motion": "scripted-ceiling-drag",
+      "light_update_cpu_ms_median_p95": [
+        0.000458,
+        0.00075
+      ],
+      "max_frames_in_flight": 2,
+      "measurement_seconds": 60,
+      "median_ms": 16.66579200000706,
+      "p95_ms": 16.843375000004016,
+      "packed_triangles": 34,
+      "present_latency_requested": 2,
+      "present_mode": "Immediate",
+      "profile": "release",
+      "requested_uncapped": true,
+      "scene": "cornell-playground",
+      "seed": 42,
+      "skipped_columns": [
+        "elapsed_seconds_including_warmup",
+        "reason"
+      ],
+      "spp_per_moving_frame": 1,
+      "surface_extent": [
+        800,
+        600
+      ],
+      "surface_format": "Bgra8UnormSrgb",
+      "warmup_seconds": 10,
+      "window_scale_factor": 2.0,
+      "workgroup_size": 8,
+      "skipped_acquisitions": 0,
+      "raw_file": "out/stage-6/native-drag.json",
+      "raw_sha256": "2f23ffc2667bc1de704db460fdf8a4b5df935fdb409d1d8cee8bc5c575a94064"
+    },
+    "stationary": {
+      "adapter": "Apple M3",
+      "backend": "Metal",
+      "bounce_cap": 3,
+      "camera_path": "fixed Cornell reference",
+      "display_refresh_millihertz": 60000,
+      "fps_from_median": 60.0618637196329,
+      "frame_columns": [
+        "present_return_elapsed_ms",
+        "gpu_compute_ms",
+        "light_update_cpu_ms"
+      ],
+      "frame_count": 3602,
+      "gpu_compute_ms_median_p95": [
+        7.821,
+        14.648125
+      ],
+      "gpu_timestamp_count": 3601,
+      "integrator": "nee",
+      "internal_extent": [
+        800,
+        600
+      ],
+      "light_motion": "stationary",
+      "light_update_cpu_ms_median_p95": [
+        0.000125,
+        0.00020800000000000001
+      ],
+      "max_frames_in_flight": 2,
+      "measurement_seconds": 60,
+      "median_ms": 16.649499999999534,
+      "p95_ms": 19.421916999999667,
+      "packed_triangles": 34,
+      "present_latency_requested": 2,
+      "present_mode": "Immediate",
+      "profile": "release",
+      "requested_uncapped": true,
+      "scene": "cornell-playground",
+      "seed": 42,
+      "skipped_columns": [
+        "elapsed_seconds_including_warmup",
+        "reason"
+      ],
+      "spp_per_moving_frame": 1,
+      "surface_extent": [
+        800,
+        600
+      ],
+      "surface_format": "Bgra8UnormSrgb",
+      "warmup_seconds": 10,
+      "window_scale_factor": 2.0,
+      "workgroup_size": 8,
+      "skipped_acquisitions": 0,
+      "raw_file": "out/stage-6/native-stationary.json",
+      "raw_sha256": "3618896bab94e67d817d18c8aa067e14eb2709ec0fab13e7b82b66590d18da14"
+    }
+  },
+  "browser": {
+    "drag": {
+      "browser": "158.0.8127.88",
+      "graphicsBackend": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Version 26.6.2 (Build 25G83))",
+      "webgpuStatus": "enabled",
+      "sourceCommit": "bcae3e3b2cee2bdfdc598add27fa83d01a8dd5a9",
+      "sourceDirty": false,
+      "host": [
+        "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83",
+        "Mac15,12\nApple M3\n17179869184"
+      ],
+      "lowPowerMode": [
+        "Battery Power:",
+        "lowpowermode         0",
+        "AC Power:",
+        "lowpowermode         0"
+      ],
+      "scene": "cornell-playground",
+      "cameraPath": "fixed Cornell reference",
+      "packedTriangles": 34,
+      "dimensions": {
+        "width": 800,
+        "height": 600,
+        "filmWidth": 800,
+        "filmHeight": 600,
+        "dpr": 2
+      },
+      "bounceCap": 3,
+      "seed": 42,
+      "workgroup": 8,
+      "warmupSeconds": 10,
+      "measurementSeconds": 60,
+      "frameColumns": [
+        "submittedElapsedMs",
+        "samples",
+        "lightUpdateHostMs"
+      ],
+      "frameCount": 3600,
+      "medianMs": 16.699999928474426,
+      "p95Ms": 17.5,
+      "fpsFromMedian": 59.88023977742326,
+      "timing": "browser requestAnimationFrame loop; host submission intervals",
+      "light_update_host_ms_median_p95": [
+        0.0,
+        0
+      ],
+      "powerBefore": "Now drawing from 'Battery Power'",
+      "powerAfter": "Now drawing from 'Battery Power'",
+      "raw_file": "out/stage-6/web-drag/browser-motion-1.json",
+      "raw_sha256": "7c2d0a8d12652c26bc39fdc69bc93e53dc4dae50605ca9cba4e36b91a42b921f"
+    },
+    "stationary": {
+      "browser": "158.0.8127.88",
+      "graphicsBackend": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Version 26.6.2 (Build 25G83))",
+      "webgpuStatus": "enabled",
+      "sourceCommit": "bcae3e3b2cee2bdfdc598add27fa83d01a8dd5a9",
+      "sourceDirty": false,
+      "host": [
+        "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83",
+        "Mac15,12\nApple M3\n17179869184"
+      ],
+      "lowPowerMode": [
+        "Battery Power:",
+        "lowpowermode         0",
+        "AC Power:",
+        "lowpowermode         0"
+      ],
+      "scene": "cornell-playground",
+      "cameraPath": "fixed Cornell reference",
+      "packedTriangles": 34,
+      "dimensions": {
+        "width": 800,
+        "height": 600,
+        "filmWidth": 800,
+        "filmHeight": 600,
+        "dpr": 2
+      },
+      "bounceCap": 3,
+      "seed": 42,
+      "workgroup": 8,
+      "warmupSeconds": 10,
+      "measurementSeconds": 60,
+      "frameColumns": [
+        "submittedElapsedMs",
+        "samples",
+        "lightUpdateHostMs"
+      ],
+      "frameCount": 3600,
+      "medianMs": 16.699999928474426,
+      "p95Ms": 17.40000009536743,
+      "fpsFromMedian": 59.88023977742326,
+      "timing": "browser requestAnimationFrame loop; host submission intervals",
+      "light_update_host_ms_median_p95": [
+        0.0,
+        0
+      ],
+      "powerBefore": "Now drawing from 'Battery Power'",
+      "powerAfter": "Now drawing from 'Battery Power'",
+      "raw_file": "out/stage-6/web-stationary/browser-motion-1.json",
+      "raw_sha256": "be04773f42952586e614319fc999fb85877e8093fc4a01bd6c4f2c92623c7751"
+    }
+  },
+  "capture": {
+    "surface_extent": [
+      800,
+      600
+    ],
+    "frames": 300,
+    "fps": 24,
+    "moving_start_frame": 120,
+    "moving_frames": 60,
+    "first_stationary_spp": 2,
+    "final_spp": 121,
+    "left_still": {
+      "source_frame": 119,
+      "spp": 120,
+      "origin": [
+        -1.035,
+        2.78,
+        -0.75
+      ]
+    },
+    "right_still": {
+      "source_frame": 298,
+      "spp": 120,
+      "origin": [
+        0.305,
+        2.78,
+        -0.75
+      ]
+    },
+    "raw_capture_manifest": "out/stage-6/native-capture/frames.json",
+    "clip": "out/stage-6/cornell-light-drag.mp4",
+    "clip_sha256": "7ce5251be27bbbd86c5d8f6e8b17da59d69b953eec0d7e9fedab81189611f74f"
+  },
+  "verification": {
+    "native_window": {
+      "adapter": "Apple M3",
+      "backend": "Metal",
+      "checks": [
+        {
+          "check": "stationary accumulation",
+          "internal": [
+            400,
+            300
+          ],
+          "samples": 2,
+          "surface": [
+            800,
+            600
+          ]
+        },
+        {
+          "check": "physical resize and zero-extent guard",
+          "internal": [
+            400,
+            300
+          ],
+          "samples": 4,
+          "simulated_zero_extent_preserved_spp": 4,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "native minimize",
+          "internal": [
+            400,
+            300
+          ],
+          "samples": 5,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "native restore and submitted frame",
+          "internal": [
+            400,
+            300
+          ],
+          "samples": 6,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "explicit surface recreation and submitted frame",
+          "internal": [
+            400,
+            300
+          ],
+          "samples": 7,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "internal resize and resumed history",
+          "internal": [
+            200,
+            150
+          ],
+          "samples": 2,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "normals shows one sample",
+          "internal": [
+            200,
+            150
+          ],
+          "samples": 1,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "return to beauty for light exercise",
+          "internal": [
+            200,
+            150
+          ],
+          "samples": 1,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "pick and drag the emitter with a fixed camera",
+          "emitter_origin": [
+            0.09201318025588989,
+            2.7799999713897705,
+            -0.5799999833106995
+          ],
+          "internal": [
+            200,
+            150
+          ],
+          "samples": 2,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "first changed-light frame has one sample",
+          "internal": [
+            200,
+            150
+          ],
+          "samples": 1,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "stationary light accumulates and L resets it",
+          "internal": [
+            200,
+            150
+          ],
+          "samples": 2,
+          "surface": [
+            720,
+            552
+          ]
+        },
+        {
+          "check": "keyboard moves the light",
+          "internal": [
+            200,
+            150
+          ],
+          "samples": 2,
+          "surface": [
+            720,
+            552
+          ]
+        }
+      ],
+      "scale_factor": 2.0
+    },
+    "browser_light": {
+      "browser": "158.0.8127.88",
+      "results": {
+        "desktop": "Visible-quad pick, captured drag, suspended camera movement, two reset paths, keyboard movement and one-sample restart.",
+        "touch": "Touch drag, cancellation, light panel and reset at 390 \u00d7 667."
+      }
+    },
+    "browser_regressions": {
+      "browser": "158.0.8127.88",
+      "results": {
+        "noJavaScript": true,
+        "noWebGPU": "This browser can show the still render. For camera controls, open the page in a browser with WebGPU enabled.",
+        "insecure": "To explore the scene, open this page over HTTPS or on localhost.",
+        "adapter": "The browser couldn\u2019t find a compatible GPU. Retry, or check that hardware acceleration is enabled.",
+        "device": "The viewer couldn\u2019t connect to the GPU. Retry to reconnect.",
+        "limits": "This GPU does not meet the viewer\u2019s requirements. Try another device.",
+        "pipeline": "The GPU couldn\u2019t start the renderer. Retry, or try another browser.",
+        "wasm": "Fallback remained visible and a fresh retry rendered.",
+        "lost": "Destroying the real device restored the still. Retry created a new device.",
+        "controls": "Lazy load, focus, drag, arrows, WASD, reset, normals, render phases, scales, resize, stop, and subpath reload.",
+        "touch": "First-fold Start, touch drag rotation, on-screen translation, and no horizontal overflow."
+      }
+    },
+    "exploratory_browsers": [
+      {
+        "name": "Firefox",
+        "version": "159.0",
+        "gpu": true,
+        "outcome": "live",
+        "status": "Interactive viewer ready.",
+        "errors": []
+      },
+      {
+        "name": "WebKit",
+        "version": "27.2",
+        "gpu": true,
+        "outcome": "live",
+        "status": "Interactive viewer ready.",
+        "errors": []
+      }
+    ]
+  }
+}
