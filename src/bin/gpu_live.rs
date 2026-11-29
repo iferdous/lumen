@@ -6,6 +6,8 @@ mod exercise;
 mod input;
 #[path = "gpu_live/measure.rs"]
 mod measure;
+#[path = "gpu_live/offscreen.rs"]
+mod offscreen;
 #[path = "gpu_live/surface.rs"]
 mod surface;
 
@@ -180,6 +182,9 @@ struct Args {
     /// Keep the measured window above ordinary desktop windows.
     #[arg(long, requires = "benchmark")]
     keep_visible: bool,
+    /// Benchmark into a GPU texture without opening a window.
+    #[arg(long, requires = "benchmark", conflicts_with_all = ["keep_visible", "light_benchmark", "uncapped"])]
+    offscreen: bool,
     /// Capture a scripted move followed by settling into numbered PNGs.
     #[arg(long)]
     record: Option<PathBuf>,
@@ -693,7 +698,7 @@ impl Viewer {
         self.context.queue.present(frame);
         let end = Instant::now();
         if let Some(bench) = &mut self.benchmark {
-            bench.presented(end, now, slot, light_update_ms);
+            bench.record_frame(end, now, slot, light_update_ms);
         }
         self.frame_queue.track(&self.context.queue);
         if let Some(capture) = &mut self.capture {
@@ -949,6 +954,9 @@ fn main() -> GpuResult<()> {
     }
     if args.record.is_some() && args.cap < 121 {
         return Err("the prescribed capture requires an accumulation cap of at least 121".into());
+    }
+    if args.offscreen {
+        return offscreen::run(args);
     }
     let el = EventLoop::new()?;
     let mut app = App {

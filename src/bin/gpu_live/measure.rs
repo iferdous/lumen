@@ -157,7 +157,7 @@ impl Benchmark {
         encoder.copy_buffer_to_buffer(&slot.resolve, 0, &slot.staging, 0, QUERY_BYTES);
     }
 
-    pub fn presented(
+    pub fn record_frame(
         &mut self,
         now: Instant,
         started: Instant,
@@ -215,17 +215,18 @@ impl Benchmark {
         metadata["fps_from_median"] = json!(1000.0 / median);
         metadata["gpu_compute_ms_median_p95"] = json!(percentiles(&gpu));
         metadata["gpu_timestamp_count"] = json!(gpu.len());
+        let clock = if metadata["timing_boundary"] == "queue-submit-offscreen" {
+            "submit_return_elapsed_ms"
+        } else {
+            "present_return_elapsed_ms"
+        };
         if light_run {
             let updates: Vec<_> = self.raw.iter().filter_map(|record| record.2).collect();
             metadata["light_update_cpu_ms_median_p95"] = json!(percentiles(&updates));
-            metadata["frame_columns"] = json!([
-                "present_return_elapsed_ms",
-                "gpu_compute_ms",
-                "light_update_cpu_ms"
-            ]);
+            metadata["frame_columns"] = json!([clock, "gpu_compute_ms", "light_update_cpu_ms"]);
             metadata["frames"] = json!(self.raw);
         } else {
-            metadata["frame_columns"] = json!(["present_return_elapsed_ms", "gpu_compute_ms"]);
+            metadata["frame_columns"] = json!([clock, "gpu_compute_ms"]);
             metadata["frames"] = json!(
                 self.raw
                     .iter()
