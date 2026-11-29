@@ -9,11 +9,19 @@ use lumen::gpu::{GpuConfig, GpuContext, GpuResult, GpuTracer};
 use lumen::integrator::Technique;
 use lumen::motion::MotionPath;
 use lumen::render::{ImageFormat, RenderSettings, View};
+use lumen::scene::{StudioLight, studio_dial};
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
 enum SceneId {
     Cornell,
     Sponza,
+    StudioDial,
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum Softbox {
+    Left,
+    Right,
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
@@ -40,6 +48,9 @@ struct Args {
     scene: SceneId,
     #[arg(long)]
     obj: Option<PathBuf>,
+    /// Softbox position for studio-dial (defaults to left).
+    #[arg(long, value_enum)]
+    studio_light: Option<Softbox>,
     #[arg(long, default_value_t = 400)]
     width: u32,
     #[arg(long, default_value_t = 300)]
@@ -86,6 +97,12 @@ fn main() -> GpuResult<()> {
     if args.obj.is_some() && !matches!(args.scene, SceneId::Sponza) {
         return Err("--obj requires --scene sponza".into());
     }
+    if args.studio_light.is_some() && !matches!(args.scene, SceneId::StudioDial) {
+        return Err("--studio-light requires --scene studio-dial".into());
+    }
+    if args.path_time.is_some() && matches!(args.scene, SceneId::StudioDial) {
+        return Err("studio-dial uses a fixed camera and has no motion path".into());
+    }
     if args.width == 0 || args.height == 0 || args.spp == 0 {
         return Err("width, height and spp must be positive".into());
     }
@@ -105,10 +122,20 @@ fn main() -> GpuResult<()> {
     let scene_name = match args.scene {
         SceneId::Cornell => "cornell",
         SceneId::Sponza => "sponza",
+        SceneId::StudioDial => "studio-dial",
     };
-    let output = args
-        .output
-        .unwrap_or_else(|| PathBuf::from(format!("out/gpu-{scene_name}.png")));
+    let softbox = args.studio_light.unwrap_or(Softbox::Left);
+    let studio_setting = match softbox {
+        Softbox::Left => "left",
+        Softbox::Right => "right",
+    };
+    let output = args.output.unwrap_or_else(|| {
+        if matches!(args.scene, SceneId::StudioDial) {
+            PathBuf::from(format!("out/gpu-{scene_name}-{studio_setting}.png"))
+        } else {
+            PathBuf::from(format!("out/gpu-{scene_name}.png"))
+        }
+    });
     let format = ImageFormat::from_path(&output).ok_or("output must end in .png, .ppm or .pfm")?;
     if let Some(path) = &args.linear_output
         && (ImageFormat::from_path(path) != Some(ImageFormat::Pfm) || path == &output)
@@ -123,6 +150,14 @@ fn main() -> GpuResult<()> {
             let (scene, camera, report) = load_sponza(&obj, settings.aspect())?;
             eprintln!("import={report:?}");
             (scene, camera)
+        }
+        SceneId::StudioDial => {
+            eprintln!("studio_light={studio_setting}");
+            let lighting = match softbox {
+                Softbox::Left => StudioLight::Left,
+                Softbox::Right => StudioLight::Right,
+            };
+            studio_dial(settings.aspect(), lighting)?
         }
     };
     let camera = if let Some(seconds) = args.path_time {

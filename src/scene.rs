@@ -3,6 +3,9 @@ use crate::camera::Camera;
 use crate::geometry::{Sphere, SurfaceHit, Triangle};
 use crate::math::{Ray, Vec3};
 
+mod studio;
+pub use studio::{StudioLight, studio_dial};
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Material {
     Diffuse { albedo: Vec3 },
