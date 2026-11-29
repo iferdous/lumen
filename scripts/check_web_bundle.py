@@ -46,10 +46,13 @@ def main():
             raise ValueError(f"Renderer loads before user opt-in: {url.path}")
     if len(bundle.scripts) != 1:
         raise ValueError("Expected one page script")
-    required = ["cornell-stage-3.png", "renderer/lumen-web.js", "renderer/lumen-web_bg.wasm"]
+    required = [
+        "cornell-stage-3.png", "renderer/lumen-web.js", "renderer/lumen-web_bg.wasm",
+        "LICENSE", "third-party-notices.txt", "rust-library-copyright.html",
+    ]
     for asset in required:
         if not (args.dist / asset).is_file():
-            raise ValueError(f"Missing renderer dependency: {asset}")
+            raise ValueError(f"Missing bundle file: {asset}")
     if any(path.suffix.lower() in (".obj", ".mtl", ".zip", ".gltf", ".glb") for path in args.dist.rglob("*")):
         raise ValueError("Native scene assets slipped into the Cornell-only web bundle")
     report = {

@@ -3,9 +3,6 @@ use crate::camera::Camera;
 use crate::geometry::{Sphere, SurfaceHit, Triangle};
 use crate::math::{Ray, Vec3};
 
-mod studio;
-pub use studio::{StudioLight, studio_dial};
-
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Material {
     Diffuse { albedo: Vec3 },
@@ -449,6 +446,11 @@ pub fn cornell_playground(aspect: f32) -> Result<(Scene, Camera), &'static str> 
     scene.runtime_light = true;
     Ok((scene, camera))
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+mod studio;
+#[cfg(not(target_arch = "wasm32"))]
+pub use studio::{StudioLight, studio_dial};
 
 #[cfg(test)]
 mod tests {
