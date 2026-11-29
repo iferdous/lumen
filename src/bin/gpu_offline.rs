@@ -4,8 +4,10 @@ use std::time::Instant;
 use clap::{Parser, ValueEnum};
 use lumen::assets::{SPONZA_OBJ, load_sponza};
 use lumen::bvh::BuildMethod;
+use lumen::camera::CameraPose;
 use lumen::gpu::{GpuConfig, GpuContext, GpuResult, GpuTracer};
 use lumen::integrator::Technique;
+use lumen::motion::MotionPath;
 use lumen::render::{ImageFormat, RenderSettings, View};
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
@@ -65,6 +67,9 @@ struct Args {
     /// Additional linear PFM from the same readback.
     #[arg(long)]
     linear_output: Option<PathBuf>,
+    /// Camera pose in seconds along the versioned scene path.
+    #[arg(long)]
+    path_time: Option<f32>,
 }
 
 fn main() -> GpuResult<()> {
@@ -119,6 +124,16 @@ fn main() -> GpuResult<()> {
             eprintln!("import={report:?}");
             (scene, camera)
         }
+    };
+    let camera = if let Some(seconds) = args.path_time {
+        if !seconds.is_finite() {
+            return Err("path time must be finite".into());
+        }
+        MotionPath::load(scene_name)?
+            .pose(CameraPose::from_camera(camera), seconds)
+            .camera([settings.width, settings.height])?
+    } else {
+        camera
     };
     let import_seconds = import.elapsed().as_secs_f64();
     let setup = Instant::now();

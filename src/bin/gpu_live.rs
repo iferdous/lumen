@@ -28,7 +28,7 @@ use winit::dpi::{LogicalSize, PhysicalSize, Size};
 use winit::event::{ElementState, MouseButton, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
-use winit::window::{CursorGrabMode, CursorIcon, Window, WindowId};
+use winit::window::{CursorGrabMode, CursorIcon, Window, WindowId, WindowLevel};
 
 use capture::Capture;
 use exercise::Exercise;
@@ -177,6 +177,9 @@ struct Args {
     /// Time the playground at a fixed camera, resetting to 1 spp every frame.
     #[arg(long, value_enum, requires = "benchmark")]
     light_benchmark: Option<LightBenchmark>,
+    /// Keep the measured window above ordinary desktop windows.
+    #[arg(long, requires = "benchmark")]
+    keep_visible: bool,
     /// Capture a scripted move followed by settling into numbered PNGs.
     #[arg(long)]
     record: Option<PathBuf>,
@@ -243,7 +246,12 @@ impl Viewer {
                 Window::default_attributes()
                     .with_title("Lumen")
                     .with_inner_size(size)
-                    .with_resizable(!scripted),
+                    .with_resizable(!scripted)
+                    .with_window_level(if args.keep_visible {
+                        WindowLevel::AlwaysOnTop
+                    } else {
+                        WindowLevel::Normal
+                    }),
             )?,
         );
         let instance =
@@ -757,6 +765,7 @@ impl Viewer {
             "surface_format": format!("{:?}", self.surface.format()),
             "present_latency_requested": 2, "requested_uncapped": true,
             "max_frames_in_flight": MAX_FRAMES_IN_FLIGHT,
+            "keep_visible": args.keep_visible,
             "adapter": self.context.adapter.name, "backend": format!("{:?}", self.context.adapter.backend),
             "seed": args.seed, "bounce_cap": args.bounces, "integrator": "nee",
             "spp_per_moving_frame": 1, "workgroup_size": args.workgroup,

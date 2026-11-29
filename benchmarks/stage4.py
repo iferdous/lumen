@@ -31,7 +31,7 @@ def write(path, contents):
     path.write_text(json.dumps(contents, indent=2, allow_nan=False) + "\n")
 
 
-def trial(output, profile, index, camera_path, attempt=1):
+def trial(output, profile, index, camera_path, attempt=1, keep_visible=False):
     label, scene, width, height, _ = profile
     name = f"{label}-{index}" if attempt == 1 else f"{label}-{index}-retry"
     log = output / f"{name}.log"
@@ -42,6 +42,8 @@ def trial(output, profile, index, camera_path, attempt=1):
         "--bounces", "3", "--seed", "42", "--workgroup", "8", "--benchmark", str(report),
         "--warmup", str(WARMUP_SECONDS), "--seconds", str(MEASUREMENT_SECONDS),
     ]
+    if keep_visible:
+        argv.append("--keep-visible")
     print(f"{name}, {WARMUP_SECONDS} s warm-up and {MEASUREMENT_SECONDS} s motion", flush=True)
     before = power_snapshot()
     with log.open("w") as stream:
@@ -79,6 +81,7 @@ def trial(output, profile, index, camera_path, attempt=1):
     raw["skipped_acquisitions"] = skipped
     raw["raw_file"] = report.name
     raw["raw_sha256"] = sha(report)
+    raw["command"] = argv
     raw["power_before"] = before
     raw["power_after"] = power_snapshot()
     del raw["camera_path"]
@@ -90,11 +93,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--output", type=Path, default=ROOT / "out/stage-4/measured")
+    parser.add_argument("--profile", action="append", choices=[p[0] for p in PROFILES],
+                        help="Select a workload. Repeat to select more than one.")
+    parser.add_argument("--keep-visible", action="store_true",
+                        help="Keep each benchmark window above ordinary desktop windows.")
     args = parser.parse_args()
     if args.runs <= 0:
         parser.error("--runs must be positive")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    profiles = tuple(p for p in PROFILES if not args.profile or p[0] in args.profile)
     asset = json.loads((ROOT / "assets/crytek-sponza.json").read_text())
     for filename, expected in asset["files"].items():
         path = ROOT / "assets/raw/crytek_sponza" / filename
@@ -103,7 +111,7 @@ def main():
     scene_path = json.loads(PATH.read_text())
     results = {
         "source_commit": command("git", "rev-parse", "HEAD"),
-        "source_dirty": bool(command("git", "status", "--porcelain")),
+        "source_dirty": bool(command("git", "status", "--porcelain", "--untracked-files=no")),
         "timestamp": datetime.now().astimezone().isoformat(),
         "path_file": str(PATH.relative_to(ROOT)),
         "path_sha256": sha(PATH),
@@ -118,7 +126,7 @@ def main():
         "sponza_asset_sha256": asset["files"],
         "workloads": {
             p[0]: {"target_median_ms": p[-1], "trials": [], "interrupted_attempts": []}
-            for p in PROFILES
+            for p in profiles
         },
     }
     if sys.platform == "darwin":
@@ -131,16 +139,16 @@ def main():
     report = output / "stage-4-benchmarks.json"
     for i in range(args.runs):
         # Rotate the order to put each profile first once in three rounds.
-        start = i % len(PROFILES)
-        for profile in PROFILES[start:] + PROFILES[:start]:
+        start = i % len(profiles)
+        for profile in profiles[start:] + profiles[:start]:
             summary = results["workloads"][profile[0]]
             trials = summary["trials"]
-            run = trial(output, profile, i + 1, scene_path)
+            run = trial(output, profile, i + 1, scene_path, keep_visible=args.keep_visible)
             if run["window_interrupted"]:
                 summary["interrupted_attempts"].append(run)
                 write(report, results)
                 print("Window visibility changed during measurement. Repeating once.", flush=True)
-                run = trial(output, profile, i + 1, scene_path, attempt=2)
+                run = trial(output, profile, i + 1, scene_path, attempt=2, keep_visible=args.keep_visible)
             trials.append(run)
             times = [entry["median_ms"] for entry in trials]
             summary["median_of_medians_ms"] = median(times)

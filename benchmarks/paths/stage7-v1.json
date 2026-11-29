@@ -1,0 +1,43 @@
+{
+  "id": "stage7-v1",
+  "extent": [800, 600],
+  "pose_tick_hz": 240,
+  "captures": [
+    {"id": "center", "seconds": 0},
+    {"id": "right", "seconds": 6},
+    {"id": "left", "seconds": 14}
+  ],
+  "regions": {
+    "floor": {
+      "center": [460, 539, 540, 561],
+      "right": [460, 539, 540, 561],
+      "left": [527, 565, 607, 587]
+    },
+    "back_wall": [352, 146, 448, 224]
+  },
+  "calibration": {
+    "pose": "center",
+    "region": "back_wall",
+    "spp": 1024,
+    "seed": 5207
+  },
+  "quality": {
+    "reference_spp": 4096,
+    "reference_seeds": [32023, 42043],
+    "live_seed_after_setup": 43,
+    "settled_spp": 128,
+    "bounce_cap": 3
+  },
+  "webgl": {
+    "revision": "180",
+    "grid_side": 3,
+    "spot_half_angle_degrees": 80,
+    "spot_penumbra": 1,
+    "shadow_map_pixels": 1024,
+    "shadow_near": 0.05,
+    "shadow_far": 6,
+    "shadow_focus": 0.8,
+    "shadow_bias": -0.00004,
+    "shadow_normal_bias": 0.006
+  }
+}

@@ -14,7 +14,9 @@ mod browser {
     use lumen::render_settings::{RenderSettings, View};
     use lumen::scene::{cornell, cornell_playground};
     use wasm_bindgen::prelude::*;
+    use wasm_bindgen_futures::JsFuture;
     use web_sys::HtmlCanvasElement;
+    use web_sys::js_sys::Promise;
 
     const LIMIT: u32 = 2;
     const CAP: u32 = 128;
@@ -169,6 +171,88 @@ mod browser {
         ) -> Result<bool, JsValue> {
             self.render(seconds, movement, dx, dy, path_time)
                 .map_err(js_error)
+        }
+
+        /// Profile a separate, single compute pass after draining the timed run.
+        pub async fn profile_sample(&mut self, seconds: f32) -> Result<Option<f64>, JsValue> {
+            if !self
+                .context
+                .device
+                .features()
+                .contains(wgpu::Features::TIMESTAMP_QUERY)
+            {
+                return Ok(None);
+            }
+            if self.submitted != self.completed() || !seconds.is_finite() {
+                return Err(js_error(
+                    "profile requires a drained queue and a finite path time",
+                ));
+            }
+            let device = &self.context.device;
+            let query = device.create_query_set(&wgpu::QuerySetDescriptor {
+                label: Some("Cornell compute timing"),
+                ty: wgpu::QueryType::Timestamp,
+                count: 2,
+            });
+            let buffer = |label, usage| {
+                device.create_buffer(&wgpu::BufferDescriptor {
+                    label: Some(label),
+                    size: 16,
+                    usage,
+                    mapped_at_creation: false,
+                })
+            };
+            let resolve_buffer = buffer(
+                "resolve Cornell timing",
+                wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+            );
+            let staging = buffer(
+                "read Cornell timing",
+                wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            );
+            self.pose = self.path.pose(self.start, seconds);
+            self.renderer
+                .set_camera(self.pose.camera(self.renderer.extent()).map_err(js_error)?);
+            self.renderer.invalidate();
+            let mut encoder = device.create_command_encoder(&Default::default());
+            self.renderer
+                .record_sample(
+                    &self.context,
+                    &mut encoder,
+                    Some(wgpu::ComputePassTimestampWrites {
+                        query_set: &query,
+                        beginning_of_pass_write_index: Some(0),
+                        end_of_pass_write_index: Some(1),
+                    }),
+                )
+                .map_err(js_error)?;
+            encoder.resolve_query_set(&query, 0..2, &resolve_buffer, 0);
+            encoder.copy_buffer_to_buffer(&resolve_buffer, 0, &staging, 0, 16);
+            self.context.queue.submit([encoder.finish()]);
+            let map = Promise::new(&mut |resolve, reject| {
+                staging
+                    .slice(..)
+                    .map_async(wgpu::MapMode::Read, move |result| match result {
+                        Ok(()) => {
+                            let _ = resolve.call0(&JsValue::UNDEFINED);
+                        }
+                        Err(error) => {
+                            let _ = reject.call1(&JsValue::UNDEFINED, &js_error(error));
+                        }
+                    });
+            });
+            JsFuture::from(map).await?;
+            let data = staging.slice(..).get_mapped_range().map_err(js_error)?;
+            let timestamp =
+                |offset| u64::from_le_bytes(data[offset..offset + 8].try_into().unwrap());
+            let ticks = timestamp(8)
+                .checked_sub(timestamp(0))
+                .filter(|&ticks| ticks > 0);
+            drop(data);
+            staging.unmap();
+            Ok(ticks.map(|ticks| {
+                ticks as f64 * f64::from(self.context.queue.get_timestamp_period()) / 1e6
+            }))
         }
     }
 
