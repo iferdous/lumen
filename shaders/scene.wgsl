@@ -40,7 +40,7 @@ struct Params {
     technique: u32,
     view: u32,
     counts: vec4<u32>,  // nodes, triangles, materials, spheres
-    flags: vec4<u32>,   // first emitter ID, has emitter, sky kind, unsampled radiance
+    flags: vec4<u32>,   // first emitter ID, emitter kind (none, triangles, runtime), sky kind, unsampled radiance
     horizon: vec4<f32>,
     zenith: vec4<f32>,
     light_origin_area: vec4<f32>,
@@ -157,8 +157,35 @@ fn sphere_t(sphere: Sphere, ray: Ray, lower: f32, upper: f32) -> f32 {
     return select(MISS_T, far_t, lower < far_t && far_t <= upper);
 }
 
+fn runtime_light_t(ray: Ray, lower: f32, upper: f32) -> f32 {
+    let normal = params.light_normal.xyz;
+    let cosine = dot3(normal, ray.direction);
+    if abs(cosine) <= 1e-8 {
+        return MISS_T;
+    }
+    let origin = params.light_origin_area.xyz;
+    let t = dot3(origin - ray.origin, normal) / cosine;
+    if !(lower < t && t <= upper) {
+        return MISS_T;
+    }
+    let relative = (ray.origin - origin) + t * ray.direction;
+    let u_area = dot3(cross(relative, params.light_v.xyz), normal);
+    let v_area = dot3(cross(params.light_u.xyz, relative), normal);
+    let area = params.light_origin_area.w;
+    return select(MISS_T, t, u_area >= 0.0 && u_area <= area && v_area >= 0.0 && v_area <= area);
+}
+
 fn trace_bvh(ray: Ray, lower: f32, maximum: f32, any_hit: bool) -> Hit {
     var best = Hit(maximum, MISS_ID, 0u, false);
+    if params.flags.y == 2u {
+        let t = runtime_light_t(ray, lower, maximum);
+        if t != MISS_T {
+            best = Hit(t, params.flags.x, 0u, false);
+            if any_hit {
+                return best;
+            }
+        }
+    }
     for (var i = 0u; i < params.counts.w; i++) {
         let ball = spheres[i];
         let t = sphere_t(ball, ray, lower, best.t);
@@ -247,6 +274,9 @@ fn trace_bvh(ray: Ray, lower: f32, maximum: f32, any_hit: bool) -> Hit {
 }
 
 fn geometric_normal(hit: Hit, point: vec3<f32>) -> vec3<f32> {
+    if params.flags.y == 2u && hit.id == params.flags.x {
+        return params.light_normal.xyz;
+    }
     if hit.sphere {
         return (point - spheres[hit.slot].center) / spheres[hit.slot].radius;
     }
@@ -254,6 +284,9 @@ fn geometric_normal(hit: Hit, point: vec3<f32>) -> vec3<f32> {
 }
 
 fn hit_material(hit: Hit) -> u32 {
+    if params.flags.y == 2u && hit.id == params.flags.x {
+        return params.counts.z - 1u;
+    }
     if hit.sphere {
         return spheres[hit.slot].ids.y;
     }

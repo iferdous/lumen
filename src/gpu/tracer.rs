@@ -6,7 +6,6 @@ use wgpu::util::DeviceExt;
 
 use crate::bvh::{BuildMethod, Bvh, STACK_CAPACITY};
 use crate::camera::Camera;
-#[cfg(not(target_arch = "wasm32"))]
 use crate::math::Vec3;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::render::Frame;
@@ -100,7 +99,12 @@ impl GpuTracer {
         }
         let image_bytes = pixel_count as u64 * PIXEL_STRIDE;
         context.storage_limit("linear accumulation", image_bytes)?;
-        let tree = Bvh::build(scene.surfaces(), config.builder)?;
+        let surfaces = if scene.runtime_light {
+            &scene.surfaces()[..scene.first_light_id]
+        } else {
+            scene.surfaces()
+        };
+        let tree = Bvh::build(surfaces, config.builder)?;
         let flat = tree.flatten(scene.materials().len())?;
         flat.validate_buffer_limits(
             limits.max_storage_buffer_binding_size,
@@ -200,6 +204,14 @@ impl GpuTracer {
 
     pub fn accumulation(&self) -> &wgpu::Buffer {
         &self.accumulation
+    }
+
+    pub(super) fn set_light_position(&mut self, position: Vec3) -> GpuResult<bool> {
+        Ok(self.params.set_light_position(position)?)
+    }
+
+    pub(super) fn triangle_count(&self) -> u32 {
+        self.params.triangle_count()
     }
 
     pub(super) fn update_frame(

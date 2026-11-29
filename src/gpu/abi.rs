@@ -52,7 +52,7 @@ impl Params {
             counts,
             flags: [
                 scene.first_light_id as u32,
-                u32::from(scene.light().is_some()),
+                u32::from(scene.light().is_some()) + u32::from(scene.runtime_light),
                 sky,
                 u32::from(scene.has_unsampled_radiance()),
             ],
@@ -69,6 +69,25 @@ impl Params {
             params.light_value = as_vec4(light.radiance(), 0.0);
         }
         params
+    }
+
+    pub(super) fn set_light_position(&mut self, position: Vec3) -> Result<bool, &'static str> {
+        if self.flags[1] != 2 {
+            return Err("this scene has no runtime light");
+        }
+        if !position.is_finite() || position.y != self.light_origin_area[1] {
+            return Err("runtime light must stay on its original plane");
+        }
+        let value = as_vec4(position, self.light_origin_area[3]);
+        if value == self.light_origin_area {
+            return Ok(false);
+        }
+        self.light_origin_area = value;
+        Ok(true)
+    }
+
+    pub(super) fn triangle_count(&self) -> u32 {
+        self.counts[1]
     }
 
     pub(super) fn update_frame(

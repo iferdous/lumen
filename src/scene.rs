@@ -40,7 +40,7 @@ pub enum Geometry {
 
 impl Geometry {
     #[inline]
-    fn intersect(self, ray: Ray, t_min: f32, t_max: f32) -> Option<SurfaceHit> {
+    pub(crate) fn intersect(self, ray: Ray, t_min: f32, t_max: f32) -> Option<SurfaceHit> {
         match self {
             Self::Triangle(triangle) => triangle.intersect(ray, t_min, t_max),
             Self::Sphere(sphere) => sphere.intersect(ray, t_min, t_max),
@@ -163,6 +163,7 @@ pub struct Scene {
     surfaces: Vec<Surface>,
     light: Option<QuadLight>,
     pub(crate) first_light_id: usize,
+    pub(crate) runtime_light: bool,
     has_unsampled_radiance: bool,
     pub(crate) environment: Environment,
     acceleration: Option<FlatBvh>,
@@ -226,6 +227,7 @@ impl Scene {
             surfaces,
             light,
             first_light_id,
+            runtime_light: false,
             has_unsampled_radiance,
             environment,
             acceleration: None,
@@ -252,12 +254,14 @@ impl Scene {
     /// Replace the registered emitter and its visible geometry as one scene update.
     pub fn with_light(&self, light: Option<QuadLight>) -> Result<Self, &'static str> {
         let material_count = self.materials.len() - usize::from(self.light.is_some());
-        Self::with_environment(
+        let mut scene = Self::with_environment(
             self.materials[..material_count].to_vec(),
             self.surfaces[..self.first_light_id].to_vec(),
             light,
             self.environment,
-        )
+        )?;
+        scene.runtime_light = self.runtime_light && light.is_some();
+        Ok(scene)
     }
 
     pub(crate) fn has_unsampled_radiance(&self) -> bool {
@@ -363,7 +367,7 @@ fn add_block(
     Ok(())
 }
 
-const CORNELL_HALF_WIDTH: f32 = 1.4;
+pub(crate) const CORNELL_HALF_WIDTH: f32 = 1.4;
 const CORNELL_HEIGHT: f32 = 2.8;
 const CORNELL_CAMERA: Vec3 = Vec3::new(0.0, 1.45, 4.95);
 const CORNELL_TARGET: Vec3 = Vec3::new(0.0, 1.21, 0.0);
@@ -434,6 +438,13 @@ pub fn cornell(aspect: f32) -> Result<(Scene, Camera), &'static str> {
             aspect,
         )?,
     ))
+}
+
+/// Same room and reference camera, with the registered light outside the GPU BVH.
+pub fn cornell_playground(aspect: f32) -> Result<(Scene, Camera), &'static str> {
+    let (mut scene, camera) = cornell(aspect)?;
+    scene.runtime_light = true;
+    Ok((scene, camera))
 }
 
 #[cfg(test)]

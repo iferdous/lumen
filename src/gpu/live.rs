@@ -1,5 +1,6 @@
 use crate::camera::Camera;
 use crate::integrator::Technique;
+use crate::math::{Ray, Vec3};
 use crate::render_settings::{RenderSettings, View};
 use crate::scene::Scene;
 
@@ -94,6 +95,37 @@ impl LiveRenderer {
         self.history.invalidate();
     }
 
+    /// Stage the new origin with the frame uniform and invalidate the shared radiance history.
+    pub fn set_light_position(&mut self, position: Vec3) -> GpuResult<bool> {
+        let changed = self.tracer.set_light_position(position)?;
+        if changed {
+            self.invalidate();
+        }
+        Ok(changed)
+    }
+
+    pub fn triangle_count(&self) -> u32 {
+        self.tracer.triangle_count()
+    }
+
+    /// Cast through the displayed film. A captured drag may continue past its edges.
+    pub fn pointer_ray(
+        &self,
+        surface_extent: [u32; 2],
+        point: [f32; 2],
+        captured: bool,
+    ) -> Option<Ray> {
+        if surface_extent.contains(&0) || !point.into_iter().all(f32::is_finite) {
+            return None;
+        }
+        let [x, y, width, height] = fit(self.extent(), surface_extent);
+        let u = (point[0] - x) / width;
+        let v = (point[1] - y) / height;
+        if !captured && (!(0.0..=1.0).contains(&u) || !(0.0..=1.0).contains(&v)) {
+            return None;
+        }
+        Some(self.camera.ray(u, v))
+    }
     pub fn set_camera(&mut self, camera: Camera) {
         if self.camera != camera {
             self.camera = camera;
@@ -170,8 +202,7 @@ impl LiveRenderer {
         Ok(())
     }
 
-    /// Shared scene and emitter invalidation hook. A revised emitter is supplied
-    /// as a scene with consistent visible geometry and explicit sampling data.
+    /// Replace the resident scene and invalidate the shared history.
     pub fn replace_scene(
         &mut self,
         context: &GpuContext,
@@ -241,7 +272,7 @@ fn fit(source: [u32; 2], surface: [u32; 2]) -> [f32; 4] {
 mod tests {
     use super::*;
     use crate::math::Vec3;
-    use crate::scene::{QuadLight, cornell};
+    use crate::scene::{QuadLight, cornell, cornell_playground};
 
     #[test]
     fn fit_centers_without_stretching_at_retina_and_widescreen_extents() {
@@ -282,6 +313,59 @@ mod tests {
                 .all(|pixel| pixel[3] == samples as f32 && pixel.iter().all(|v| v.is_finite()))
         );
         Ok(data)
+    }
+
+    #[test]
+    #[ignore = "requires a real compute and graphics adapter"]
+    fn runtime_light_updates_hits_and_sampling_without_replacing_the_scene() -> GpuResult<()> {
+        let context = pollster::block_on(GpuContext::request())?;
+        let mut settings = RenderSettings {
+            width: 80,
+            height: 60,
+            spp: 2,
+            seed: 42,
+            bounce_cap: 3,
+            technique: Technique::NextEvent,
+            view: View::Beauty,
+            count_rays: false,
+        };
+        let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+        let config = GpuConfig::default();
+        let (scene, camera) = cornell_playground(settings.aspect())?;
+        let mut live = LiveRenderer::prepare(&context, &scene, camera, settings, config, format)?;
+        assert_eq!(live.triangle_count() as usize, scene.surfaces().len() - 2);
+        let emitter = scene.light().unwrap();
+        trace_and_read(&context, &mut live, 1)?;
+        let before = trace_and_read(&context, &mut live, 2)?;
+        assert!(!live.set_light_position(emitter.origin)?);
+        assert_eq!(live.samples(), 2);
+        let position = emitter.origin + Vec3::new(0.64, 0.0, -0.12);
+        let moved = QuadLight::new(position, emitter.edge_u, emitter.edge_v, emitter.radiance())?;
+        assert!(live.set_light_position(position)?);
+        assert_eq!(live.samples(), 0);
+        let first = trace_and_read(&context, &mut live, 1)?;
+        let after = trace_and_read(&context, &mut live, 2)?;
+        assert_ne!(before, after);
+        assert_eq!(live.triangle_count() as usize, scene.surfaces().len() - 2);
+
+        // Replay the independently built destination using the same history seed.
+        settings.seed = settings.seed.wrapping_add(live.history.generation);
+        let restored = scene.with_light(Some(moved))?;
+        let mut replay =
+            LiveRenderer::prepare(&context, &restored, camera, settings, config, format)?;
+        assert_eq!(first, trace_and_read(&context, &mut replay, 1)?);
+        assert_eq!(after, trace_and_read(&context, &mut replay, 2)?);
+
+        // The legacy two-triangle light gives the same unjittered geometric normals.
+        let old = cornell(settings.aspect())?.0.with_light(Some(moved))?;
+        settings.view = View::Normals;
+        live.set_view(settings.view, settings.technique);
+        let mut legacy = LiveRenderer::prepare(&context, &old, camera, settings, config, format)?;
+        assert_eq!(
+            trace_and_read(&context, &mut live, 1)?,
+            trace_and_read(&context, &mut legacy, 1)?
+        );
+        Ok(())
     }
 
     #[test]
