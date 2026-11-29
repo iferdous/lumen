@@ -45,7 +45,23 @@
             </p>
             <button id="reset" type="button">Reset camera</button>
           </div>
-          <p id="camera-help" class="camera-help">Drag<span class="keyboard-hint"> or use the arrow keys</span> to look around. <span class="keyboard-hint">Move with <kbd>WASD</kbd> and <kbd>Q</kbd> / <kbd>E</kbd>.</span> <span id="refine-help">Hold still for a clearer image.</span></p>
+          <p id="camera-help" class="camera-help">
+            <span id="light-help" hidden>Drag the ceiling light to move it. Drag elsewhere to look.</span>
+            <span id="look-help">Drag to look around.</span>
+            <span class="keyboard-hint">Use the arrow keys to look and <kbd>WASD</kbd> or <kbd>Q</kbd> / <kbd>E</kbd> to move.</span>
+            <span id="refine-help">Hold still for a clearer image.</span>
+          </p>
+          <details id="light-controls" hidden>
+            <summary>Move light</summary>
+            <p class="light-hint keyboard-hint">With the image focused, hold <kbd>Shift</kbd> and use the arrow keys to move the light. <kbd>L</kbd> resets it.</p>
+            <div class="light-buttons">
+              <button type="button" data-light="-1,0">Left</button>
+              <button type="button" data-light="1,0">Right</button>
+              <button type="button" data-light="0,-1">Back</button>
+              <button type="button" data-light="0,1">Front</button>
+              <button id="reset-light" type="button">Reset light</button>
+            </div>
+          </details>
           <details id="touch-movement" class="touch-movement">
             <summary>Move camera</summary>
             <div class="move-buttons">

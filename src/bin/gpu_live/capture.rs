@@ -9,10 +9,11 @@ use lumen::motion::MotionPath;
 
 const MOVING_FRAMES: u32 = 60;
 const TOTAL_FRAMES: u32 = 180;
+const LIGHT_LEAD_IN: u32 = 120;
 const PLAYBACK_FPS: u32 = 24;
 
 pub struct Capture {
-    path: MotionPath,
+    path: Option<MotionPath>,
     directory: PathBuf,
     staging: wgpu::Buffer,
     row: u32,
@@ -33,7 +34,9 @@ impl Capture {
         let row = (extent[0] * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
         let staging = context.staging("live capture", u64::from(row) * u64::from(extent[1]))?;
         Ok(Self {
-            path: MotionPath::load(scene)?,
+            path: (scene != "cornell-playground")
+                .then(|| MotionPath::load(scene))
+                .transpose()?,
             directory,
             staging,
             row,
@@ -48,12 +51,30 @@ impl Capture {
 
     pub fn pose(&self, start: Pose) -> Pose {
         let index = (self.frames.len() as u32 + 1).min(MOVING_FRAMES);
-        self.path
-            .pose(start, (index as f32 * 2.0) / PLAYBACK_FPS as f32)
+        self.path.as_ref().map_or(start, |path| {
+            path.pose(start, (index as f32 * 2.0) / PLAYBACK_FPS as f32)
+        })
+    }
+
+    pub fn light_time(&self) -> Option<f32> {
+        self.path.is_none().then(|| {
+            let frame = (self.frames.len() as u32 + 1)
+                .saturating_sub(LIGHT_LEAD_IN)
+                .min(MOVING_FRAMES);
+            -1.25 + (frame as f32 * 2.5) / MOVING_FRAMES as f32
+        })
+    }
+
+    fn moving_start(&self) -> u32 {
+        if self.path.is_none() {
+            LIGHT_LEAD_IN
+        } else {
+            0
+        }
     }
 
     pub fn complete(&self) -> bool {
-        self.frames.len() == TOTAL_FRAMES as usize
+        self.frames.len() == (TOTAL_FRAMES + self.moving_start()) as usize
     }
 
     pub fn copy(
@@ -114,6 +135,8 @@ impl Capture {
                 &json!({
                     "source": "native viewer surface copy after display pass",
                     "playback_fps": PLAYBACK_FPS, "moving_frames": MOVING_FRAMES,
+                    "moving_start": self.moving_start(),
+                    "subject": if self.path.is_none() { "light" } else { "camera" },
                     "surface_extent": self.extent, "frames": self.frames,
                 }),
             )?;

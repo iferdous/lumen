@@ -35,7 +35,12 @@ def main():
                 if image.size != (width, height):
                     raise ValueError(f'{frame["png"]} changed surface extent')
                 iw, ih = frame["internal"]
-                activity = "Moving" if index < report["moving_frames"] else "Stationary"
+                moving_start = report.get("moving_start", 0)
+                moving = moving_start <= index < moving_start + report["moving_frames"]
+                if report.get("subject") == "light":
+                    activity = "Light moving" if moving else "Light held"
+                else:
+                    activity = "Moving" if moving else "Stationary"
                 title = f'{activity}  |  {iw} x {ih}  |  {frame["spp"]} spp'
                 draw = ImageDraw.Draw(image)
                 left, top, right, bottom = draw.textbbox((18, 18), title, font=font)

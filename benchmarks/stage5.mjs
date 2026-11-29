@@ -275,9 +275,119 @@ async function entries(page) {
     })));
 }
 
-async function measure(browser) {
+async function verifyLight(browser) {
+  const observeReadout = page => page.evaluate(() => {
+    const phase = document.querySelector("#render-state");
+    const samples = document.querySelector("#samples");
+    window.lightReadouts = [];
+    new MutationObserver(() => window.lightReadouts.push([phase.textContent, Number(samples.textContent)]))
+      .observe(document.querySelector(".readout"), { subtree: true, childList: true });
+  });
+  const sawLightMove = page => page.evaluate(
+    () => window.lightReadouts.some(([phase, samples]) => phase === "Moving light" && samples === 1),
+  );
+  const desktop = await inPage(browser, async (page, _, url) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(String(error)));
+    await page.goto(url);
+    await stillVisible(page);
+    assert(!(await page.locator("#light-controls").isVisible()));
+    await begin(page);
+    const canvas = page.locator("#canvas");
+    const pixels = async () => hash(await canvas.screenshot({
+      scale: "css", style: "canvas { outline: none !important; }",
+    }));
+    await page.keyboard.press("Space");
+    await sampleIs(page, "render-state", "Surface normals");
+    const initial = await pixels();
+    const rect = await canvas.boundingBox();
+    const lamp = { x: rect.x + rect.width * 0.5, y: rect.y + rect.height * 0.038 };
+    const isLight = async x => {
+      await page.mouse.move(x, lamp.y);
+      return await canvas.getAttribute("data-light-target") === "true";
+    };
+    assert(await isLight(lamp.x), "Picked the visible lamp");
+    await page.mouse.down();
+    await page.keyboard.down("w");
+    try {
+      await page.mouse.move(lamp.x + rect.width * 0.12, lamp.y, { steps: 10 });
+      await page.waitForTimeout(120);
+    } finally {
+      await page.keyboard.up("w");
+      await page.mouse.up();
+    }
+    assert(!(await isLight(lamp.x)), "The lamp left its starting position");
+    assert(await isLight(lamp.x + rect.width * 0.12), "The lamp followed the pointer");
+    assert.equal(await pixels(), initial, "Ceiling and emitter normals agree and the camera remained fixed");
+    await page.keyboard.press("l");
+    await page.waitForTimeout(120);
+    assert(await isLight(lamp.x), "Keyboard reset restored the starting position");
+    for (let step = 0; step < 6; step++) await page.keyboard.press("Shift+ArrowLeft");
+    await page.waitForTimeout(120);
+    assert(!(await isLight(lamp.x)), "Keyboard moved the light away from its starting position");
+    await page.locator("#light-controls > summary").click();
+    await button(page, "Reset light").click();
+    await page.waitForTimeout(120);
+    assert.equal(await pixels(), initial);
+    await canvas.focus();
+    await page.keyboard.press("Space");
+    await sampleIs(page, "render-state", "Settled");
+
+    await observeReadout(page);
+    const area = await canvas.boundingBox();
+    const x = area.x + area.width * 0.5;
+    const y = area.y + area.height * 0.038;
+    await page.mouse.move(x, y);
+    assert.equal(await canvas.getAttribute("data-light-target"), "true", "Button reset restored the starting position");
+    await page.mouse.down();
+    try {
+      for (let step = 1; step <= 8; step++) {
+        await page.mouse.move(x - step * area.width * 0.015, y);
+        await page.waitForTimeout(30);
+      }
+    } finally {
+      await page.mouse.up();
+    }
+    await sampleIs(page, "render-state", "Settled");
+    const readouts = await page.evaluate(() => window.lightReadouts);
+    assert(await sawLightMove(page));
+    assert(readouts.some(([phase, samples]) => phase === "Refining" && samples >= 2));
+    assert(readouts.some(([phase, samples]) => phase === "Settled" && samples === 128));
+    await shot(page, "playground-desktop.png");
+    assert.deepEqual(errors, []);
+    return "Visible-quad pick, captured drag, suspended camera movement, two reset paths, keyboard movement and one-sample restart.";
+  });
+  const touch = await inPage(browser, async (page, context, url) => {
+    await page.goto(url);
+    await begin(page);
+    const canvas = page.locator("#canvas");
+    const rect = await canvas.boundingBox();
+    const touch = await context.newCDPSession(page);
+    const from = { x: Math.round(rect.x + rect.width * 0.5), y: Math.round(rect.y + rect.height * 0.038) };
+    const send = (type, touchPoints) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await observeReadout(page);
+    await send("touchStart", [from]);
+    assert.equal(await canvas.getAttribute("data-light-target"), "true");
+    for (let step = 1; step <= 5; step++) {
+      await send("touchMove", [{ ...from, x: from.x + 8 * step }]);
+      await page.waitForTimeout(35);
+    }
+    await send("touchCancel", []);
+    assert.equal(await canvas.getAttribute("data-light-target"), null);
+    await sampleIs(page, "render-state", "Settled");
+    assert(await sawLightMove(page));
+    await page.locator("#light-controls > summary").tap();
+    await shot(page, "playground-mobile.png");
+    await button(page, "Reset light").tap();
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    return "Touch drag, cancellation, light panel and reset at 390 × 667.";
+  }, undefined, address, { viewport: { width: 390, height: 667 }, isMobile: true, hasTouch: true });
+  return { desktop, touch };
+}
+
+async function measure(browser, light) {
   const runs = [];
-  const durations = { seconds: 60, warmup: 10 };
+  const durations = { seconds: 60, warmup: 10, light };
   const trials = Number(process.env.LUMEN_TRIALS ?? 3);
   assert(Number.isInteger(trials) && trials > 0);
   const cdp = await browser.newBrowserCDPSession();
@@ -288,7 +398,7 @@ async function measure(browser) {
     graphicsBackend: gpu.auxAttributes?.glRenderer,
     webgpuStatus: gpu.featureStatus?.webgpu,
     sourceCommit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-    sourceDirty: !!execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim(),
+    sourceDirty: !!execFileSync("git", ["status", "--porcelain", "--untracked-files=no"], { encoding: "utf8" }).trim(),
     delivery: "localhost HTTP, cold browser context, cache disabled by CDP, no network throttling",
     viewport, deviceScaleFactor: 2, runs,
   };
@@ -304,7 +414,7 @@ async function measure(browser) {
       .split("\n").filter(line => /^(Battery Power:|AC Power:)|lowpowermode/.test(line)).map(line => line.trim());
   }
   for (let i = 0; i < trials; i++) {
-    console.log(`Trial ${i + 1}/${trials}, 10 s warm-up and 60 s visible motion`);
+    console.log(`Trial ${i + 1}/${trials}, 10 s warm-up and 60 s ${light ?? "camera motion"}`);
     const powerBefore = power();
     const raw = await inPage(browser, async (page, context, url) => {
       const protocol = await context.newCDPSession(page);
@@ -320,10 +430,16 @@ async function measure(browser) {
       assert(loadAssets.some(entry => entry.path.endsWith(".wasm") && entry.transferBytes > 0));
       const result = await page.evaluate(settings => window.lumenBenchmark.run(settings), durations);
       assert(result.frames.every(([, samples]) => samples === 1));
+      if (light) {
+        assert.equal(result.scene, "cornell-playground");
+        assert.equal(result.lightMotion, light);
+        assert.equal(result.packedTriangles, 34);
+        assert(result.frames.every(([, , ms]) => Number.isFinite(ms) && ms >= 0));
+      }
       assert(result.frames.at(-1)[0] >= 59000);
       assert.deepEqual(result.dimensions, { width: 800, height: 600, filmWidth: 800, filmHeight: 600, dpr: 2 });
       return { ...result, staticAssets, loadAssets };
-    }, undefined, new URL("?benchmark=1", address).href);
+    }, undefined, new URL(light ? "?benchmark=1&scene=cornell-playground" : "?benchmark=1", address).href);
     const rawFile = `browser-motion-${i + 1}.json`;
     save(rawFile, raw);
     const { frames, ...summary } = raw;
@@ -375,8 +491,12 @@ if (mode === "explore") {
     headless, executablePath: existsSync(chrome) ? chrome : undefined,
   });
   try {
-    if (mode === "bench") {
-      await measure(browser);
+    if (["bench", "light-drag", "light-stationary"].includes(mode)) {
+      await measure(browser, mode === "bench" ? undefined : mode.slice("light-".length));
+    } else if (mode === "light-checks") {
+      const results = await verifyLight(browser);
+      save("light-checks.json", { browser: browser.version(), results });
+      console.log(results);
     } else {
       assert(["checks", "fallback-only"].includes(mode));
       const results = await verify(browser, mode === "fallback-only");

@@ -2,6 +2,8 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use lumen::gpu::GpuResult;
+use lumen::math::Vec3;
+use lumen::playground::LightControl;
 use serde_json::{Value, json};
 use winit::dpi::PhysicalSize;
 use winit::event::ElementState;
@@ -15,6 +17,7 @@ pub struct Exercise {
     step: usize,
     initial_internal: [u32; 2],
     initial_surface: [u32; 2],
+    initial_light: Option<Vec3>,
     evidence: Vec<Value>,
 }
 
@@ -26,6 +29,7 @@ impl Exercise {
             step: 0,
             initial_internal: viewer.renderer.extent(),
             initial_surface: viewer.surface.extent(),
+            initial_light: viewer.light.as_ref().map(LightControl::position),
             evidence: Vec::new(),
         }
     }
@@ -100,12 +104,64 @@ impl Exercise {
                 "internal resize and resumed history"
             }
             6 if viewer.renderer.samples() == 1 => "normals shows one sample",
+            7 if self.initial_light.is_some() => {
+                viewer.key(KeyCode::Space, ElementState::Pressed, false, args)?;
+                "return to beauty for light exercise"
+            }
+            8 if viewer.renderer.samples() >= 2 => {
+                let [w, h] = viewer.surface.extent().map(f64::from);
+                let [fw, fh] = viewer.renderer.extent().map(f64::from);
+                let film_height = h.min(w * fh / fw);
+                let lamp = (w * 0.5, (h - film_height) * 0.5 + film_height * 0.038);
+                let camera = viewer.pose;
+                viewer.move_pointer(lamp)?;
+                viewer.press_pointer();
+                if !viewer.dragging_light() {
+                    return Err("the pointer failed to pick the visible emitter".into());
+                }
+                viewer.move_pointer((lamp.0 + w * 0.10, lamp.1))?;
+                viewer.end_pointer();
+                let position = viewer.light.as_ref().unwrap().position();
+                if Some(position) == self.initial_light
+                    || viewer.pose != camera
+                    || viewer.renderer.samples() != 0
+                    || viewer.dragging_light()
+                {
+                    return Err(
+                        "the light drag failed to move, invalidate, or release cleanly".into(),
+                    );
+                }
+                evidence["emitter_origin"] = json!(position.to_array());
+                "pick and drag the emitter with a fixed camera"
+            }
+            9 if viewer.renderer.samples() == 1 => "first changed-light frame has one sample",
+            10 if viewer.renderer.samples() >= 2 => {
+                viewer.key(KeyCode::KeyL, ElementState::Pressed, false, args)?;
+                if viewer.light.as_ref().map(LightControl::position) != self.initial_light
+                    || viewer.renderer.samples() != 0
+                {
+                    return Err(
+                        "the light reset failed to restore its position and invalidate".into(),
+                    );
+                }
+                "stationary light accumulates and L resets it"
+            }
+            11 if viewer.renderer.samples() >= 2 => {
+                viewer.key(KeyCode::ArrowLeft, ElementState::Pressed, false, args)?;
+                if viewer.light.as_ref().map(LightControl::position) == self.initial_light
+                    || viewer.renderer.samples() != 0
+                {
+                    return Err("the arrow key failed to move the emitter and invalidate".into());
+                }
+                "keyboard moves the light"
+            }
             _ => return Ok(false),
         };
         evidence["check"] = json!(check);
         self.evidence.push(evidence);
         self.step += 1;
-        if self.step == 7 {
+        let total = if self.initial_light.is_some() { 12 } else { 7 };
+        if self.step == total {
             write_json(
                 &self.output,
                 &json!({

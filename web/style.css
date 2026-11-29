@@ -84,6 +84,7 @@ button[aria-pressed="true"] { background: #3a3225; border-color: var(--accent); 
 .viewport canvas { visibility: hidden; touch-action: pinch-zoom; }
 .viewport.live canvas { visibility: visible; cursor: grab; }
 .viewport.live canvas:active { cursor: grabbing; }
+.viewport.live canvas[data-light-target="true"] { cursor: move; }
 .viewport canvas:focus-visible { outline-offset: -4px; }
 
 .preview, .readout, .camera-help, figcaption {
@@ -103,6 +104,8 @@ summary { width: fit-content; padding-block: 0.75rem; min-height: 2.75rem; font-
 summary:hover { color: var(--accent); }
 .touch-movement { display: none; }
 .move-buttons { display: grid; max-width: 22rem; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+.light-hint { margin: 0 0 0.7rem; color: var(--muted); font-size: 0.875rem; line-height: 1.55; }
+.light-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
 .settings-content { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 2rem; margin-block: 0.4rem 1rem; }
 .scale-control { display: flex; align-items: center; gap: 0.65rem; font-size: 0.875rem; }
 .settings-controls p { margin: 0.55rem 0 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }

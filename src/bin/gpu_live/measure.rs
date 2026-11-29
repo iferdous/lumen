@@ -75,7 +75,7 @@ pub struct Benchmark {
     start: Option<Instant>,
     pub path: MotionPath,
     slots: Vec<TimingSlot>,
-    raw: Vec<(f64, Option<f64>)>,
+    raw: Vec<(f64, Option<f64>, Option<f64>)>,
     skipped: Vec<(f64, &'static str)>,
 }
 
@@ -157,7 +157,13 @@ impl Benchmark {
         encoder.copy_buffer_to_buffer(&slot.resolve, 0, &slot.staging, 0, QUERY_BYTES);
     }
 
-    pub fn presented(&mut self, now: Instant, started: Instant, slot: Option<usize>) {
+    pub fn presented(
+        &mut self,
+        now: Instant,
+        started: Instant,
+        slot: Option<usize>,
+        light_update_ms: Option<f64>,
+    ) {
         let from = self.start.unwrap() + self.warmup;
         if started < from {
             return;
@@ -172,7 +178,8 @@ impl Benchmark {
                 });
             slot.pending = Some((self.raw.len(), recv));
         }
-        self.raw.push(((now - from).as_secs_f64() * 1e3, None));
+        self.raw
+            .push(((now - from).as_secs_f64() * 1e3, None, light_update_ms));
     }
 
     pub fn skipped(&mut self, now: Instant, reason: &'static str) {
@@ -194,7 +201,12 @@ impl Benchmark {
             .collect();
         let gpu: Vec<_> = self.raw.iter().filter_map(|record| record.1).collect();
         let (median, p95) = percentiles(&intervals).unwrap();
-        metadata["camera_path"] = serde_json::from_str(PATHS)?;
+        let light_run = metadata["light_motion"].is_string();
+        metadata["camera_path"] = if light_run {
+            json!("fixed Cornell reference")
+        } else {
+            serde_json::from_str(PATHS)?
+        };
         metadata["warmup_seconds"] = json!(self.warmup.as_secs());
         metadata["measurement_seconds"] = json!(self.duration.as_secs());
         metadata["frame_count"] = json!(self.raw.len());
@@ -203,8 +215,24 @@ impl Benchmark {
         metadata["fps_from_median"] = json!(1000.0 / median);
         metadata["gpu_compute_ms_median_p95"] = json!(percentiles(&gpu));
         metadata["gpu_timestamp_count"] = json!(gpu.len());
-        metadata["frame_columns"] = json!(["present_return_elapsed_ms", "gpu_compute_ms"]);
-        metadata["frames"] = json!(self.raw);
+        if light_run {
+            let updates: Vec<_> = self.raw.iter().filter_map(|record| record.2).collect();
+            metadata["light_update_cpu_ms_median_p95"] = json!(percentiles(&updates));
+            metadata["frame_columns"] = json!([
+                "present_return_elapsed_ms",
+                "gpu_compute_ms",
+                "light_update_cpu_ms"
+            ]);
+            metadata["frames"] = json!(self.raw);
+        } else {
+            metadata["frame_columns"] = json!(["present_return_elapsed_ms", "gpu_compute_ms"]);
+            metadata["frames"] = json!(
+                self.raw
+                    .iter()
+                    .map(|&(t, gpu, _)| (t, gpu))
+                    .collect::<Vec<_>>()
+            );
+        }
         metadata["skipped_columns"] = json!(["elapsed_seconds_including_warmup", "reason"]);
         metadata["skipped"] = json!(self.skipped);
         write_json(&self.output, &metadata)?;

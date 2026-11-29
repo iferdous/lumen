@@ -10,8 +10,9 @@ mod browser {
     use lumen::integrator::Technique;
     use lumen::math::Vec3;
     use lumen::motion::MotionPath;
+    use lumen::playground::LightControl;
     use lumen::render_settings::{RenderSettings, View};
-    use lumen::scene::cornell;
+    use lumen::scene::{cornell, cornell_playground};
     use wasm_bindgen::prelude::*;
     use web_sys::HtmlCanvasElement;
 
@@ -29,6 +30,7 @@ mod browser {
         start: CameraPose,
         pose: CameraPose,
         path: MotionPath,
+        light: Option<LightControl>,
         view: View,
         submitted: u32,
         completed: Arc<AtomicU32>,
@@ -49,8 +51,9 @@ mod browser {
             canvas: HtmlCanvasElement,
             width: u32,
             height: u32,
+            playground: bool,
         ) -> Result<BrowserViewer, JsValue> {
-            Self::create(canvas, [width, height])
+            Self::create(canvas, [width, height], playground)
                 .await
                 .map_err(js_error)
         }
@@ -87,6 +90,7 @@ mod browser {
         }
 
         pub fn reset(&mut self) -> Result<(), JsValue> {
+            self.end_light_drag();
             self.pose = self.start;
             self.renderer
                 .set_camera(self.pose.camera(self.renderer.extent()).map_err(js_error)?);
@@ -97,6 +101,61 @@ mod browser {
         pub fn set_normals(&mut self, enabled: bool) {
             self.view = if enabled { View::Normals } else { View::Beauty };
             self.renderer.set_view(self.view, Technique::NextEvent);
+        }
+
+        pub fn light_target(&self, u: f32, v: f32) -> bool {
+            self.light.as_ref().is_some_and(|light| {
+                self.light_ray(u, v, false)
+                    .is_some_and(|ray| light.pick(ray).is_some())
+            })
+        }
+
+        pub fn begin_light_drag(&mut self, u: f32, v: f32) -> bool {
+            let ray = self.light_ray(u, v, false);
+            self.light
+                .as_mut()
+                .zip(ray)
+                .is_some_and(|(light, ray)| light.begin_drag(ray))
+        }
+
+        pub fn drag_light(&mut self, u: f32, v: f32) -> Result<bool, JsValue> {
+            let Some(ray) = self.light_ray(u, v, true) else {
+                return Ok(false);
+            };
+            self.update_light(|light| light.drag(ray)).map_err(js_error)
+        }
+
+        pub fn end_light_drag(&mut self) {
+            if let Some(light) = &mut self.light {
+                light.end_drag();
+            }
+        }
+
+        pub fn nudge_light(&mut self, x: i8, z: i8) -> Result<bool, JsValue> {
+            self.update_light(|light| light.nudge(x.clamp(-1, 1), z.clamp(-1, 1)))
+                .map_err(js_error)
+        }
+
+        pub fn reset_light(&mut self) -> Result<bool, JsValue> {
+            self.update_light(LightControl::reset).map_err(js_error)
+        }
+
+        pub fn stage_light_benchmark(&mut self, seconds: Option<f32>) -> Result<(), JsValue> {
+            if self.light.is_none() {
+                return Err(JsValue::from_str(
+                    "benchmark: the playground scene is required",
+                ));
+            }
+            if let Some(seconds) = seconds {
+                self.update_light(|light| light.script(seconds))
+                    .map_err(js_error)?;
+            }
+            self.renderer.invalidate();
+            Ok(())
+        }
+
+        pub fn packed_triangles(&self) -> u32 {
+            self.renderer.triangle_count()
         }
 
         /// Return true only when a frame was submitted to the canvas.
@@ -114,7 +173,11 @@ mod browser {
     }
 
     impl BrowserViewer {
-        async fn create(canvas: HtmlCanvasElement, extent: [u32; 2]) -> GpuResult<Self> {
+        async fn create(
+            canvas: HtmlCanvasElement,
+            extent: [u32; 2],
+            playground: bool,
+        ) -> GpuResult<Self> {
             let [width, height] = extent;
             let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
             descriptor.backends = wgpu::Backends::BROWSER_WEBGPU;
@@ -134,7 +197,11 @@ mod browser {
                 view: View::Beauty,
                 count_rays: false,
             };
-            let (scene, camera) = cornell(settings.aspect())?;
+            let (scene, camera) = if playground {
+                cornell_playground(settings.aspect())?
+            } else {
+                cornell(settings.aspect())?
+            };
             let memory = context
                 .device
                 .push_error_scope(wgpu::ErrorFilter::OutOfMemory);
@@ -175,6 +242,7 @@ mod browser {
                 start,
                 pose: start,
                 path: MotionPath::load("cornell")?,
+                light: LightControl::for_scene(&scene),
                 view: View::Beauty,
                 submitted: 0,
                 completed: Arc::new(AtomicU32::new(0)),
@@ -182,6 +250,29 @@ mod browser {
                 reconfigure: false,
                 recovery_attempts: 0,
             })
+        }
+
+        fn light_ray(&self, u: f32, v: f32, captured: bool) -> Option<lumen::math::Ray> {
+            let extent = [self.config.width, self.config.height];
+            self.renderer.pointer_ray(
+                extent,
+                [u * extent[0] as f32, v * extent[1] as f32],
+                captured,
+            )
+        }
+
+        fn update_light(
+            &mut self,
+            update: impl FnOnce(&mut LightControl) -> bool,
+        ) -> GpuResult<bool> {
+            let Some(light) = &mut self.light else {
+                return Ok(false);
+            };
+            if update(light) {
+                self.renderer.set_light_position(light.position())
+            } else {
+                Ok(false)
+            }
         }
 
         fn resize_inner(&mut self, surface: [u32; 2], film: [u32; 2]) -> GpuResult<()> {

@@ -19,15 +19,16 @@ use lumen::assets::{SPONZA_OBJ, load_sponza};
 use lumen::camera::{Camera, CameraPose as Pose};
 use lumen::gpu::{GpuConfig, GpuContext, GpuResult, LiveRenderer};
 use lumen::integrator::Technique;
+use lumen::playground::LightControl;
 use lumen::render::{RenderSettings, View};
-use lumen::scene::{Scene, cornell};
+use lumen::scene::{Scene, cornell, cornell_playground};
 use serde_json::{Value, json};
 use winit::application::ApplicationHandler;
 use winit::dpi::{LogicalSize, PhysicalSize, Size};
 use winit::event::{ElementState, MouseButton, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
-use winit::window::{Window, WindowId};
+use winit::window::{CursorGrabMode, CursorIcon, Window, WindowId};
 
 use capture::Capture;
 use exercise::Exercise;
@@ -86,6 +87,7 @@ impl FrameQueue {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 enum SceneId {
     Cornell,
+    CornellPlayground,
     Sponza,
 }
 
@@ -93,6 +95,7 @@ impl SceneId {
     fn name(self) -> &'static str {
         match self {
             Self::Cornell => "Cornell",
+            Self::CornellPlayground => "Cornell light playground",
             Self::Sponza => "Sponza",
         }
     }
@@ -100,13 +103,14 @@ impl SceneId {
     fn key(self) -> &'static str {
         match self {
             Self::Cornell => "cornell",
+            Self::CornellPlayground => "cornell-playground",
             Self::Sponza => "sponza",
         }
     }
 
     fn speed(self) -> f32 {
         match self {
-            Self::Cornell => 1.5,
+            Self::Cornell | Self::CornellPlayground => 1.5,
             Self::Sponza => 4.0,
         }
     }
@@ -115,6 +119,7 @@ impl SceneId {
         let aspect = width as f32 / height as f32;
         match self {
             Self::Cornell => Ok(cornell(aspect)?),
+            Self::CornellPlayground => Ok(cornell_playground(aspect)?),
             Self::Sponza => {
                 let (scene, camera, report) = load_sponza(obj, aspect)?;
                 eprintln!("import={report:?}");
@@ -122,6 +127,19 @@ impl SceneId {
             }
         }
     }
+
+    fn camera_path(self) -> &'static str {
+        match self {
+            Self::CornellPlayground => "cornell",
+            _ => self.key(),
+        }
+    }
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum LightBenchmark {
+    Drag,
+    Stationary,
 }
 
 #[derive(Parser)]
@@ -156,6 +174,9 @@ struct Args {
     seconds: u64,
     #[arg(long, default_value_t = 10, requires = "benchmark")]
     warmup: u64,
+    /// Time the playground at a fixed camera, resetting to 1 spp every frame.
+    #[arg(long, value_enum, requires = "benchmark")]
+    light_benchmark: Option<LightBenchmark>,
     /// Capture a scripted move followed by settling into numbered PNGs.
     #[arg(long)]
     record: Option<PathBuf>,
@@ -179,7 +200,7 @@ struct Viewer {
     surface: Presentation,
     renderer: LiveRenderer,
     scene: SceneId,
-    triangle_count: usize,
+    light: Option<LightControl>,
     base_extent: [u32; 2],
     half_size: bool,
     start_pose: Pose,
@@ -203,6 +224,9 @@ struct Viewer {
 
 impl Viewer {
     fn open(el: &ActiveEventLoop, args: &Args) -> GpuResult<Self> {
+        if args.light_benchmark.is_some() && args.scene != SceneId::CornellPlayground {
+            return Err("--light-benchmark requires --scene cornell-playground".into());
+        }
         let base_extent = [args.width, args.height];
         let (scene, camera) = args.scene.load(&args.obj, base_extent)?;
         let scripted = args.benchmark.is_some() || args.record.is_some();
@@ -255,7 +279,15 @@ impl Viewer {
         let benchmark = args
             .benchmark
             .clone()
-            .map(|path| Benchmark::new(path, args.seconds, args.warmup, args.scene.key(), &context))
+            .map(|path| {
+                Benchmark::new(
+                    path,
+                    args.seconds,
+                    args.warmup,
+                    args.scene.camera_path(),
+                    &context,
+                )
+            })
             .transpose()?;
         let capture = args
             .record
@@ -294,7 +326,7 @@ impl Viewer {
             surface,
             renderer,
             scene: args.scene,
-            triangle_count: scene.surfaces().len(),
+            light: LightControl::for_scene(&scene),
             base_extent,
             half_size: false,
             start_pose: pose,
@@ -315,6 +347,9 @@ impl Viewer {
             initial_scale,
             initial_refresh,
         };
+        if active.light.is_some() && !scripted {
+            eprintln!("Drag the ceiling light, use arrow keys to move it, or press L to reset it.");
+        }
         active.window.focus_window();
         active.window.request_redraw();
         Ok(active)
@@ -329,6 +364,7 @@ impl Viewer {
     }
 
     fn resize(&mut self, size: PhysicalSize<u32>) -> GpuResult<()> {
+        self.end_pointer();
         self.surface.resize(&self.context, size)?;
         self.needs_present = true;
         self.retry_at = None;
@@ -344,9 +380,10 @@ impl Viewer {
 
     fn scene(&mut self, scene: SceneId, obj: &Path) -> GpuResult<()> {
         if scene != self.scene {
+            self.end_pointer();
             let (world, camera) = scene.load(obj, self.renderer.extent())?;
             self.renderer.replace_scene(&self.context, &world, camera)?;
-            self.triangle_count = world.surfaces().len();
+            self.light = LightControl::for_scene(&world);
             self.scene = scene;
             self.pose = Pose::from_camera(camera);
             self.start_pose = self.pose;
@@ -363,6 +400,22 @@ impl Viewer {
     ) -> GpuResult<()> {
         let pressed = state == ElementState::Pressed;
         self.controls.movement_key(key, pressed);
+        if pressed && self.light.is_some() {
+            let step = match key {
+                KeyCode::ArrowLeft => Some((-1, 0)),
+                KeyCode::ArrowRight => Some((1, 0)),
+                KeyCode::ArrowUp => Some((0, -1)),
+                KeyCode::ArrowDown => Some((0, 1)),
+                _ => None,
+            };
+            if let Some((x, z)) = step {
+                return self.update_light(|light| light.nudge(x, z));
+            }
+            if key == KeyCode::KeyL && !repeat {
+                self.end_pointer();
+                return self.update_light(LightControl::reset);
+            }
+        }
         if !pressed || repeat {
             return Ok(());
         }
@@ -376,11 +429,13 @@ impl Viewer {
                 self.renderer.set_view(self.view, self.technique);
             }
             KeyCode::KeyR => {
+                self.end_pointer();
                 self.pose = self.start_pose;
                 self.sync_camera()?;
                 self.renderer.invalidate();
             }
             KeyCode::BracketLeft | KeyCode::BracketRight => {
+                self.end_pointer();
                 self.pose.zoom(if key == KeyCode::BracketLeft {
                     -5.0
                 } else {
@@ -405,6 +460,7 @@ impl Viewer {
                 self.renderer.set_exposure(&self.context, self.exposure)?;
             }
             KeyCode::KeyT => {
+                self.end_pointer();
                 let next = !self.half_size;
                 let extent = if next {
                     self.base_extent.map(|n| (n / 2).max(1))
@@ -417,12 +473,77 @@ impl Viewer {
             }
             KeyCode::Digit1 => self.try_scene(SceneId::Cornell, &args.obj)?,
             KeyCode::Digit2 => self.try_scene(SceneId::Sponza, &args.obj)?,
+            KeyCode::Digit3 => self.try_scene(SceneId::CornellPlayground, &args.obj)?,
             _ => return Ok(()),
         }
         if self.renderer.samples() == 0 {
             self.last_title = None;
         }
         self.needs_present = true;
+        Ok(())
+    }
+
+    fn dragging_light(&self) -> bool {
+        self.light.as_ref().is_some_and(LightControl::is_dragging)
+    }
+
+    fn update_light(&mut self, update: impl FnOnce(&mut LightControl) -> bool) -> GpuResult<()> {
+        if let Some(light) = &mut self.light
+            && update(light)
+        {
+            self.renderer.set_light_position(light.position())?;
+            self.needs_present = true;
+            self.last_title = None;
+        }
+        Ok(())
+    }
+
+    fn end_pointer(&mut self) {
+        self.controls.dragging = false;
+        if let Some(light) = &mut self.light
+            && light.is_dragging()
+        {
+            light.end_drag();
+            let _ = self.window.set_cursor_grab(CursorGrabMode::None);
+            self.window.set_cursor(CursorIcon::Default);
+        }
+    }
+
+    fn press_pointer(&mut self) {
+        self.end_pointer();
+        if let Some(light) = &mut self.light
+            && let Some((x, y)) = self.controls.cursor
+            && let Some(ray) =
+                self.renderer
+                    .pointer_ray(self.surface.extent(), [x as f32, y as f32], false)
+            && light.begin_drag(ray)
+        {
+            // AppKit delivers mouseDragged/mouseUp to the view which received mouseDown.
+            // Other backends can also confine the pointer where they support it.
+            let _ = self.window.set_cursor_grab(CursorGrabMode::Confined);
+            self.window.set_cursor(CursorIcon::Grabbing);
+        } else {
+            self.controls.dragging = true;
+        }
+    }
+
+    fn move_pointer(&mut self, point: (f64, f64)) -> GpuResult<()> {
+        let previous = self.controls.cursor.replace(point);
+        if self.dragging_light() {
+            if let Some(ray) = self.renderer.pointer_ray(
+                self.surface.extent(),
+                [point.0 as f32, point.1 as f32],
+                true,
+            ) {
+                self.update_light(|light| light.drag(ray))?;
+            }
+        } else if let Some((x, y)) = previous
+            && self.controls.dragging
+        {
+            let scale = self.window.scale_factor();
+            self.pose.look((point.0 - x) / scale, (point.1 - y) / scale);
+            self.sync_camera()?;
+        }
         Ok(())
     }
 
@@ -507,12 +628,25 @@ impl Viewer {
         let now = Instant::now();
         let delta = self.last_frame.map(|previous| now - previous);
         let prior_pose = self.pose;
+        let mut light_update_ms = None;
         if let Some(bench) = &mut self.benchmark {
             let time = bench.path_time(now);
-            self.pose = bench.path.pose(self.start_pose, time);
+            if let Some(mode) = args.light_benchmark {
+                let start = Instant::now();
+                if matches!(mode, LightBenchmark::Drag) {
+                    self.update_light(|light| light.script(time))?;
+                }
+                self.renderer.invalidate();
+                light_update_ms = Some(start.elapsed().as_secs_f64() * 1e3);
+            } else {
+                self.pose = bench.path.pose(self.start_pose, time);
+            }
         } else if let Some(capture) = &self.capture {
             self.pose = capture.pose(self.start_pose);
-        } else {
+            if let Some(time) = capture.light_time() {
+                self.update_light(|light| light.script(time))?;
+            }
+        } else if !self.dragging_light() {
             self.controls.advance(
                 &mut self.pose,
                 self.scene.speed(),
@@ -535,7 +669,7 @@ impl Viewer {
         self.renderer
             .record_sample(&self.context, &mut encoder, timings)?;
         if self.benchmark.is_some() && self.renderer.samples() != 1 {
-            return Err("the moving benchmark accumulated more than one sample at a pose".into());
+            return Err("the benchmark requires exactly one sample per submitted frame".into());
         }
         let target = frame.texture.create_view(&Default::default());
         self.renderer
@@ -551,7 +685,7 @@ impl Viewer {
         self.context.queue.present(frame);
         let end = Instant::now();
         if let Some(bench) = &mut self.benchmark {
-            bench.presented(end, now, slot);
+            bench.presented(end, now, slot, light_update_ms);
         }
         self.frame_queue.track(&self.context.queue);
         if let Some(capture) = &mut self.capture {
@@ -589,8 +723,13 @@ impl Viewer {
                 || "—".to_owned(),
                 |d| format!("{:.1} ms", d.as_secs_f64() * 1e3),
             );
+            let help = if self.light.is_some() && !self.scripted() {
+                " · Drag light or use arrows · L resets light"
+            } else {
+                ""
+            };
             self.window.set_title(&format!(
-                "Lumen · {} · {w}×{h} · {} spp · {interval} · {mode}",
+                "Lumen · {} · {w}×{h} · {} spp · {interval} · {mode}{help}",
                 self.scene.name(),
                 self.renderer.samples()
             ));
@@ -607,7 +746,11 @@ impl Viewer {
             return Err("monitor refresh changed during the benchmark".into());
         }
         Ok(json!({
-            "scene": self.scene.key(), "packed_triangles": self.triangle_count,
+            "scene": self.scene.key(), "packed_triangles": self.renderer.triangle_count(),
+            "light_motion": args.light_benchmark.map(|mode| match mode {
+                LightBenchmark::Drag => "scripted-ceiling-drag",
+                LightBenchmark::Stationary => "stationary",
+            }),
             "internal_extent": self.renderer.extent(), "surface_extent": self.initial_surface,
             "window_scale_factor": self.initial_scale, "display_refresh_millihertz": refresh,
             "present_mode": format!("{:?}", self.surface.mode()),
@@ -663,6 +806,7 @@ impl ApplicationHandler for App {
         }
         let result = match event {
             WindowEvent::CloseRequested => {
+                viewer.end_pointer();
                 self.closing = true;
                 Ok(())
             }
@@ -674,6 +818,9 @@ impl ApplicationHandler for App {
             WindowEvent::Resized(size) => viewer.resize(size),
             WindowEvent::ScaleFactorChanged { .. } => viewer.resize(viewer.window.inner_size()),
             WindowEvent::Occluded(value) => {
+                if value {
+                    viewer.end_pointer();
+                }
                 viewer.occluded = value;
                 viewer.needs_present = true;
                 viewer.last_frame = None;
@@ -681,6 +828,7 @@ impl ApplicationHandler for App {
                 Ok(())
             }
             WindowEvent::Focused(false) => {
+                viewer.end_pointer();
                 viewer.controls = Input::default();
                 viewer.last_frame = None;
                 Ok(())
@@ -692,6 +840,7 @@ impl ApplicationHandler for App {
             } => {
                 if let PhysicalKey::Code(key) = event.physical_key {
                     if key == KeyCode::Escape && event.state == ElementState::Pressed {
+                        viewer.end_pointer();
                         self.closing = true;
                         Ok(())
                     } else if !viewer.scripted() {
@@ -708,22 +857,18 @@ impl ApplicationHandler for App {
                 button: MouseButton::Left,
                 ..
             } if !viewer.scripted() => {
-                viewer.controls.dragging = state == ElementState::Pressed;
+                if state == ElementState::Pressed {
+                    viewer.press_pointer();
+                } else {
+                    viewer.end_pointer();
+                }
                 Ok(())
             }
             WindowEvent::CursorMoved { position, .. } if !viewer.scripted() => {
-                let scale = viewer.window.scale_factor();
-                let point = (position.x / scale, position.y / scale);
-                if let Some((x, y)) = viewer.controls.cursor.replace(point)
-                    && viewer.controls.dragging
-                {
-                    viewer.pose.look(point.0 - x, point.1 - y);
-                    viewer.sync_camera()
-                } else {
-                    Ok(())
-                }
+                viewer.move_pointer((position.x, position.y))
             }
             WindowEvent::CursorLeft { .. } => {
+                viewer.end_pointer();
                 viewer.controls.cursor = None;
                 Ok(())
             }
