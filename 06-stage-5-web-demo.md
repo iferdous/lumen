@@ -85,6 +85,27 @@ through the first frame. A separate 1.5 KB favicon removed a duplicate cold fetc
 the 171 KB still. [Machine and run manifest](benchmarks/results/stage-5-m3.json) ·
 [Browser benchmark summary](README.md#stage-5-browser-benchmark)
 
+### Check a second physical computer
+
+On the second desktop or laptop, open the [live demo](https://iferdous.github.io/lumen/) in Chrome.
+Confirm that the still loads, select **Start viewer**, and wait for the sample count to rise.
+Drag the light or use **Move light** to confirm that the shadows respond. Record the OS, Chrome
+version, adapter from **Render settings**, and the outcome. If the viewer falls back, record the
+visible message and confirm that the still can still be viewed.
+
+For a headless record from a checkout with Node.js and Google Chrome installed, run the following
+from the repository root. In PowerShell, set `$env:LUMEN_HEADLESS = '1'` before running the `node`
+command without its `LUMEN_HEADLESS=1` prefix.
+
+```sh
+npm install --cache .cache/npm --prefix .cache/node --save-exact playwright-core@1.65.1
+LUMEN_HEADLESS=1 node benchmarks/stage5.mjs device-check https://iferdous.github.io/lumen/ out/stage-8/second-device
+```
+
+The JSON and screenshot record the result, including the adapter actually requested by the viewer.
+An interactive result with a hardware adapter on the second physical machine closes the compatibility
+check. A fallback result documents that machine's behaviour and leaves hardware coverage pending.
+
 ### Reproduce
 
 Use the [README build commands](README.md#run-the-webgpu-demo). The exact project bundle uses

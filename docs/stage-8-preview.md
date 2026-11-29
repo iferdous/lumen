@@ -4,6 +4,10 @@ Lumen renders stills on a native GPU and runs an interactive Cornell Box in desk
 
 The source and prerelease are public. Try the Cornell Box over HTTPS or download the site bundle and raw evidence from the release. The portfolio summary and résumé copy are below. [Live demo](https://iferdous.github.io/lumen/) · [Preview release](https://github.com/iferdous/lumen/releases/tag/v0.1.0-preview.1)
 
+## Roadmap closeout
+
+The preview roadmap runs from Stage 0 through Stage 8. Each stage's implementation and evidence are in the build-order table. The remaining acceptance check is hardware WebGPU on a second physical Chromium computer. The procedure can produce a headless device record against the hosted release. [Stage list](../README.md#build-order) · [Second-device procedure](../06-stage-5-web-demo.md#check-a-second-physical-computer)
+
 ## Supported configurations
 
 | Configuration | Evidence |

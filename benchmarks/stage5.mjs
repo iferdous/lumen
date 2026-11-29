@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { arch, platform, release } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -455,6 +456,55 @@ async function measure(browser, light) {
   }
 }
 
+async function verifyDevice(browser) {
+  const session = await browser.newBrowserCDPSession();
+  const { gpu } = await session.send("SystemInfo.getInfo");
+  await session.detach();
+
+  return inPage(browser, async (page, _, url) => {
+    const response = await page.goto(url, { waitUntil: "load" });
+    assert(response?.ok(), `Demo request failed: ${response?.status()}`);
+    await stillVisible(page);
+    await button(page, "Start viewer").click();
+    await page.waitForFunction(() => ["error", "live"].includes(document.querySelector("#status").dataset.state));
+    const status = page.locator("#status");
+    const outcome = await status.getAttribute("data-state");
+    let samples = null;
+    if (outcome === "live") {
+      assert(await page.locator("#canvas").isVisible());
+      await page.waitForFunction(() => Number(document.querySelector("#samples").textContent) > 0);
+      samples = Number(await page.locator("#samples").textContent());
+    } else {
+      await stillVisible(page);
+    }
+    await shot(page, "device-check.png");
+    return {
+      url: page.url(),
+      os: { platform: platform(), kernelRelease: release(), architecture: arch() },
+      browser: browser.version(),
+      headless,
+      webgpu: gpu.featureStatus.webgpu ?? null,
+      gpus: gpu.devices.map(device => device.deviceString),
+      adapter: await page.evaluate(() => globalThis.lumenTestAdapter ?? null),
+      outcome,
+      status: await status.textContent(),
+      category: await status.getAttribute("data-category"),
+      samples,
+    };
+  }, () => {
+    if (typeof GPU === "undefined") return;
+    const requestAdapter = GPU.prototype.requestAdapter;
+    GPU.prototype.requestAdapter = async function (options) {
+      const adapter = await requestAdapter.call(this, options);
+      if (adapter) {
+        const { vendor, architecture, device, description, isFallbackAdapter } = adapter.info;
+        globalThis.lumenTestAdapter = { vendor, architecture, device, description, isFallbackAdapter };
+      }
+      return adapter;
+    };
+  });
+}
+
 async function explore() {
   const matrix = [];
   for (const [name, engine] of [["Firefox", firefox], ["WebKit", webkit]]) {
@@ -488,7 +538,10 @@ if (mode === "explore") {
   await explore();
 } else {
   const browser = await chromium.launch({
-    headless, executablePath: existsSync(chrome) ? chrome : undefined,
+    headless,
+    ...(mode === "device-check" && !process.env.LUMEN_CHROME
+      ? { channel: "chrome" }
+      : { executablePath: existsSync(chrome) ? chrome : undefined }),
   });
   try {
     if (["bench", "light-drag", "light-stationary"].includes(mode)) {
@@ -497,6 +550,10 @@ if (mode === "explore") {
       const results = await verifyLight(browser);
       save("light-checks.json", { browser: browser.version(), results });
       console.log(results);
+    } else if (mode === "device-check") {
+      const result = await verifyDevice(browser);
+      save("device-check.json", result);
+      console.log(result);
     } else {
       assert(["checks", "fallback-only"].includes(mode));
       const results = await verify(browser, mode === "fallback-only");
