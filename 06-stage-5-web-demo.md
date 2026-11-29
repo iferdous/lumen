@@ -108,8 +108,8 @@ path with the three-bounce, 1-spp workload.
 
 ### Publication
 
-`iferdous/lumen` is private and Pages is disabled. The [web workflow](.github/workflows/web.yml)
-checks and uploads a private build artifact on push. After the owner selects a repository
-and authorizes public distribution, enable GitHub Actions as the Pages source, verify the
-source link and actual project path, then run the workflow with its `publish` input. Confirm
-the deployment URL and run the hosted and second-device checks there.
+The public viewer is served over HTTPS at `/lumen/`. The [web workflow](.github/workflows/web.yml)
+builds the bundle on push and deploys from the default branch when dispatched with `publish=true`.
+Headless Chrome checks on Apple M3 covered the hosted viewer and its static fallback. A second
+physical Chromium device is pending. [Live demo](https://iferdous.github.io/lumen/) ·
+[Deployment run](https://github.com/iferdous/lumen/actions/runs/46305545037)

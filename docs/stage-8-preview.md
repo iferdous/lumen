@@ -2,7 +2,7 @@
 
 Lumen renders stills on a native GPU and runs an interactive Cornell Box in desktop Chrome. The preview includes an original [product lighting study](studio-lighting.md), where moving a softbox changes dial relief and cast-shadow placement. The [asset manifest](../assets/README.md) identifies the original assets, third-party inputs and bundled notices.
 
-The preview is prepared for private review on [GitHub Releases](https://github.com/iferdous/lumen/releases). The demo bundle runs at `/lumen/` on a local server. A public URL and portfolio publication are pending the owner's publication decision.
+The source and prerelease are public. Try the Cornell Box over HTTPS or download the site bundle and raw evidence from the release. The portfolio summary and résumé copy are below. [Live demo](https://iferdous.github.io/lumen/) · [Preview release](https://github.com/iferdous/lumen/releases/tag/v0.1.0-preview.1)
 
 ## Supported configurations
 
@@ -21,6 +21,8 @@ The preview is prepared for private review on [GitHub Releases](https://github.c
 Native and web code were built from a clean Git export of `d6f2778250cf503ebfff1c1d2eea2cfb656c9496`. On the Apple M3, all five hardware tests passed, including the gradient sentinel, packed records, closest-hit probes, bounded visibility, display encoding and accumulation resets. The short Cornell and Sponza native viewer smoke runs used offscreen Metal. [Checks and file hashes](../benchmarks/results/stage-8/validation.json)
 
 Chrome's adapter reported Metal 3 and a hardware Apple M3, with the fallback-adapter flag false. Desktop and touch workflows passed headlessly from the clean local bundle. After blocking external requests, the still and live viewer both loaded from the project path. The credits link was served from that path. The local candidate's renderer JavaScript and WASM are byte-for-byte identical to the Stage 7 Mac bundle. The separately compiled GitHub build has its own hashes. [Web workflow](https://github.com/iferdous/lumen/actions/runs/46303501442) · [Native workflow](https://github.com/iferdous/lumen/actions/runs/46303501406)
+
+The public Pages build deployed from `a2f996ba2713d6b446170e672919d783487ab736`. Fresh, signed-out headless Chrome contexts passed the hosted viewer and light-playground suites on the Apple M3. The hosted bundle was checked against the workflow artifact. [Public deployment](https://github.com/iferdous/lumen/actions/runs/46305545037)
 
 ## Reproduce the build
 

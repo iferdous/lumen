@@ -7,6 +7,7 @@ copy. Allow 2–3 focused workdays. Start from the
 The [preview release record](docs/stage-8-preview.md) documents the implemented checks and measured
 limits. The [desktop dial study](docs/studio-lighting.md) applies the same renderer to product
 lighting, and the [asset manifest](assets/README.md) covers distributed assets and their notices.
+[Live demo](https://iferdous.github.io/lumen/) · [Public prerelease](https://github.com/iferdous/lumen/releases/tag/v0.1.0-preview.1)
 
 ## Release candidate checks
 

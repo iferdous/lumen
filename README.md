@@ -6,8 +6,8 @@ Full Crytek Sponza is the native scale workload.
 
 **Current milestone · `v0.1.0-preview.1`.** Render an original desktop audio dial under two
 softbox positions, or open the interactive Cornell Box to move the light yourself.
-[Run the web demo](#run-the-webgpu-demo) · [Product lighting study](docs/studio-lighting.md) ·
-[Release verification and supported platforms](docs/stage-8-preview.md) · [Asset credits](assets/README.md)
+[Open the live demo](https://iferdous.github.io/lumen/) · [Preview release](https://github.com/iferdous/lumen/releases/tag/v0.1.0-preview.1) ·
+[Product lighting study](docs/studio-lighting.md) · [Release verification](docs/stage-8-preview.md) · [Asset credits](assets/README.md)
 
 ![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
 
@@ -17,8 +17,9 @@ scene originated with Cornell University’s Program of Computer Graphics.
 
 ## Run the WebGPU demo
 
-From the SSK checkout, set the Rust cache environment under [Run the CPU reference](#run-the-cpu-reference).
-Build the release bundle and serve it at the same subpath used by the Pages workflow.
+Open the [hosted Cornell Box](https://iferdous.github.io/lumen/) and select **Start viewer**.
+To build the same demo locally, set the Rust cache environment under [Run the CPU reference](#run-the-cpu-reference)
+and serve the bundle at the same subpath used by GitHub Pages.
 
 ```sh
 bash scripts/install_web_tools.sh

@@ -228,5 +228,93 @@
         "build": "success"
       }
     }
+  },
+  "public_deployment": {
+    "url": "https://iferdous.github.io/lumen/",
+    "workflow": "https://github.com/iferdous/lumen/actions/runs/46305545037",
+    "source_commit": "a2f996ba2713d6b446170e672919d783487ab736",
+    "https_files": {
+      "LICENSE": {
+        "status": 200,
+        "content_type": "application/octet-stream",
+        "bytes": 1075,
+        "sha256": "ad832c3fd3023766049c49460d938b89ec04e856536e98aef800be6ca1fe8577"
+      },
+      "cornell-stage-3.png": {
+        "status": 200,
+        "content_type": "image/png",
+        "bytes": 170961,
+        "sha256": "de62a12c3ef70bc48d9eaaa1501b050d3e0a1dec7311f9e8c7aa5592c0583338"
+      },
+      "favicon-b1d32fd84436f95d.png": {
+        "status": 200,
+        "content_type": "image/png",
+        "bytes": 1376,
+        "sha256": "e66dd974f56ed7bb7ca8409bf666fdee4540514acd99728773c76df1d06c226e"
+      },
+      "index.html": {
+        "status": 200,
+        "content_type": "text/html",
+        "bytes": 5892,
+        "sha256": "40ab0c865e3e4656e13e24f40816d67df0142a61b203e2337d6d52a6acfa57f8"
+      },
+      "renderer/lumen-web.js": {
+        "status": 200,
+        "content_type": "application/javascript",
+        "bytes": 71734,
+        "sha256": "7e818014d712ba077f9c940004abc07609c56b6207d52990048593ac74596c65"
+      },
+      "renderer/lumen-web_bg.wasm": {
+        "status": 200,
+        "content_type": "application/wasm",
+        "bytes": 291412,
+        "sha256": "097802eee3180d7febd45e69bd7780c34e04f8ed26e3d87233e204292ab634c5"
+      },
+      "rust-library-copyright.html": {
+        "status": 200,
+        "content_type": "text/html",
+        "bytes": 425661,
+        "sha256": "90567e2718bf7fd65a71a3a43c5596488e80e5f51ed02bfea6fec54458b5f3d1"
+      },
+      "style-9f229c6c0c81eb95.css": {
+        "status": 200,
+        "content_type": "text/css",
+        "bytes": 5198,
+        "sha256": "1fa88a4b32b654e327377bb6ccacde6197290fdb599cff93227f660bf2ea6d13"
+      },
+      "third-party-notices.txt": {
+        "status": 200,
+        "content_type": "text/plain",
+        "bytes": 51484,
+        "sha256": "c202c4dcb77d5e58255cd38a116a7a35501b54004c0de7c7b8b6f2a528f75e9b"
+      },
+      "viewer-680e7a00e618fd65.js": {
+        "status": 200,
+        "content_type": "application/javascript",
+        "bytes": 18365,
+        "sha256": "fe09c4c33ce5cd291056ce69598338357a14b366bd46ed05a0d108eede5a5705"
+      }
+    },
+    "chrome_version": "158.0.8127.88",
+    "host": "Apple M3",
+    "signed_out_headless": true,
+    "viewer_checks": [
+      "noJavaScript",
+      "noWebGPU",
+      "insecure",
+      "adapter",
+      "device",
+      "limits",
+      "pipeline",
+      "wasm",
+      "lost",
+      "controls",
+      "touch"
+    ],
+    "light_playground_checks": [
+      "desktop",
+      "touch"
+    ],
+    "second_physical_device": "pending"
   }
 }
