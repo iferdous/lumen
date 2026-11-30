@@ -1,0 +1,67 @@
+{
+  "extent": [
+    800,
+    600
+  ],
+  "spp": 256,
+  "seed": 42,
+  "regions": {
+    "A": {
+      "location": "knob_left",
+      "xyxy": [
+        305,
+        319,
+        330,
+        334
+      ]
+    },
+    "B": {
+      "location": "floor_left",
+      "xyxy": [
+        147,
+        368,
+        160,
+        390
+      ]
+    }
+  },
+  "linear_y_weights": [
+    0.2126,
+    0.7152,
+    0.0722
+  ],
+  "measurements": {
+    "left": {
+      "beauty": {
+        "mean_linear_y": {
+          "A": 0.07535444778139591,
+          "B": 0.21595591194846414
+        },
+        "pfm_sha256": "8a264c5f5674c87eac5f8d507ad771d69d0399ca7e61019fb1f861beb0444e6e"
+      },
+      "direct_only": {
+        "mean_linear_y": {
+          "A": 0.06091784889351724,
+          "B": 0.21429965573612833
+        },
+        "pfm_sha256": "711a51a9e20a54131ba163ca4ecb7afcb6fa9b146cb53a6afaf163413987eff9"
+      }
+    },
+    "right": {
+      "beauty": {
+        "mean_linear_y": {
+          "A": 0.015572509696512915,
+          "B": 0.018025395536496323
+        },
+        "pfm_sha256": "39d5d0a8aa147fb4842b6caf9308ad921b0f99b619b3daa9db7316dc932d3c62"
+      },
+      "direct_only": {
+        "mean_linear_y": {
+          "A": 0.007846056941190113,
+          "B": 0.017747028705979846
+        },
+        "pfm_sha256": "78bf5c7fdbc54265ec052cfa2fd6075b4040c4efafb28af5975fca2fe448358c"
+      }
+    }
+  }
+}

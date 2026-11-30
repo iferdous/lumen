@@ -1,0 +1,126 @@
+{
+  "source_commit": "71219039897aa87e65fbe45c395a277053364338",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "asset": "crytek-sponza-mcguire-full",
+  "arguments": [
+    "--scene",
+    "sponza",
+    "--width",
+    "64",
+    "--height",
+    "48",
+    "--spp",
+    "1",
+    "--seed",
+    "42",
+    "--bounces",
+    "3",
+    "--threads",
+    "1",
+    "--integrator",
+    "nee"
+  ],
+  "output_format": "linear RGB PFM",
+  "timing_boundary": "CLI startup through output file close; excludes build and asset fetch",
+  "trials": {
+    "brute-force": [
+      {
+        "trial": 1,
+        "phases_seconds": {
+          "import": 0.203576,
+          "render": 25.208392,
+          "encode": 0.000888
+        },
+        "process_seconds": 25.421156542026438,
+        "pfm_sha256": "0af74cb596ef5a9139255c3f12f7848bd98cd5483c71e3fa688e19f981a38a2a"
+      },
+      {
+        "trial": 2,
+        "phases_seconds": {
+          "import": 0.181679,
+          "render": 25.775953,
+          "encode": 0.000702
+        },
+        "process_seconds": 25.967691124998964,
+        "pfm_sha256": "0af74cb596ef5a9139255c3f12f7848bd98cd5483c71e3fa688e19f981a38a2a"
+      },
+      {
+        "trial": 3,
+        "phases_seconds": {
+          "import": 0.207627,
+          "render": 27.371174,
+          "encode": 0.000702
+        },
+        "process_seconds": 27.590203375089914,
+        "pfm_sha256": "0af74cb596ef5a9139255c3f12f7848bd98cd5483c71e3fa688e19f981a38a2a"
+      },
+      {
+        "trial": 4,
+        "phases_seconds": {
+          "import": 0.199415,
+          "render": 25.77566,
+          "encode": 0.000603
+        },
+        "process_seconds": 25.9853777079843,
+        "pfm_sha256": "0af74cb596ef5a9139255c3f12f7848bd98cd5483c71e3fa688e19f981a38a2a"
+      }
+    ],
+    "sah": [
+      {
+        "trial": 1,
+        "phases_seconds": {
+          "import": 0.203153,
+          "bvh": 0.23403,
+          "render": 0.051578,
+          "encode": 0.000579
+        },
+        "process_seconds": 0.49860404105857015,
+        "pfm_sha256": "0af74cb596ef5a9139255c3f12f7848bd98cd5483c71e3fa688e19f981a38a2a"
+      },
+      {
+        "trial": 2,
+        "phases_seconds": {
+          "import": 0.191275,
+          "bvh": 0.204056,
+          "render": 0.042596,
+          "encode": 0.000509
+        },
+        "process_seconds": 0.4469977500848472,
+        "pfm_sha256": "0af74cb596ef5a9139255c3f12f7848bd98cd5483c71e3fa688e19f981a38a2a"
+      },
+      {
+        "trial": 3,
+        "phases_seconds": {
+          "import": 0.258825,
+          "bvh": 0.260456,
+          "render": 0.05455,
+          "encode": 0.00059
+        },
+        "process_seconds": 0.5863975000102073,
+        "pfm_sha256": "0af74cb596ef5a9139255c3f12f7848bd98cd5483c71e3fa688e19f981a38a2a"
+      },
+      {
+        "trial": 4,
+        "phases_seconds": {
+          "import": 0.218822,
+          "bvh": 0.25108,
+          "render": 0.050195,
+          "encode": 0.000493
+        },
+        "process_seconds": 0.5330595830455422,
+        "pfm_sha256": "0af74cb596ef5a9139255c3f12f7848bd98cd5483c71e3fa688e19f981a38a2a"
+      }
+    ]
+  },
+  "medians": {
+    "brute-force": {
+      "render_seconds": 25.7758065,
+      "process_seconds": 25.97653441649163
+    },
+    "sah": {
+      "render_seconds": 0.0508865,
+      "process_seconds": 0.5158318120520562
+    }
+  },
+  "identical_output": true
+}

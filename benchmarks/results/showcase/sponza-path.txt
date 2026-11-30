@@ -1,0 +1,14 @@
+scene=sponza pixel=(320,270) sample=0 seed=42 technique=NextEvent view=Beauty bounces=3 traversal=Sah
+Ray { bounce: 0, kind: Primary, ray: Ray { origin: Vec3 { x: -10.0, y: 2.2, z: -0.35 }, direction: Vec3 { x: 0.99301934, y: -0.110449396, z: 0.041395642 } }, t_max: inf }
+Hit { bounce: 0, hit: Hit { primitive_id: 30123, material: Diffuse { albedo: Vec3 { x: 1.0, y: 1.0, z: 1.0 } }, geometry: SurfaceHit { t: 20.145535, geometric_normal: Vec3 { x: -0.0, y: 1.0, z: 0.0 }, barycentric: Some(Vec3 { x: 0.2572967, y: 0.31093097, z: 0.43177232 }) }, front_face: true, registered_light: false }, throughput: Vec3 { x: 1.0, y: 1.0, z: 1.0 } }
+Ray { bounce: 0, kind: Visibility, ray: Ray { origin: Vec3 { x: 10.004906, y: -0.024962084, z: 0.48393735 }, direction: Vec3 { x: -0.79024476, y: 0.6127621, z: -0.0059903315 } }, t_max: 26.15191 }
+LightSample { bounce: 0, point: Vec3 { x: -10.661583, y: 16.0, z: 0.32727814 }, pdf_solid_angle: 3.6238306, visible: true, contribution: Vec3 { x: 0.32294393, y: 0.3067967, z: 0.29064953 } }
+Scatter { bounce: 0, direction: Vec3 { x: -0.7826779, y: 0.5346592, z: 0.31867668 }, pdf_solid_angle: Some(0.17018731), throughput: Vec3 { x: 1.0, y: 1.0, z: 1.0 } }
+Ray { bounce: 1, kind: Continuation, ray: Ray { origin: Vec3 { x: 10.004906, y: -0.024962084, z: 0.48393735 }, direction: Vec3 { x: -0.7826779, y: 0.5346592, z: 0.31867668 } }, t_max: inf }
+Hit { bounce: 1, hit: Hit { primitive_id: 174572, material: Diffuse { albedo: Vec3 { x: 1.0, y: 1.0, z: 1.0 } }, geometry: SurfaceHit { t: 4.72545, geometric_normal: Vec3 { x: 0.1816326, y: -0.013301431, z: -0.9832765 }, barycentric: Some(Vec3 { x: 0.45477408, y: 0.49346733, z: 0.051758576 }) }, front_face: true, registered_light: false }, throughput: Vec3 { x: 1.0, y: 1.0, z: 1.0 } }
+LightSample { bounce: 1, point: Vec3 { x: -7.695887, y: 16.0, z: 3.3532763 }, pdf_solid_angle: 0.0, visible: false, contribution: Vec3 { x: 0.0, y: 0.0, z: 0.0 } }
+Scatter { bounce: 1, direction: Vec3 { x: -0.32311141, y: 0.88262135, z: -0.34143612 }, pdf_solid_angle: Some(0.08444711), throughput: Vec3 { x: 1.0, y: 1.0, z: 1.0 } }
+Ray { bounce: 2, kind: Continuation, ray: Ray { origin: Vec3 { x: 6.3064184, y: 2.5015419, z: 1.9897298 }, direction: Vec3 { x: -0.32311141, y: 0.88262135, z: -0.34143612 } }, t_max: inf }
+Hit { bounce: 2, hit: Hit { primitive_id: 262266, material: Emissive { radiance: Vec3 { x: 6.0, y: 5.7, z: 5.4 } }, geometry: SurfaceHit { t: 15.293599, geometric_normal: Vec3 { x: 0.0, y: -1.0, z: 0.0 }, barycentric: Some(Vec3 { x: 0.45125425, y: 0.34256917, z: 0.20617658 }) }, front_face: true, registered_light: true }, throughput: Vec3 { x: 1.0, y: 1.0, z: 1.0 } }
+Emitter { bounce: 2, counted: false, contribution: Vec3 { x: 0.0, y: 0.0, z: 0.0 } }
+linear_rgb=Vec3 { x: 0.32294393, y: 0.3067967, z: 0.29064953 }
