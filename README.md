@@ -1,19 +1,120 @@
 # Lumen
 
-Lumen is a Rust and WGSL path tracer for Apple Silicon and WebGPU-enabled browsers. Drag the
-Cornell Box ceiling light to move shadows and change the colour bounced off nearby surfaces.
-Full Crytek Sponza is the native scale workload.
+Lumen is a **path tracer in Rust and WGSL** for comparing lighting setups and testing rendering code. It turns geometry, materials, a camera and an area light into rendered images. A Rust CPU reference checks the transport model. The WGSL renderer runs on native Metal and browser WebGPU.
 
-**Current milestone · `v0.1.0-preview.1`.** Render an original desktop audio dial under two
-softbox positions, or open the interactive Cornell Box to move the light yourself.
-[Open the live demo](https://iferdous.github.io/lumen/) · [Preview release](https://github.com/iferdous/lumen/releases/tag/v0.1.0-preview.1) ·
-[Product lighting study](docs/studio-lighting.md) · [Release verification](docs/stage-8-preview.md) · [Asset credits](assets/README.md)
+**[Try the live demo](https://iferdous.github.io/lumen/)** · [Preview release](https://github.com/iferdous/lumen/releases/tag/v0.1.0-preview.1) · [Explore the engineering](docs/architecture.md)
 
-![Lumen Metal Cornell Box at 400×300, 64 samples per pixel](benchmarks/results/cornell-stage-3.png)
+Select **Start viewer** in desktop Chrome and drag the Cornell Box ceiling light. Watch the blocks’ shadows move, then let the image settle. Lumen changes the light origin in a 16-byte lane of its 240-byte tracing uniform, keeps the geometry and bounding-volume hierarchy (BVH) resident, and starts a fresh accumulation. The same WGSL shader handles GPU stills and both live viewers. [Light update and tests](07-stage-6-tiny-runtime-light-playground.md) · [Scene credits](assets/README.md)
 
-Lumen rendered this image from its procedural interpretation of the Cornell Box. The benchmark
-scene originated with Cornell University’s Program of Computer Graphics.
-[Cornell Box history](https://bowers.cornell.edu/cornell-box)
+The browser hosts the Cornell fixture. The native CLI also renders the dial and imports the prepared Sponza mesh.
+
+## Preview a product shoot
+
+Where should a softbox sit if the left side of a product needs to read clearly and the cast shadow should land on the right? Render two positions before setting up the physical rig.
+
+![Two Lumen renders of the same audio dial with the softbox on opposite sides. Box A marks the left side of the knob. Box B marks the floor beside it.](benchmarks/results/showcase/studio.png)
+
+*The model, camera and exposure are fixed. Watch the shadow cross the sweep and compare the same two pixel patches. These are Lumen Metal renders at 800 × 600 and 256 samples per pixel (spp).*
+
+1. **Input.** The preset supplies an original procedural dial, matte materials and a rectangular emitter. Move its center from `x = −1.15` to `x = +1.15` with the light area and radiance fixed. [Scene source](src/scene/studio.rs)
+2. **Trace.** At a diffuse hit, Lumen samples the emitter, tests the segment for blockers and weights visible samples by surface angles and inverse squared distance. A one-bounce diagnostic places patch B at **0.2143** with the left light and **0.0177** with the right light. Direct light accounts for most of the change. [Shader](shaders/trace.wgsl) · [Patch data and hashes](benchmarks/results/showcase/studio-patches.json)
+3. **Use the result.** The full render adds subsequent bounces and writes a display PNG plus scene-linear PFM values. The left softbox brings out the knob’s left face and casts the shadow to the right.
+
+| Same pixels in both renders | Softbox left | Softbox right |
+|---|---:|---:|
+| A · knob side | 0.07535 | 0.01557 |
+| B · floor beside the base | 0.21596 | 0.01803 |
+
+Values are relative luminance from linear RGB before tone mapping. The preset defines the inputs. The tracer computes visibility, shadows and indirect light. Matching a physical shoot would require measured lights, materials and camera response. [Study and independent seed runs](docs/studio-lighting.md)
+
+<details>
+<summary>Render the dial and reproduce the annotated output</summary>
+
+Run from the repository root with Rust installed and a native GPU adapter. The published output was verified on Apple M3 Metal. The display PNG and linear PFM come from the same readback.
+
+```sh
+cargo build --locked --release --features gpu --bin gpu-offline
+for side in left right; do
+  target/release/gpu-offline --scene studio-dial --studio-light "$side" \
+    --width 800 --height 600 --spp 256 --seed 42 --bounces 4 --samples-per-dispatch 16 \
+    --output "out/showcase/studio/$side.png" --linear-output "out/showcase/studio/$side.pfm"
+  target/release/gpu-offline --scene studio-dial --studio-light "$side" --view direct-only \
+    --width 800 --height 600 --spp 256 --seed 42 --bounces 4 --samples-per-dispatch 16 \
+    --output "out/showcase/studio/$side-direct.pfm"
+done
+```
+
+With NumPy 2.2.6 and Pillow 11.3.0 installed, regenerate the annotated image and patch measurements.
+
+```sh
+python3 benchmarks/showcase_studio.py out/showcase/studio out/showcase/report
+```
+
+[Release evidence with the original linear renders](https://github.com/iferdous/lumen/releases/tag/v0.1.0-preview.1)
+
+</details>
+
+## Trace a large imported scene
+
+![Path-traced image of the Crytek Sponza atrium with its open roof and rows of arches](benchmarks/results/showcase/sponza.png)
+
+*The full Sponza mesh at 640 × 360 and 16 spp on Metal. The grain shows the cost of a small sample budget. The importer supplies diffuse OBJ material colours and Lumen adds the area light and sky.*
+
+The example uses the full pinned McGuire OBJ and MTL to stress traversal through an atrium with fine architectural detail. Lumen triangulates the faces, scales coordinates by 0.01, and drops one zero-area triangle, leaving **262,266 imported triangles**. The native preset uses opaque diffuse material colours. © 2010 Frank Meinl, Crytek, OBJ preparation by Morgan McGuire. [Source, CC BY 3.0 and checksums](assets/crytek-sponza.json)
+
+One CPU trace at pixel **(320, 270)** hits the floor **20.1455 m** from the camera. Its shadow ray has **26.1519 m** to the sampled emitter and finds a clear path. For red, the white floor has albedo 1, the light emits 6, the receiver cosine is 0.61276 and the directional PDF is 3.62383. The contribution is `1 × 6 × 0.61276 / (π × 3.62383) ≈ 0.32294`. That path yields linear RGB **(0.32294, 0.30680, 0.29065)**. The rendered pixel averages multiple paths. [Actual path log](benchmarks/results/showcase/sponza-path.txt)
+
+<details>
+<summary>Render Sponza and replay that pixel</summary>
+
+The fetch script verifies the pinned archive and prepares the OBJ and MTL. The trace command runs on the CPU and prints one sample.
+
+```sh
+python3 scripts/fetch_sponza.py
+cargo build --locked --release --features gpu --bin gpu-offline --bin cpu
+target/release/gpu-offline --scene sponza --width 640 --height 360 --spp 16 \
+  --seed 42 --bounces 3 --output out/showcase/sponza/sponza.png
+target/release/cpu --scene sponza --width 640 --height 360 --spp 16 \
+  --seed 42 --bounces 3 --traversal sah --trace-pixel 320 270 --sample 0
+```
+
+</details>
+
+## What the acceleration buys
+
+The surface-area heuristic (SAH) builds a flat BVH so a ray that misses a bounding box can skip every triangle inside. Both methods ran on one CPU thread of a 16 GB Apple M3 MacBook Air using the same Sponza asset. The query benchmark used the same 4,096 rays per query type. The render benchmark used 64 × 48 pixels, 1 spp, seed 42 and a three-bounce cap.
+
+| Timing boundary | Brute force | Flat SAH BVH | Gain |
+|---|---:|---:|---:|
+| Closest-hit and bounded visibility queries, excluding build | 741 queries/s | 839,774 queries/s | 1,134× |
+| CPU render phase, after scene setup | 25.776 s | 0.051 s | 507× |
+| Full CLI process, including import, BVH build and PFM write | 25.977 s | 0.516 s | 50× |
+
+All eight image runs wrote byte-identical linear PFMs. With SAH, import and hierarchy construction accounted for about **0.45 s** of the **0.52 s** whole-process median. The full native Metal Sponza fly-through reached **5.1 offscreen submissions/s** at 800 × 600 and 1 spp, below the 30 FPS target. [Raw query trials](benchmarks/results/stage-2-m3.json) · [Raw CLI trials](benchmarks/results/showcase/sponza-cpu.json) · [Matching PFM](benchmarks/results/showcase/sponza-cpu.pfm) · [Full-scale GPU timings](benchmarks/results/stage-7/comparison.md#sponza-background-timing)
+
+Lumen and three.js r180 WebGL2 both had **16.70 ms** median submission intervals on the same 800 × 600 Cornell path in Chrome on the M3. Three.js had fewer intervals above 25 ms and lower error on all three floor patches at Lumen’s tested one-sample budget. Lumen at 128 spp had the lowest measured error in every tested region against its high-sample finite-depth reference. [Matched images, full tables and reproduction](benchmarks/results/stage-7/comparison.md) · [Raw timing traces](benchmarks/results/stage-7/raw-timings.zip)
+
+<details>
+<summary>Reproduce the CPU comparison and check the renderer</summary>
+
+The query table reports five trials per method, with build and packing excluded. The full-process table uses medians of four runs per method in alternating order and excludes compilation and asset download. The query run used battery power. The CLI run used AC power.
+
+```sh
+python3 scripts/fetch_sponza.py
+cargo build --locked --release --bin cpu --bin bvh_bench
+target/release/bvh_bench --rays 4096 --trials 5 --output out/showcase/queries
+python3 benchmarks/showcase.py
+
+cargo test --locked --features live --all-targets
+cargo test --locked --features live --lib gpu -- --ignored --nocapture
+```
+
+The Metal checks cover packed records, closest hits, bounded visibility, readback and accumulation resets. A matched 400 × 300 Cornell render at 64 spp had a maximum whole-image linear RGB mean absolute error of 1.08 × 10⁻⁷ between CPU and GPU across three seeds. [CPU/GPU parity protocol](04-stage-3-gpu-offline-renderer.md#implemented-and-verified) · [Platform coverage](docs/stage-8-preview.md)
+
+</details>
+
+<details>
+<summary>Viewer setup, architecture, and full milestone reports</summary>
 
 ## Run the WebGPU demo
 
@@ -316,3 +417,5 @@ progresses.
 The original handoff refers to a November 25 scope memo named `gpu-renderer-project-scope.md`. That
 memo was unavailable in the supplied folder and companion archive. This edition uses the supplied
 handoff as its baseline and calls out proposed scope decisions in the introduction.
+
+</details>
